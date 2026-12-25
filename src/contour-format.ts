@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { update, type Item } from "./model.ts";
 import { editable } from "./editor.ts";
 import {
@@ -16,7 +17,7 @@ export function validateContourPatch(patch: ContourPatch) {
     Object.values(patch).some((value) => value === undefined)
   )
     throw new Error(
-      "Bitte eine Breite von 1 bis 12 in 0,5-Schritten, eine gültige Farbe und ein Linienmuster wählen.",
+      uiText("Bitte eine Breite von 1 bis 12 in 0,5-Schritten, eine gültige Farbe und ein Linienmuster wählen."),
     );
   return parsed.data;
 }
@@ -45,13 +46,13 @@ export function formatContours(
         !editable(item)
       )
         throw new Error(
-          "Ein ausgewähltes Element wurde entfernt, geändert oder gesperrt. Bitte den Dialog erneut öffnen.",
+          uiText("Ein ausgewähltes Element wurde entfernt, geändert oder gesperrt. Bitte den Dialog erneut öffnen."),
         );
       const before = contourStyle(original),
         now = contourStyle(item);
       if (keys.some((key) => before[key] !== now[key]))
         throw new Error(
-          "Die Kontur oder Füllung wurde inzwischen geändert. Bitte den Dialog erneut öffnen.",
+          uiText("Die Kontur oder Füllung wurde inzwischen geändert. Bitte den Dialog erneut öffnen."),
         );
       return keys.some((key) => now[key] !== applicable[key])
         ? update(item, applicable)
@@ -59,6 +60,6 @@ export function formatContours(
     })
     .filter((item): item is Item => !!item);
   if (!sceneSchema.safeParse({ elements: changes, files: {} }).success)
-    throw new Error("Die Gestaltung konnte nicht übernommen werden.");
+    throw new Error(uiText("Die Gestaltung konnte nicht übernommen werden."));
   return changes;
 }

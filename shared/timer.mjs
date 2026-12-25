@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 import { z } from "zod";
 
 export const timerCommand = z.discriminatedUnion("action", [
@@ -47,7 +48,7 @@ export function changeTimer(state, input, now, actor) {
   };
   if (command.revision !== state.revision)
     conflict(
-      "Der Timer wurde inzwischen geändert. Der aktuelle Stand wurde geladen; bitte erneut wählen.",
+      uiText("Der Timer wurde inzwischen geändert. Der aktuelle Stand wurde geladen; bitte erneut wählen."),
     );
   const next = { ...state, revision: state.revision + 1, updatedBy: actor };
   const remaining = timerRemaining(state, now);
@@ -58,20 +59,20 @@ export function changeTimer(state, input, now, actor) {
     next.endsAt = now + next.durationMs;
   } else if (command.action === "pause") {
     if (state.status !== "running" || remaining === 0)
-      conflict("Nur ein laufender Timer kann pausiert werden.");
+      conflict(uiText("Nur ein laufender Timer kann pausiert werden."));
     next.status = "paused";
     next.remainingMs = remaining;
     next.endsAt = null;
   } else if (command.action === "resume") {
     if (state.status !== "paused")
-      conflict("Nur ein pausierter Timer kann fortgesetzt werden.");
+      conflict(uiText("Nur ein pausierter Timer kann fortgesetzt werden."));
     next.status = "running";
     next.endsAt = now + remaining;
   } else if (command.action === "extend") {
     if (state.status === "idle" || remaining === 0)
-      conflict("Bitte zuerst einen Timer starten.");
+      conflict(uiText("Bitte zuerst einen Timer starten."));
     if (remaining + 60000 > 7200000)
-      conflict("Maximal 120 Minuten verbleibende Zeit.");
+      conflict(uiText("Maximal 120 Minuten verbleibende Zeit."));
     next.remainingMs = remaining + 60000;
     if (state.status === "running") next.endsAt = now + next.remainingMs;
   } else {

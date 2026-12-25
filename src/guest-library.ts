@@ -1,3 +1,5 @@
+import { uiLocale } from "../shared/i18n.mjs";
+import { uiText } from "../shared/i18n.mjs";
 import { normalizeSearch } from "./navigation.ts";
 import {
   matchesGuestStatus,
@@ -19,10 +21,10 @@ export type GuestRole = GuestLink["role"] | "all";
 export type GuestSort = "newest" | "expiry" | "name";
 export const guestRoleName = (role: GuestLink["role"]) =>
   role === "viewer"
-    ? "Nur ansehen"
+    ? uiText("Nur ansehen")
     : role === "commenter"
-      ? "Ansehen und kommentieren"
-      : "Bearbeiten";
+      ? uiText("Ansehen und kommentieren")
+      : uiText("Bearbeiten");
 
 export function findGuestLinks(
   rows: readonly GuestLink[],
@@ -45,7 +47,7 @@ export function findGuestLinks(
         (sort === "expiry"
           ? a.expires - b.expires
           : sort === "name"
-            ? a.label.localeCompare(b.label, "de", {
+            ? a.label.localeCompare(b.label, uiLocale(), {
                 numeric: true,
                 sensitivity: "base",
               })

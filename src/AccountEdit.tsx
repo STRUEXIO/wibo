@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import {
@@ -76,7 +77,7 @@ export function AccountEdit({
       if (alive.current) {
         setError(
           (e as Error).name === "TimeoutError"
-            ? "Keine Bestätigung erhalten. Bitte den aktuellen Stand laden und vergleichen."
+            ? uiText("Keine Bestätigung erhalten. Bitte den aktuellen Stand laden und vergleichen.")
             : (e as Error).message,
         );
         if ((e as { conflictId?: string }).conflictId) setConflict(true);
@@ -94,12 +95,12 @@ export function AccountEdit({
     <Dialog
       title={
         mode === "review"
-          ? "Änderungen prüfen"
+          ? uiText("Änderungen prüfen")
           : mode === "discard"
-            ? "Änderungen verwerfen?"
+            ? uiText("Änderungen verwerfen?")
             : mode === "reload"
-              ? "Aktuellen Stand laden?"
-              : "Konto bearbeiten"
+              ? uiText("Aktuellen Stand laden?")
+              : uiText("Konto bearbeiten")
       }
       busy={busy}
       onClose={
@@ -123,8 +124,8 @@ export function AccountEdit({
         <>
           <p>
             {mode === "discard"
-              ? "Deine ungespeicherten Kontoänderungen gehen verloren."
-              : "Der aktuelle Serverstand ersetzt deinen Entwurf. Die Änderungen werden nicht gespeichert."}
+              ? uiText("Deine ungespeicherten Kontoänderungen gehen verloren.")
+              : uiText("Der aktuelle Serverstand ersetzt deinen Entwurf. Die Änderungen werden nicht gespeichert.")}
           </p>
           <div className="actions">
             <button
@@ -132,7 +133,7 @@ export function AccountEdit({
               disabled={busy}
               onClick={() => setMode("edit")}
             >
-              Weiter bearbeiten
+              {uiText("Weiter bearbeiten")}
             </button>
             <button
               disabled={busy}
@@ -143,7 +144,7 @@ export function AccountEdit({
                     const next = await onRefresh();
                     if (!alive.current) return;
                     if (!next)
-                      throw new Error("Dieses Konto ist nicht mehr verfügbar.");
+                      throw new Error(uiText("Dieses Konto ist nicht mehr verfügbar."));
                     setBaseline(next);
                     setDraft(accountInput(next));
                     setConflict(false);
@@ -152,8 +153,8 @@ export function AccountEdit({
               }}
             >
               {mode === "discard"
-                ? "Verwerfen und schließen"
-                : "Entwurf ersetzen und laden"}
+                ? uiText("Verwerfen und schließen")
+                : uiText("Entwurf ersetzen und laden")}
             </button>
           </div>
         </>
@@ -164,11 +165,11 @@ export function AccountEdit({
               <div className="account-change" key={change.field}>
                 <strong>{change.field}</strong>
                 <span>
-                  <small>Bisher</small>
+                  <small>{uiText("Bisher")}</small>
                   {change.before}
                 </span>
                 <span>
-                  <small>Neu</small>
+                  <small>{uiText("Neu")}</small>
                   {change.after}
                 </span>
               </div>
@@ -176,29 +177,25 @@ export function AccountEdit({
           </div>
           {draft.admin && !baseline.admin && (
             <p>
-              Administration erlaubt die Verwaltung dieser Instanz und ihrer
-              Konten. Teamzugriff wird dadurch nicht automatisch erteilt.
+              {uiText("Administration erlaubt die Verwaltung dieser Instanz und ihrer Konten. Teamzugriff wird dadurch nicht automatisch erteilt.")}
             </p>
           )}
           {draft.disabled && !baseline.disabled && (
             <p>
-              Das Konto kann sich nicht mehr anmelden. Teammitgliedschaften und
-              Boardinhalte bleiben erhalten; unabhängige Gastlinks bleiben
-              gültig.
+              {uiText("Das Konto kann sich nicht mehr anmelden. Teammitgliedschaften und Boardinhalte bleiben erhalten; unabhängige Gastlinks bleiben gültig.")}
             </p>
           )}
           {!draft.disabled && baseline.disabled && (
             <p>
-              Das Konto kann sich wieder anmelden. Bisherige
-              Teammitgliedschaften bleiben erhalten.
+              {uiText("Das Konto kann sich wieder anmelden. Bisherige Teammitgliedschaften bleiben erhalten.")}
             </p>
           )}
           {endsSessions && (
             <p role="status">
-              Bestehende Kontositzungen werden beendet.
+              {uiText("Bestehende Kontositzungen werden beendet.")}
               {own
-                ? " Auch du musst dich anschließend neu anmelden."
-                : " Die Person muss sich anschließend neu anmelden, sofern ihr Konto aktiv bleibt."}
+                ? uiText(" Auch du musst dich anschließend neu anmelden.")
+                : uiText(" Die Person muss sich anschließend neu anmelden, sofern ihr Konto aktiv bleibt.")}
             </p>
           )}
           <div className="actions">
@@ -207,14 +204,14 @@ export function AccountEdit({
               disabled={busy}
               onClick={() => setMode("edit")}
             >
-              Zurück zur Bearbeitung
+              {uiText("Zurück zur Bearbeitung")}
             </button>
             <button
               className="primary"
               disabled={busy || conflict || !dirty}
               onClick={() => void act(() => onSave(accountInput(draft)))}
             >
-              {busy ? "Wird gespeichert …" : "Änderungen bestätigen"}
+              {busy ? uiText("Wird gespeichert …") : uiText("Änderungen bestätigen")}
             </button>
           </div>
         </>
@@ -222,13 +219,12 @@ export function AccountEdit({
         <>
           {conflict && (
             <p role="status">
-              Dein Entwurf bleibt erhalten. Neuladen ersetzt ihn erst nach
-              deiner Bestätigung.
+              {uiText("Dein Entwurf bleibt erhalten. Neuladen ersetzt ihn erst nach deiner Bestätigung.")}
             </p>
           )}
           {(conflict || error) && (
             <button disabled={busy} onClick={() => setMode("reload")}>
-              Aktuellen Stand laden
+              {uiText("Aktuellen Stand laden")}
             </button>
           )}
           <form
@@ -238,7 +234,7 @@ export function AccountEdit({
             }}
           >
             <label>
-              Name
+              {uiText("Name")}
               <input
                 ref={firstField}
                 required
@@ -249,7 +245,7 @@ export function AccountEdit({
               />
             </label>
             <label>
-              E-Mail
+              {uiText("E-Mail")}
               <input
                 type="email"
                 required
@@ -260,7 +256,7 @@ export function AccountEdit({
               />
             </label>
             <label>
-              Instanzrolle
+              {uiText("Instanzrolle")}
               <select
                 value={String(draft.admin)}
                 disabled={busy}
@@ -268,12 +264,12 @@ export function AccountEdit({
                   setDraft({ ...draft, admin: e.target.value === "true" })
                 }
               >
-                <option value="false">Mitglied</option>
+                <option value="false">{uiText("Mitglied")}</option>
                 <option value="true">Administration</option>
               </select>
             </label>
             <label>
-              Kontostatus
+              {uiText("Kontostatus")}
               <select
                 value={String(draft.disabled)}
                 disabled={busy || own}
@@ -281,27 +277,25 @@ export function AccountEdit({
                   setDraft({ ...draft, disabled: e.target.value === "true" })
                 }
               >
-                <option value="false">Aktiv</option>
-                <option value="true">Deaktiviert</option>
+                <option value="false">{uiText("Aktiv")}</option>
+                <option value="true">{uiText("Deaktiviert")}</option>
               </select>
             </label>
             <small>
               {own
-                ? "Das eigene Konto kann hier nicht deaktiviert werden. "
+                ? uiText("Das eigene Konto kann hier nicht deaktiviert werden. ")
                 : ""}
-              Mindestens eine aktive Administration muss erhalten bleiben.
-              Änderungen an E-Mail, Rolle oder Status beenden bestehende
-              Sitzungen.
+              {uiText("Mindestens eine aktive Administration muss erhalten bleiben. Änderungen an E-Mail, Rolle oder Status beenden bestehende Sitzungen.")}
             </small>
             <div className="actions">
               <button type="button" disabled={busy} onClick={close}>
-                Abbrechen
+                {uiText("Abbrechen")}
               </button>
               <button
                 className="primary"
                 disabled={busy || conflict || !dirty || !draft.name.trim()}
               >
-                Änderungen prüfen
+                {uiText("Änderungen prüfen")}
               </button>
             </div>
           </form>

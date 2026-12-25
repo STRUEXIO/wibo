@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 /**
  * Presentation order from the board layout: rows from top to bottom, each
  * row from left to right ("eine Zeile = ein Thema").
@@ -56,7 +57,7 @@ function renumber(order: Item[], changed = new Map<string, Item>()) {
     if (frame.frameOrder === n) return;
     if (!editable(frame))
       throw new Error(
-        "Die Reihenfolge betrifft gesperrte Rahmen. Bitte diese zuerst entsperren.",
+        uiText("Die Reihenfolge betrifft gesperrte Rahmen. Bitte diese zuerst entsperren."),
       );
     const base = changed.get(frame.id) ?? frame;
     changed.set(frame.id, update(base, { frameOrder: n }));
@@ -86,7 +87,7 @@ export function insertSlideAfter(
   frameId: string,
 ): { changes: Item[]; slide: Item } {
   const frame = frames(items).find((f) => f.id === frameId);
-  if (!frame) throw new Error("Bitte einen Rahmen auswählen.");
+  if (!frame) throw new Error(uiText("Bitte einen Rahmen auswählen."));
   const row = frameRows(items).find((r) => r.some((f) => f.id === frameId))!;
   const right = row.filter(
     (f) => f.id !== frame.id && f.x >= frame.x + frame.width - 1,
@@ -105,7 +106,7 @@ export function insertSlideAfter(
   }
   if ([...moving.values()].some((i) => !movable(i)))
     throw new Error(
-      "Rechts daneben liegen gesperrte Rahmen oder Inhalte. Bitte diese zuerst entsperren.",
+      uiText("Rechts daneben liegen gesperrte Rahmen oder Inhalte. Bitte diese zuerst entsperren."),
     );
   const changed = new Map<string, Item>();
   for (const item of moving.values())
@@ -114,7 +115,7 @@ export function insertSlideAfter(
     ...newItem("frame", frame.x + frame.width + gap, frame.y, frame.color),
     width: frame.width,
     height: frame.height,
-    text: "Neue Folie",
+    text: uiText("Neue Folie"),
     z: frame.z,
   };
   const order = orderedFrames(items),
@@ -125,7 +126,7 @@ export function insertSlideAfter(
     else if ((changed.get(f.id) ?? f).frameOrder !== n) {
       if (!editable(f))
         throw new Error(
-          "Die Reihenfolge betrifft gesperrte Rahmen. Bitte diese zuerst entsperren.",
+          uiText("Die Reihenfolge betrifft gesperrte Rahmen. Bitte diese zuerst entsperren."),
         );
       changed.set(f.id, update(changed.get(f.id) ?? f, { frameOrder: n }));
     }

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { stackActions, type StackAction } from "./stack-order";
 
 export function StackOrder({
@@ -9,8 +10,8 @@ export function StackOrder({
 }) {
   return (
     <select
-      aria-label="Ebenenreihenfolge"
-      title="Ausgewählte Objekte anordnen"
+      aria-label={uiText("Ebenenreihenfolge")}
+      title={uiText("Ausgewählte Objekte anordnen")}
       value=""
       disabled={disabled}
       onChange={(event) => {
@@ -18,7 +19,7 @@ export function StackOrder({
       }}
     >
       <option value="" disabled>
-        Anordnen …
+        {uiText("Anordnen …")}
       </option>
       {Object.entries(stackActions).map(([action, label]) => (
         <option key={action} value={action}>

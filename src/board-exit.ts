@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 export type BoardExitState = {
   files: boolean;
   comments: boolean;
@@ -23,34 +24,34 @@ export function boardExitBlockers(state: BoardExitState) {
   if (state.files)
     blockers.push({
       kind: "files",
-      message: "Bitte warten, bis der Dateivorgang abgeschlossen ist.",
+      message: uiText("Bitte warten, bis der Dateivorgang abgeschlossen ist."),
     });
   if (state.comments)
     blockers.push({
       kind: "comments",
-      message: "Bitte Kommentare zuerst senden oder den Entwurf verwerfen.",
+      message: uiText("Bitte Kommentare zuerst senden oder den Entwurf verwerfen."),
     });
   if (state.text)
     blockers.push({
       kind: "text",
       message:
-        "Dein Textentwurf ist noch offen. Bitte zuerst übernehmen oder abbrechen.",
+        uiText("Dein Textentwurf ist noch offen. Bitte zuerst übernehmen oder abbrechen."),
     });
   if (state.fileDraft)
     blockers.push({
       kind: "fileDraft",
       message:
-        "Ein Dateiname wird noch bearbeitet. Bitte unter „Dateien“ speichern oder die Umbenennung abbrechen.",
+        uiText("Ein Dateiname wird noch bearbeitet. Bitte unter „Dateien“ speichern oder die Umbenennung abbrechen."),
     });
   if (state.operation)
     blockers.push({
       kind: "operation",
-      message: "Bitte zuerst die laufende Bearbeitung abschließen.",
+      message: uiText("Bitte zuerst die laufende Bearbeitung abschließen."),
     });
   if (state.dirty || state.saving)
     blockers.push({
       kind: "save",
-      message: "Bitte warten, bis die Änderungen gespeichert sind.",
+      message: uiText("Bitte warten, bis die Änderungen gespeichert sind."),
     });
   return blockers;
 }

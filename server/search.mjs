@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { protectedBoard } from "./privacy.mjs";
 import { z } from "zod";
 import { effectiveBoardRole } from "../shared/permissions.mjs";
@@ -40,7 +41,7 @@ export function registerSearch(app, { db, needUser }) {
     if (!parsed.success)
       return res
         .status(400)
-        .json({ error: "Bitte mindestens zwei Zeichen eingeben." });
+        .json({ error: uiText("Bitte mindestens zwei Zeichen eingeben.") });
     const { q, team } = parsed.data;
     res.setHeader("Cache-Control", "no-store");
     const boards = (

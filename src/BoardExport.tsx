@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import type { Scene } from "./model";
 import { exportFont, exportItems, exportTextRuns, renderSvg } from "./export";
@@ -90,12 +91,12 @@ export function BoardExport({
         imageBytes += blob.size;
         if (imageBytes > 20 * 1024 * 1024)
           throw new Error(
-            "Die Bilder sind zusammen zu groß (maximal 20 MB). Bitte eine kleinere Auswahl exportieren.",
+            uiText("Die Bilder sind zusammen zu groß (maximal 20 MB). Bitte eine kleinere Auswahl exportieren."),
           );
         const data = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(new Error("Bild nicht lesbar."));
+          reader.onerror = () => reject(new Error(uiText("Bild nicht lesbar.")));
           reader.readAsDataURL(blob);
         });
         abort.signal.throwIfAborted();
@@ -104,7 +105,7 @@ export function BoardExport({
       const canvas = document.createElement("canvas"),
         context = canvas.getContext("2d");
       if (!context)
-        throw new Error("Der Browser unterstützt den Bildexport nicht.");
+        throw new Error(uiText("Der Browser unterstützt den Bildexport nicht."));
       const measure = (
         text: string,
         size: number,
@@ -122,7 +123,7 @@ export function BoardExport({
           for (const [index, page] of pages!.entries()) {
             abort.signal.throwIfAborted();
             setResult(
-              `Seite ${index + 1} von ${pages!.length} wird erstellt …`,
+              uiText("Seite {0} von {1} wird erstellt …", index + 1, pages!.length),
             );
             // Allow cancellation and progress painting between pages.
             await new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -162,7 +163,7 @@ export function BoardExport({
         });
         previewBlob = first!;
         const mixed = new Set(pdf.orientations).size > 1;
-        dimensions = `${pages.length} ${pages.length === 1 ? "Seite" : "Seiten"} · ${paper.toUpperCase()} · ${mixed ? "Gemischte Ausrichtung" : pdf.orientations[0] ? "Querformat" : "Hochformat"}`;
+        dimensions = `${pages.length} ${pages.length === 1 ? uiText("Seite") : uiText("Seiten")} · ${paper.toUpperCase()} · ${mixed ? uiText("Gemischte Ausrichtung") : pdf.orientations[0] ? uiText("Querformat") : uiText("Hochformat")}`;
       } else {
         const { svg, box } = renderSvg(
           snapshot,
@@ -173,11 +174,11 @@ export function BoardExport({
         );
         blob = new Blob([svg], { type: "image/svg+xml" });
         previewBlob = blob;
-        dimensions = `${Math.round(box.width)} × ${Math.round(box.height)} Boardpunkte`;
+        dimensions = uiText("{0} × {1} Boardpunkte", Math.round(box.width), Math.round(box.height));
         if (format === "png" || format === "pdf") {
           const raster = await rasterExport(svg, box, scale, abort.signal);
           blob = previewBlob = raster.blob;
-          dimensions = `${raster.width} × ${raster.height} Pixel`;
+          dimensions = uiText("{0} × {1} Pixel", raster.width, raster.height);
           if (format === "pdf") {
             const { createBoardPdf } = await import("./pdf-export");
             const pdf = await createBoardPdf(
@@ -194,7 +195,7 @@ export function BoardExport({
             blob = new Blob([new Uint8Array(pdf.bytes)], {
               type: "application/pdf",
             });
-            dimensions = `1 Seite · ${paper.toUpperCase()} ${pdf.landscape ? "Querformat" : "Hochformat"} · ${dimensions}`;
+            dimensions = uiText("1 Seite · {0} {1} · {2}", paper.toUpperCase(), pdf.landscape ? uiText("Querformat") : uiText("Hochformat"), dimensions);
           }
         }
       }
@@ -202,8 +203,8 @@ export function BoardExport({
       const name =
         (title.replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_").slice(0, 120) ||
           "Board") +
-        (scope === "selection" ? " - Auswahl" : "") +
-        (frameMode ? " - Rahmen" : "") +
+        (scope === "selection" ? uiText(" - Auswahl") : "") +
+        (frameMode ? uiText(" - Rahmen") : "") +
         "." +
         format;
       saveBlob(blob, name);
@@ -211,14 +212,14 @@ export function BoardExport({
       previewUrl.current = URL.createObjectURL(previewBlob);
       setPreview(previewUrl.current);
       setResult(
-        `${items.length} ${items.length === 1 ? "Objekt" : "Objekte"} · ${dimensions} · Download erstellt.`,
+        uiText("{0} {1} · {2} · Download erstellt.", items.length, items.length === 1 ? uiText("Objekt") : uiText("Objekte"), dimensions),
       );
     } catch (e) {
       setResult("");
       if (controller.current === abort)
         setError(
           abort.signal.aborted
-            ? "Export abgebrochen oder Zeitlimit erreicht."
+            ? uiText("Export abgebrochen oder Zeitlimit erreicht.")
             : (e as Error).message,
         );
     } finally {
@@ -247,22 +248,21 @@ export function BoardExport({
         disabled={busy}
         onClick={() => setContentMode(true)}
       >
-        Texte und CSV exportieren
+        {uiText("Texte und CSV exportieren")}
       </button>
       <p>
-        Board oder Auswahl als Bilddatei oder PDF herunterladen. Gruppen und
-        Rahmeninhalte bleiben zusammen.
+        {uiText("Board oder Auswahl als Bilddatei oder PDF herunterladen. Gruppen und Rahmeninhalte bleiben zusammen.")}
       </p>
       <label>
-        Bereich
+        {uiText("Bereich")}
         <select
           value={scope}
           disabled={busy}
           onChange={(e) => setScope(e.target.value)}
         >
-          <option value="board">Gesamtes Board</option>
+          <option value="board">{uiText("Gesamtes Board")}</option>
           <option value="selection" disabled={!selected.length}>
-            Aktuelle Auswahl
+            {uiText("Aktuelle Auswahl")}
           </option>
         </select>
       </label>
@@ -273,56 +273,52 @@ export function BoardExport({
           disabled={busy}
           onChange={(e) => setFormat(e.target.value)}
         >
-          <option value="png">PNG · Bild</option>
-          <option value="svg">SVG · Vektorgrafik</option>
-          <option value="pdf">PDF · Dokument</option>
+          <option value="png">{uiText("PNG · Bild")}</option>
+          <option value="svg">{uiText("SVG · Vektorgrafik")}</option>
+          <option value="pdf">{uiText("PDF · Dokument")}</option>
         </select>
       </label>
       {format === "pdf" && (
         <>
           <label>
-            Seiten
+            {uiText("Seiten")}
             <select
               value={pageMode}
               disabled={busy}
               onChange={(e) => setPageMode(e.target.value)}
             >
-              <option value="single">Eine Seite</option>
-              <option value="frames">Eine Seite je Rahmen</option>
+              <option value="single">{uiText("Eine Seite")}</option>
+              <option value="frames">{uiText("Eine Seite je Rahmen")}</option>
             </select>
           </label>
           {frameMode && (
             <div>
               <p>
-                {frames.length} Rahmen · Reihenfolge wie in der Rahmenübersicht.
-                Bei „Aktuelle Auswahl“ zählen nur ausdrücklich ausgewählte
-                Rahmen. Inhalte werden an den Rahmengrenzen zugeschnitten;
-                Gruppen außerhalb des Rahmens werden nicht ergänzt.
+                {frames.length} {uiText("Rahmen · Reihenfolge wie in der Rahmenübersicht. Bei „Aktuelle Auswahl“ zählen nur ausdrücklich ausgewählte Rahmen. Inhalte werden an den Rahmengrenzen zugeschnitten; Gruppen außerhalb des Rahmens werden nicht ergänzt.")}
               </p>
               {!frames.length ? (
-                <p role="status">Keine Rahmen in diesem Bereich.</p>
+                <p role="status">{uiText("Keine Rahmen in diesem Bereich.")}</p>
               ) : (
-                <ol className="export-frame-list" aria-label="PDF-Seiten">
+                <ol className="export-frame-list" aria-label={uiText("PDF-Seiten")}>
                   {frames.slice(0, 30).map((frame, index) => (
                     <li key={frame.id}>
-                      {frame.text || `Rahmen ${index + 1}`}
+                      {frame.text || uiText("Rahmen {0}", index + 1)}
                     </li>
                   ))}
                 </ol>
               )}
               {frames.length > 30 && (
                 <p role="alert">
-                  Maximal 30 Rahmen. Bitte eine kleinere Auswahl treffen.
+                  {uiText("Maximal 30 Rahmen. Bitte eine kleinere Auswahl treffen.")}
                 </p>
               )}
               <small>
-                Maximal 64 Megapixel und 64 MB Grafikdaten insgesamt. Die
-                Vorschau zeigt die erste Seite ohne Papierränder.
+                {uiText("Maximal 64 Megapixel und 64 MB Grafikdaten insgesamt. Die Vorschau zeigt die erste Seite ohne Papierränder.")}
               </small>
             </div>
           )}
           <label>
-            Papierformat
+            {uiText("Papierformat")}
             <select
               disabled={busy}
               value={paper}
@@ -333,55 +329,50 @@ export function BoardExport({
             </select>
           </label>
           <label>
-            Seitenausrichtung
+            {uiText("Seitenausrichtung")}
             <select
               disabled={busy}
               value={orientation}
               onChange={(e) => setOrientation(e.target.value as PdfOrientation)}
             >
-              <option value="auto">Automatisch passend zum Inhalt</option>
-              <option value="portrait">Hochformat</option>
-              <option value="landscape">Querformat</option>
+              <option value="auto">{uiText("Automatisch passend zum Inhalt")}</option>
+              <option value="portrait">{uiText("Hochformat")}</option>
+              <option value="landscape">{uiText("Querformat")}</option>
             </select>
           </label>
           <p>
-            Jede Seite erhält einen weißen Hintergrund und 10 mm Rand. Große
-            Boards können dabei sehr klein werden; für Details eine kleinere
-            Auswahl exportieren. Texte und Formen werden als Bild eingebettet
-            und sind im PDF nicht durchsuchbar.
+            {uiText("Jede Seite erhält einen weißen Hintergrund und 10 mm Rand. Große Boards können dabei sehr klein werden; für Details eine kleinere Auswahl exportieren. Texte und Formen werden als Bild eingebettet und sind im PDF nicht durchsuchbar.")}
           </p>
         </>
       )}
       {(format === "png" || format === "pdf") && (
         <label>
-          Auflösung
+          {uiText("Auflösung")}
           <select
             value={scale}
             disabled={busy}
             onChange={(e) => setScale(Number(e.target.value))}
           >
-            <option value={1}>Einfach (1×)</option>
-            <option value={2}>Doppelt (2×)</option>
+            <option value={1}>{uiText("Einfach (1×)")}</option>
+            <option value={2}>{uiText("Doppelt (2×)")}</option>
           </select>
         </label>
       )}
       {format !== "pdf" && (
         <label>
-          Hintergrund
+          {uiText("Hintergrund")}
           <select
             value={white ? "white" : "transparent"}
             disabled={busy}
             onChange={(e) => setWhite(e.target.value === "white")}
           >
-            <option value="white">Weiß</option>
+            <option value="white">{uiText("Weiß")}</option>
             <option value="transparent">Transparent</option>
           </select>
         </label>
       )}
       <small>
-        PNG und PDF: maximal 4.096 Pixel je Bildkante und 16 Megapixel.
-        Schriften und Umbrüche können außerhalb von WiBo leicht abweichen.
-        PDF-Seiten bleiben Bilder.
+        {uiText("PNG und PDF: maximal 4.096 Pixel je Bildkante und 16 Megapixel. Schriften und Umbrüche können außerhalb von WiBo leicht abweichen. PDF-Seiten bleiben Bilder.")}
       </small>
       <button
         className="primary"
@@ -389,12 +380,12 @@ export function BoardExport({
         onClick={() => void exportBoard()}
       >
         {busy
-          ? "Export wird erstellt …"
-          : `${format.toUpperCase()} herunterladen`}
+          ? uiText("Export wird erstellt …")
+          : uiText("{0} herunterladen", format.toUpperCase())}
       </button>
       {busy && (
         <button onClick={() => controller.current?.abort()}>
-          Export abbrechen
+          {uiText("Export abbrechen")}
         </button>
       )}
       {error && (
@@ -407,7 +398,7 @@ export function BoardExport({
         <img
           className="export-preview"
           src={preview}
-          alt="Vorschau des zuletzt erstellten Exports"
+          alt={uiText("Vorschau des zuletzt erstellten Exports")}
         />
       )}
       <hr />
@@ -429,9 +420,9 @@ export function BoardExport({
           )
         }
       >
-        Boarddaten als JSON
+        {uiText("Boarddaten als JSON")}
       </button>
-      <small>JSON enthält Bildreferenzen, keine Bilddateien.</small>
+      <small>{uiText("JSON enthält Bildreferenzen, keine Bilddateien.")}</small>
       {canArchive && (
         <>
           <a
@@ -439,13 +430,10 @@ export function BoardExport({
             href={`/api/boards/${encodeURIComponent(boardId)}/archive`}
             download
           >
-            Boardarchiv herunterladen (.wibo.tar)
+            {uiText("Boardarchiv herunterladen (.wibo.tar)")}
           </a>
           <small>
-            Vollständige Sicherung mit allen verwendeten Dateien. Lässt sich in
-            jeder WiBo-Instanz unter „Alle Boards → Board importieren“ wieder
-            einlesen. Kommentare, Abstimmungen und Versionen sind nicht
-            enthalten.
+            {uiText("Vollständige Sicherung mit allen verwendeten Dateien. Lässt sich in jeder WiBo-Instanz unter „Alle Boards → Board importieren“ wieder einlesen. Kommentare, Abstimmungen und Versionen sind nicht enthalten.")}
           </small>
         </>
       )}

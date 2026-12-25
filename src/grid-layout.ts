@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { update, type Item } from "./model.ts";
 import { bounds, movable, type Box } from "./editor.ts";
 import { layoutUnits } from "./layout.ts";
@@ -21,16 +22,16 @@ export function gridDraft(scene: Item[], ids: string[]): GridDraft {
   const selected = [...new Set(ids)];
   if (selected.length > 200)
     throw new Error(
-      "Bitte höchstens 200 Elemente einschließlich Gruppen und Rahmeninhalten aufräumen.",
+      uiText("Bitte höchstens 200 Elemente einschließlich Gruppen und Rahmeninhalten aufräumen."),
     );
   const units = layoutUnits(scene, selected);
   if (units.length < 2)
     throw new Error(
-      "Bitte mindestens zwei unabhängige Objekte, Gruppen oder Rahmen auswählen. Verbundene Linien folgen ihren Zielen.",
+      uiText("Bitte mindestens zwei unabhängige Objekte, Gruppen oder Rahmen auswählen. Verbundene Linien folgen ihren Zielen."),
     );
   if (units.reduce((sum, unit) => sum + unit.items.length, 0) > 200)
     throw new Error(
-      "Bitte höchstens 200 Elemente einschließlich Gruppen und Rahmeninhalten aufräumen.",
+      uiText("Bitte höchstens 200 Elemente einschließlich Gruppen und Rahmeninhalten aufräumen."),
     );
   return {
     ids: selected,
@@ -50,11 +51,11 @@ export function gridPreview(draft: GridDraft, options: GridOptions) {
     !["vertical", "horizontal"].includes(order)
   )
     throw new Error(
-      "Bitte eine gültige Spaltenzahl (1–20) und Abstände von 0 bis 1.000 Boardpunkten wählen.",
+      uiText("Bitte eine gültige Spaltenzahl (1–20) und Abstände von 0 bis 1.000 Boardpunkten wählen."),
     );
   if (draft.units.some((unit) => unit.items.some((item) => !movable(item))))
     throw new Error(
-      "Die Auswahl enthält vollständig gesperrte Elemente. Bitte zuerst entsperren. „Nur verschieben“ ist erlaubt.",
+      uiText("Die Auswahl enthält vollständig gesperrte Elemente. Bitte zuerst entsperren. „Nur verschieben“ ist erlaubt."),
     );
   const axis = order === "vertical" ? "y" : "x",
     secondary = axis === "x" ? "y" : "x";
@@ -106,7 +107,7 @@ export function gridPreview(draft: GridDraft, options: GridOptions) {
   });
   if (!sceneSchema.safeParse({ elements: changes, files: {} }).success)
     throw new Error(
-      "Das Raster überschreitet die zulässigen Boardpositionen (±1.000.000). Bitte Abstände oder Auswahl ändern.",
+      uiText("Das Raster überschreitet die zulässigen Boardpositionen (±1.000.000). Bitte Abstände oder Auswahl ändern."),
     );
   return {
     changes,
@@ -137,7 +138,7 @@ export function arrangeGrid(
   const current = gridDraft(scene, original.ids);
   const conflict = () =>
     new Error(
-      "Die Auswahl, ihre Gruppen, Rahmeninhalte oder Positionen wurden inzwischen geändert. Bitte den Dialog erneut öffnen.",
+      uiText("Die Auswahl, ihre Gruppen, Rahmeninhalte oder Positionen wurden inzwischen geändert. Bitte den Dialog erneut öffnen."),
     );
   const before = new Map(original.units.map((unit) => [unit.key, unit]));
   if (before.size !== current.units.length) throw conflict();

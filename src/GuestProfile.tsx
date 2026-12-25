@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { UserRound } from "lucide-react";
@@ -30,8 +31,8 @@ export function GuestProfileButton({
   return (
     <>
       <button
-        aria-label={`Gastname ändern: ${profile.name}`}
-        title={`Dein Gastname: ${profile.name}`}
+        aria-label={uiText("Gastname ändern: {0}", profile.name)}
+        title={uiText("Dein Gastname: {0}", profile.name)}
         onClick={() => {
           setName(profile.customName);
           setError("");
@@ -44,13 +45,12 @@ export function GuestProfileButton({
         createPortal(
           <div onKeyDown={(e) => e.stopPropagation()}>
             <Dialog
-              title="Dein Gastname"
+              title={uiText("Dein Gastname")}
               busy={busy}
               onClose={() => setOpen(false)}
             >
               <p>
-                Du bist als <strong>{profile.name}</strong> dabei. Ein eigener
-                Name ist freiwillig.
+                {uiText("Du bist als")} <strong>{profile.name}</strong> {uiText("dabei. Ein eigener Name ist freiwillig.")}
               </p>
               <form
                 onSubmit={(e) => {
@@ -83,25 +83,20 @@ export function GuestProfileButton({
                 }}
               >
                 <label>
-                  Anzeigename (freiwillig)
+                  {uiText("Anzeigename (freiwillig)")}
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={60}
                     disabled={busy}
-                    placeholder="Leer lassen für einen Zufallsnamen"
+                    placeholder={uiText("Leer lassen für einen Zufallsnamen")}
                   />
                 </label>
                 <p>
-                  Leer lassen, um deinen Zufallsnamen zu verwenden. Andere sehen
-                  diesen Namen an deinem Cursor und bei neuen Beiträgen. Er ist
-                  kein verifizierter Kontoname.
+                  {uiText("Leer lassen, um deinen Zufallsnamen zu verwenden. Andere sehen diesen Namen an deinem Cursor und bei neuen Beiträgen. Er ist kein verifizierter Kontoname.")}
                 </p>
                 <small>
-                  Dieser Browser merkt sich deinen Gastzugang bis zu 30 Tage.
-                  Auf anderen Geräten, im privaten Fenster oder nach dem Löschen
-                  der Browserdaten erhältst du eine neue Gastidentität. Der
-                  Gastlink muss weiterhin gültig sein.
+                  {uiText("Dieser Browser merkt sich deinen Gastzugang bis zu 30 Tage. Auf anderen Geräten, im privaten Fenster oder nach dem Löschen der Browserdaten erhältst du eine neue Gastidentität. Der Gastlink muss weiterhin gültig sein.")}
                 </small>
                 {error && (
                   <p className="error" role="alert">
@@ -114,10 +109,10 @@ export function GuestProfileButton({
                     disabled={busy}
                     onClick={() => setOpen(false)}
                   >
-                    Abbrechen
+                    {uiText("Abbrechen")}
                   </button>
                   <button className="primary" disabled={busy}>
-                    Namen speichern
+                    {uiText("Namen speichern")}
                   </button>
                 </div>
               </form>

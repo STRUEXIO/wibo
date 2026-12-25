@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 /**
  * Small building kit for the built-in templates: consistent colours,
  * locked layout elements (headers, zones, help boxes) and free, editable
@@ -28,13 +29,13 @@ export const C = {
 };
 
 export const categories = {
-  workshop: "Workshop & Moderation",
-  present: "Präsentieren",
-  ideas: "Ideen & Kreativität",
-  strategy: "Strategie & Analyse",
-  projects: "Projekte & Planung",
-  education: "Bildung & MINT",
-  team: "Team & Organisation",
+  get workshop() { return uiText("Workshop & Moderation"); },
+  get present() { return uiText("Präsentieren"); },
+  get ideas() { return uiText("Ideen & Kreativität"); },
+  get strategy() { return uiText("Strategie & Analyse"); },
+  get projects() { return uiText("Projekte & Planung"); },
+  get education() { return uiText("Bildung & MINT"); },
+  get team() { return uiText("Team & Organisation"); },
 };
 
 const textStyle = (o = {}) => ({
@@ -246,7 +247,7 @@ export function kit(prefix) {
         Math.max(...bottoms) - 12 + 12 - y,
       );
       const frame = add("frame", x, y, slot * timeline.count, height, {
-        text: o.title ?? "Zeitleiste",
+        text: o.title ?? uiText("Zeitleiste"),
         color: o.color ?? C.white,
         timeline,
         z: -10000 + n,
@@ -292,7 +293,7 @@ export function kit(prefix) {
         y,
         w,
         o.h ?? 60 + steps.length * 30,
-        "So geht's\n" + steps.map((s, i) => `${i + 1}. ${s}`).join("\n"),
+        uiText("So geht's\n") + steps.map((s, i) => `${i + 1}. ${s}`).join("\n"),
         {
           fill: o.fill ?? C.sand,
           stroke: "#e2d6bf",

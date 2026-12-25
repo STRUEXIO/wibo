@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { protectedBoard } from "./privacy.mjs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -96,11 +97,11 @@ export function createNotifications({ db, queue, origin }) {
     );
     // Validate explicit recipients under the same account/board locks as the comment.
     if (newMentions.length && !actor)
-      fail("Zum Erwähnen bitte mit einem Konto anmelden.");
+      fail(uiText("Zum Erwähnen bitte mit einem Konto anmelden."));
     for (const id of newMentions)
       if (!(await notificationRecipient(c, boardId, id)))
         fail(
-          "Eine erwähnte Person hat keinen Zugriff mehr. Bitte die Auswahl prüfen.",
+          uiText("Eine erwähnte Person hat keinen Zugriff mehr. Bitte die Auswahl prüfen."),
           409,
         );
     if (
@@ -156,9 +157,9 @@ export function createNotifications({ db, queue, origin }) {
           await queue.enqueue(c, {
             kind: "comment",
             recipient: user.email,
-            actor: actor?.name || "Gast",
-            subject: "Neue Benachrichtigung in WiBo",
-            text: `In WiBo wartet eine neue Erwähnung oder Antwort auf dich.\n\n${origin}/?board=${encodeURIComponent(boardId)}&thread=${encodeURIComponent(threadId)}\n\nDeine Benachrichtigungen und Mail-Einstellungen findest du über die Glocke.`,
+            actor: actor?.name || uiText("Gast"),
+            subject: uiText("Neue Benachrichtigung in WiBo"),
+            text: uiText("In WiBo wartet eine neue Erwähnung oder Antwort auf dich.\n\n{0}/?board={1}&thread={2}\n\nDeine Benachrichtigungen und Mail-Einstellungen findest du über die Glocke.", origin, encodeURIComponent(boardId), encodeURIComponent(threadId)),
             metadata: { userId, notificationId: n.id },
             expires: Date.now() + 86400000,
           });
@@ -182,7 +183,7 @@ export function createNotifications({ db, queue, origin }) {
           .string()
           .max(100)
           .parse(req.query.q || "")
-          .toLocaleLowerCase("de-DE");
+          .toLocaleLowerCase(uiLocale());
         const selected = z
           .array(z.string().max(100))
           .max(20)
@@ -206,7 +207,7 @@ export function createNotifications({ db, queue, origin }) {
                 u.id !== req.user.id &&
                 effectiveBoardRole(u.team_role, u.override_role) &&
                 (selected.includes(u.id) ||
-                  u.name.toLocaleLowerCase("de-DE").includes(q)),
+                  u.name.toLocaleLowerCase(uiLocale()).includes(q)),
             )
             .sort(
               (a, b) =>
@@ -286,14 +287,14 @@ export function createNotifications({ db, queue, origin }) {
     async function subscription(req, c) {
       const { boardId, threadId } = req.params;
       if (!(await notificationRecipient(c, boardId, req.user.id)))
-        fail("Kein Zugriff auf diese Diskussion.");
+        fail(uiText("Kein Zugriff auf diese Diskussion."));
       const state = (
         await c.query("SELECT state FROM board_comments WHERE board_id=$1", [
           boardId,
         ])
       ).rows[0]?.state;
       if (!state?.threads.some((t) => t.id === threadId))
-        fail("Diskussion nicht gefunden.", 404);
+        fail(uiText("Diskussion nicht gefunden."), 404);
     }
     app.get(
       "/api/account/discussions/:boardId/:threadId",

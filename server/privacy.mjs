@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomUUID, createHash } from "node:crypto";
 import { z } from "zod";
 import { visualBox } from "../shared/rotation.mjs";
@@ -87,7 +88,7 @@ export function projectBoard(board, owner = false) {
           y: i.y,
           width: i.width,
           height: i.height,
-          text: "Verdeckter Bereich",
+          text: uiText("Verdeckter Bereich"),
           color: "#e4e9e5",
           index: i.index,
           version: i.version,
@@ -132,7 +133,7 @@ export function createPrivacy({
 }) {
   const actor = (req) => {
     const guest = guests.read(req);
-    if (!req.user && !guest) fail("Bitte das Board erneut öffnen.");
+    if (!req.user && !guest) fail(uiText("Bitte das Board erneut öffnen."));
     return createHash("sha256")
       .update(req.user ? `account:${req.user.id}` : `guest:${guest.id}`)
       .digest("hex");
@@ -154,7 +155,7 @@ export function createPrivacy({
       if (b && protectedBoard(b))
         return res.status(409).json({
           error:
-            "Während geschützter Phasen sind Kopien, Vorlagen und Importe aus diesem Board pausiert.",
+            uiText("Während geschützter Phasen sind Kopien, Vorlagen und Importe aus diesem Board pausiert."),
         });
     }
     if (!match) return next();
@@ -190,7 +191,7 @@ export function createPrivacy({
 
     return res.status(409).json({
       error:
-        "Diese Funktion pausiert während Privatmodus oder verdeckten Rahmen. Zuerst gemeinsam aufdecken.",
+        uiText("Diese Funktion pausiert während Privatmodus oder verdeckten Rahmen. Zuerst gemeinsam aufdecken."),
     });
   }
   const command = z.discriminatedUnion("action", [
@@ -275,7 +276,7 @@ export function createPrivacy({
         if (!req.user) guests.ensure(req, res);
         const a = await access(req, req.params.id, c);
         if (!a || !a.originalCapabilities.content)
-          fail("Zum Sammeln sind Bearbeitungsrechte nötig.");
+          fail(uiText("Zum Sammeln sind Bearbeitungsrechte nötig."));
         const b = (
             await c.query("SELECT privacy FROM boards WHERE id=$1 FOR UPDATE", [
               req.params.id,
@@ -284,7 +285,7 @@ export function createPrivacy({
           p = privacyState(b);
         if (!p.active || p.session !== input.session)
           fail(
-            "Die Sammelphase ist beendet. Dein Entwurf bleibt zum Kopieren erhalten.",
+            uiText("Die Sammelphase ist beendet. Dein Entwurf bleibt zum Kopieren erhalten."),
             409,
           );
         const who = actor(req),
@@ -296,7 +297,7 @@ export function createPrivacy({
           ).rows[0];
         if ((old?.revision || 0) !== input.revision)
           fail(
-            "Deine Notizen wurden in einem anderen Tab geändert. Bitte den Stand neu laden.",
+            uiText("Deine Notizen wurden in einem anderen Tab geändert. Bitte den Stand neu laden."),
             409,
           );
         const count = Number(
@@ -308,7 +309,7 @@ export function createPrivacy({
           ).rows[0].count,
         );
         if (!old && count >= 200)
-          fail("Maximal 200 sammelnde Personen pro Phase.", 422);
+          fail(uiText("Maximal 200 sammelnde Personen pro Phase."), 422);
         await c.query(
           "INSERT INTO private_notes (board_id,session_id,actor,revision,notes) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (board_id,session_id,actor) DO UPDATE SET revision=EXCLUDED.revision,notes=EXCLUDED.notes",
           [
@@ -337,7 +338,7 @@ export function createPrivacy({
         req.user = await identity(req, c);
         const a = await access(req, req.params.id, c);
         if (!req.user || !privacyOwner(a))
-          fail("Nur Team-Besitzer steuern geschützte Phasen.");
+          fail(uiText("Nur Team-Besitzer steuern geschützte Phasen."));
         const b = (
             await c.query("SELECT * FROM boards WHERE id=$1 FOR UPDATE", [
               req.params.id,
@@ -346,20 +347,20 @@ export function createPrivacy({
           p = privacyState(b);
         if (p.revision !== input.revision)
           fail(
-            "Die Sichtbarkeit wurde inzwischen geändert. Bitte neu laden.",
+            uiText("Die Sichtbarkeit wurde inzwischen geändert. Bitte neu laden."),
             409,
           );
         if (input.action === "start") {
           if (p.active || Object.keys(p.hidden).length)
             fail(
-              "Bitte zuerst die aktuelle Phase oder alle verdeckten Rahmen aufdecken.",
+              uiText("Bitte zuerst die aktuelle Phase oder alle verdeckten Rahmen aufdecken."),
               409,
             );
           p.active = true;
           p.session = randomUUID();
         }
         if (input.action === "reveal") {
-          if (!p.active) fail("Keine aktive Sammelphase.", 409);
+          if (!p.active) fail(uiText("Keine aktive Sammelphase."), 409);
           const rows = (
             await c.query(
               "SELECT notes FROM private_notes WHERE board_id=$1 AND session_id=$2 ORDER BY actor",
@@ -397,7 +398,7 @@ export function createPrivacy({
             !sceneSchema.safeParse(b.scene).success
           )
             fail(
-              "Das Board ist zu voll. Die privaten Notizen bleiben erhalten.",
+              uiText("Das Board ist zu voll. Die privaten Notizen bleiben erhalten."),
               422,
             );
           await c.query("DELETE FROM private_notes WHERE board_id=$1", [b.id]);
@@ -405,19 +406,19 @@ export function createPrivacy({
           delete p.session;
         }
         if (input.action === "cancel") {
-          if (!p.active) fail("Keine aktive Sammelphase.", 409);
+          if (!p.active) fail(uiText("Keine aktive Sammelphase."), 409);
           await c.query("DELETE FROM private_notes WHERE board_id=$1", [b.id]);
           p.active = false;
           delete p.session;
         }
         if (input.action === "hide") {
-          if (p.active) fail("Bitte zuerst die Sammelphase aufdecken.", 409);
+          if (p.active) fail(uiText("Bitte zuerst die Sammelphase aufdecken."), 409);
           const frame = b.scene.elements.find(
             (i) => i.id === input.frameId && i.type === "frame" && !i.isDeleted,
           );
-          if (!frame) fail("Rahmen nicht gefunden.", 404);
+          if (!frame) fail(uiText("Rahmen nicht gefunden."), 404);
           if (Object.hasOwn(p.hidden, input.frameId))
-            fail("Dieser Rahmen ist bereits verdeckt.", 409);
+            fail(uiText("Dieser Rahmen ist bereits verdeckt."), 409);
           const local = { hidden: { [input.frameId]: [] } };
           p.hidden = {
             ...p.hidden,
@@ -426,7 +427,7 @@ export function createPrivacy({
         }
         if (input.action === "show") {
           if (!Object.hasOwn(p.hidden, input.frameId))
-            fail("Dieser Rahmen ist nicht verdeckt.", 409);
+            fail(uiText("Dieser Rahmen ist nicht verdeckt."), 409);
           delete p.hidden[input.frameId];
         }
         p.revision++;

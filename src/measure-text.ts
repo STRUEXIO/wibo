@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { textBox, textFormat } from "./text-format";
 import { exportFont, wrapText } from "./export";
 import type { TextHeightMeasure } from "./text-fit";
@@ -10,7 +11,7 @@ export function withTextHeightMeasure<T>(
 ): T {
   const context = document.createElement("canvas").getContext("2d");
   if (!context)
-    throw new Error("Der Browser unterstützt die Textmessung nicht.");
+    throw new Error(uiText("Der Browser unterstützt die Textmessung nicht."));
   const node = document.createElement("div");
   node.className = "note-text";
   node.setAttribute("aria-hidden", "true");

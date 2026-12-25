@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { Item, Scene } from "./model.ts";
 import { bounds } from "./editor.ts";
 import { renderBox } from "./geometry.ts";
@@ -48,7 +49,7 @@ export function previewImagePlaceholder(item: Item): Item {
   return {
     ...item,
     type: "box",
-    text: item.text ? `Bild: ${item.text}` : "Bild",
+    text: item.text ? uiText("Bild: {0}", item.text) : uiText("Bild"),
     color: "#edf1ec",
     textColor: "#34564c",
     fillStyle: "solid",

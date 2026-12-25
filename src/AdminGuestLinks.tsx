@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   Link2,
@@ -52,7 +53,7 @@ type Page = {
   counts: { active: number; expired: number };
   now: number;
 };
-const date = (value: number) => new Date(value).toLocaleString("de-DE");
+const date = (value: number) => new Date(value).toLocaleString(uiLocale());
 export function AdminGuestLinks({
   onGuardChange,
 }: {
@@ -139,11 +140,11 @@ export function AdminGuestLinks({
     expiryBusy ||
     accessBusy ||
     nameBusy
-      ? "während ein Dialog, eine Auswahl oder eine Änderung geöffnet ist"
+      ? uiText("während ein Dialog, eine Auswahl oder eine Änderung geöffnet ist")
       : draftFilters
-        ? "bis du die eingestellten Filter anwendest oder zurücksetzt"
+        ? uiText("bis du die eingestellten Filter anwendest oder zurücksetzt")
         : expanded
-          ? "während du weitere Seiten ansiehst; Aktualisieren lädt die erste Seite neu"
+          ? uiText("während du weitere Seiten ansiehst; Aktualisieren lädt die erste Seite neu")
           : "";
   mayRefresh.current = !pauseReason;
   useEffect(() => {
@@ -205,7 +206,7 @@ export function AdminGuestLinks({
         if (background && !mayRefresh.current && !denied) return;
         setError(
           background
-            ? `Automatische Aktualisierung fehlgeschlagen. Die Anzeige bleibt auf dem bisherigen Stand. ${(reason as Error).message}`
+            ? uiText("Automatische Aktualisierung fehlgeschlagen. Die Anzeige bleibt auf dem bisherigen Stand. {0}", (reason as Error).message)
             : (reason as Error).message,
         );
         if (denied) {
@@ -267,7 +268,7 @@ export function AdminGuestLinks({
       );
       if (!alive.current) return;
       setSelected(undefined);
-      setNotice(`„${selected.label}“ wurde widerrufen.`);
+      setNotice(uiText("„{0}“ wurde widerrufen.", selected.label));
       await read();
     } catch (reason) {
       if (alive.current) {
@@ -282,12 +283,10 @@ export function AdminGuestLinks({
   return (
     <section className="admin-settings admin-guest-links">
       <h1>
-        <Link2 size={24} /> Gastlinks
+        <Link2 size={24} /> {uiText("Gastlinks")}
       </h1>
       <p>
-        Gastfreigaben aller Teams. Du kannst als Administrator auch Links
-        anderer Besitzer widerrufen. Boardinhalte werden dadurch nicht
-        verändert.
+        {uiText("Gastfreigaben aller Teams. Du kannst als Administrator auch Links anderer Besitzer widerrufen. Boardinhalte werden dadurch nicht verändert.")}
       </p>
       <form
         className="audit-filters"
@@ -301,14 +300,14 @@ export function AdminGuestLinks({
         }}
       >
         <label>
-          Link, Board, Team oder Ersteller
+          {uiText("Link, Board, Team oder Ersteller")}
           <input
             type="search"
             value={search}
             maxLength={120}
             disabled={busy}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Gastfreigaben suchen"
+            placeholder={uiText("Gastfreigaben suchen")}
           />
         </label>
         <label>
@@ -330,31 +329,31 @@ export function AdminGuestLinks({
           </select>
         </label>
         <label>
-          Gastzugriff
+          {uiText("Gastzugriff")}
           <select
             value={role}
             disabled={busy}
             onChange={(e) => setRole(e.target.value)}
           >
-            <option value="all">Alle Rechte</option>
-            <option value="viewer">Nur ansehen</option>
-            <option value="commenter">Ansehen und kommentieren</option>
-            <option value="editor">Bearbeiten</option>
+            <option value="all">{uiText("Alle Rechte")}</option>
+            <option value="viewer">{uiText("Nur ansehen")}</option>
+            <option value="commenter">{uiText("Ansehen und kommentieren")}</option>
+            <option value="editor">{uiText("Bearbeiten")}</option>
           </select>
         </label>
         <label>
-          Sortierung
+          {uiText("Sortierung")}
           <select
             value={sort}
             disabled={busy}
             onChange={(e) => setSort(e.target.value)}
           >
-            <option value="newest">Neueste zuerst</option>
-            <option value="expiry">Ablauf zuerst</option>
+            <option value="newest">{uiText("Neueste zuerst")}</option>
+            <option value="expiry">{uiText("Ablauf zuerst")}</option>
           </select>
         </label>
         <button disabled={busy || loading}>
-          <Search size={17} /> Filter anwenden
+          <Search size={17} /> {uiText("Filter anwenden")}
         </button>
         <button
           type="button"
@@ -370,7 +369,7 @@ export function AdminGuestLinks({
             else setQuery("status=active");
           }}
         >
-          Zurücksetzen
+          {uiText("Zurücksetzen")}
         </button>
       </form>
       <div
@@ -378,29 +377,29 @@ export function AdminGuestLinks({
         ref={scopeSummary}
         tabIndex={-1}
         role="group"
-        aria-label="Eingrenzung nach Team und Board"
+        aria-label={uiText("Eingrenzung nach Team und Board")}
       >
         {scope.team ? (
           <button
             type="button"
             disabled={busy || loading}
             onClick={() => changeScope({})}
-            aria-label={`Teamfilter entfernen: ${scope.team.name}`}
-            title="Team- und Boardfilter entfernen"
+            aria-label={uiText("Teamfilter entfernen: {0}", scope.team.name)}
+            title={uiText("Team- und Boardfilter entfernen")}
           >
             <span>Team: {scope.team.name}</span>
             <X size={16} />
           </button>
         ) : (
-          <span>Alle Teams und Boards</span>
+          <span>{uiText("Alle Teams und Boards")}</span>
         )}
         {scope.board && (
           <button
             type="button"
             disabled={busy || loading}
             onClick={() => changeScope({ team: scope.team })}
-            aria-label={`Boardfilter entfernen: ${scope.board.name}`}
-            title="Boardfilter entfernen, Team beibehalten"
+            aria-label={uiText("Boardfilter entfernen: {0}", scope.board.name)}
+            title={uiText("Boardfilter entfernen, Team beibehalten")}
           >
             <span>Board: {scope.board.name}</span>
             <X size={16} />
@@ -410,32 +409,31 @@ export function AdminGuestLinks({
       <div className="audit-status">
         <span role="status">
           {loading
-            ? "Gastlinks werden geladen …"
-            : `${rows.length} angezeigt · ${counts.active} aktiv · ${counts.expired} abgelaufen${next ? " · weitere vorhanden" : ""}`}
+            ? uiText("Gastlinks werden geladen …")
+            : uiText("{0} angezeigt · {1} aktiv · {2} abgelaufen{3}", rows.length, counts.active, counts.expired, next ? uiText(" · weitere vorhanden") : "")}
         </span>
         <button disabled={busy || loading} onClick={() => void read()}>
-          <RefreshCw size={17} /> Aktualisieren
+          <RefreshCw size={17} /> {uiText("Aktualisieren")}
         </button>
       </div>
       {now > 0 && (
         <small>
-          Stand: {date(now)} · Zähler berücksichtigen Suche, Gastzugriff und
-          Team-/Boardfilter. Anzeige:{" "}
+          {uiText("Stand:")} {date(now)} {uiText("· Zähler berücksichtigen Suche, Gastzugriff und Team-/Boardfilter. Anzeige:")}{" "}
           {
             guestStatusLabels[
               (new URLSearchParams(query).get("status") ||
                 "active") as GuestStatus
             ]
           }
-          . Widerrufene Links stehen im Aktivitätsprotokoll.
+          {uiText(". Widerrufene Links stehen im Aktivitätsprotokoll.")}
         </small>
       )}
       <p className="admin-guest-refresh" role="status">
         {refreshing
-          ? "Gastlinks werden im Hintergrund aktualisiert …"
+          ? uiText("Gastlinks werden im Hintergrund aktualisiert …")
           : pauseReason
-            ? `Automatische Aktualisierung pausiert ${pauseReason}.`
-            : "Automatisch alle 20 Sekunden und beim Zurückkehren in den Tab aktualisiert. In inaktiven Tabs pausiert."}
+            ? uiText("Automatische Aktualisierung pausiert {0}.", pauseReason)
+            : uiText("Automatisch alle 20 Sekunden und beim Zurückkehren in den Tab aktualisiert. In inaktiven Tabs pausiert.")}
       </p>
       {notice && (
         <p className="library-notice" role="status">
@@ -457,14 +455,12 @@ export function AdminGuestLinks({
                 setNotice("");
               }}
             >
-              Abgelaufene aufräumen
+              {uiText("Abgelaufene aufräumen")}
             </button>
           ) : (
             <>
               <p role="status">
-                {batch.length} von höchstens 50 Links ausgewählt. Nur
-                abgelaufene Freigaben sind auswählbar. Aktualisieren oder
-                Filterwechsel hebt die Auswahl auf.
+                {batch.length} {uiText("von höchstens 50 Links ausgewählt. Nur abgelaufene Freigaben sind auswählbar. Aktualisieren oder Filterwechsel hebt die Auswahl auf.")}
               </p>
               <div className="actions">
                 <button
@@ -475,20 +471,20 @@ export function AdminGuestLinks({
                     )
                   }
                 >
-                  Angezeigte abgelaufene auswählen (max. 50)
+                  {uiText("Angezeigte abgelaufene auswählen (max. 50)")}
                 </button>
                 <button
                   disabled={busy || loading || !batch.length}
                   onClick={() => setBatch([])}
                 >
-                  Auswahl aufheben
+                  {uiText("Auswahl aufheben")}
                 </button>
                 <button
                   className="primary"
                   disabled={busy || loading || !batch.length}
                   onClick={() => setCleanupReview(true)}
                 >
-                  Auswahl prüfen ({batch.length})
+                  {uiText("Auswahl prüfen (")}{batch.length})
                 </button>
                 <button
                   disabled={busy || loading}
@@ -497,7 +493,7 @@ export function AdminGuestLinks({
                     setBatch([]);
                   }}
                 >
-                  Aufräumen beenden
+                  {uiText("Aufräumen beenden")}
                 </button>
               </div>
             </>
@@ -519,7 +515,7 @@ export function AdminGuestLinks({
                     (batch.length >= 50 &&
                       !batch.some((entry) => entry.id === row.id))
                   }
-                  aria-label={`Zum Aufräumen auswählen: ${row.label}`}
+                  aria-label={uiText("Zum Aufräumen auswählen: {0}", row.label)}
                   onChange={(e) =>
                     setBatch((previous) =>
                       e.target.checked
@@ -529,8 +525,8 @@ export function AdminGuestLinks({
                   }
                 />
                 {row.expires > now
-                  ? "Aktiver Link bleibt erhalten"
-                  : "Zum Aufräumen auswählen"}
+                  ? uiText("Aktiver Link bleibt erhalten")
+                  : uiText("Zum Aufräumen auswählen")}
               </label>
             )}
             <div className="guest-link-heading">
@@ -541,8 +537,8 @@ export function AdminGuestLinks({
               <button
                 type="button"
                 disabled={busy || loading}
-                title="Nur dieses Team anzeigen"
-                aria-label={`Nur Gastlinks dieses Teams anzeigen: ${row.teamName}`}
+                title={uiText("Nur dieses Team anzeigen")}
+                aria-label={uiText("Nur Gastlinks dieses Teams anzeigen: {0}", row.teamName)}
                 onClick={() =>
                   changeScope({ team: { id: row.teamId, name: row.teamName } })
                 }
@@ -553,8 +549,8 @@ export function AdminGuestLinks({
               <button
                 type="button"
                 disabled={busy || loading}
-                title="Nur dieses Board anzeigen"
-                aria-label={`Nur Gastlinks dieses Boards anzeigen: ${row.boardTitle}`}
+                title={uiText("Nur dieses Board anzeigen")}
+                aria-label={uiText("Nur Gastlinks dieses Boards anzeigen: {0}", row.boardTitle)}
                 onClick={() =>
                   changeScope({
                     team: { id: row.teamId, name: row.teamName },
@@ -567,49 +563,49 @@ export function AdminGuestLinks({
               </button>
             </div>
             <small>
-              {guestRoleName(row.role)} · Bis {date(row.expires)}
+              {guestRoleName(row.role)} {uiText("· Bis")} {date(row.expires)}
             </small>
             <small>
               {row.created > 0
-                ? `Angelegt am ${date(row.created)}`
-                : "Anlagezeit nicht erfasst"}{" "}
+                ? uiText("Angelegt am {0}", date(row.created))
+                : uiText("Anlagezeit nicht erfasst")}{" "}
               ·{" "}
               {row.createdBy
-                ? `Von ${row.createdBy}`
-                : "Ersteller bei älterem Link nicht erfasst"}
+                ? uiText("Von {0}", row.createdBy)
+                : uiText("Ersteller bei älterem Link nicht erfasst")}
             </small>
             <div className="actions">
               <button
                 disabled={busy || loading}
-                aria-label={`Gastlink umbenennen: ${row.label}`}
+                aria-label={uiText("Gastlink umbenennen: {0}", row.label)}
                 onClick={() => setRenaming(row)}
               >
-                <Pencil size={17} /> Name
+                <Pencil size={17} /> {uiText("Name")}
               </button>
               <button
                 disabled={busy || loading || row.expires <= now}
-                aria-label={`Gastrechte ändern: ${row.label}`}
+                aria-label={uiText("Gastrechte ändern: {0}", row.label)}
                 onClick={() => setAccessing(row)}
               >
-                <ShieldCheck size={17} /> Rechte
+                <ShieldCheck size={17} /> {uiText("Rechte")}
               </button>
               <button
                 disabled={busy || loading}
-                aria-label={`Verlauf anzeigen: ${row.label}`}
+                aria-label={uiText("Verlauf anzeigen: {0}", row.label)}
                 onClick={() => setHistory({ id: row.id, name: row.label })}
               >
-                <History size={17} /> Verlauf
+                <History size={17} /> {uiText("Verlauf")}
               </button>
               <button
                 disabled={busy || loading || row.expires <= now}
-                aria-label={`Laufzeit ändern: ${row.label}`}
+                aria-label={uiText("Laufzeit ändern: {0}", row.label)}
                 onClick={() => setExpiring(row)}
               >
-                <Clock3 size={17} /> Laufzeit
+                <Clock3 size={17} /> {uiText("Laufzeit")}
               </button>
               <button
                 disabled={busy || loading}
-                aria-label={`Gastlink widerrufen: ${row.label}`}
+                aria-label={uiText("Gastlink widerrufen: {0}", row.label)}
                 onClick={() => {
                   setSelected(row);
                   setConflict(false);
@@ -617,18 +613,18 @@ export function AdminGuestLinks({
                   setNotice("");
                 }}
               >
-                <ShieldX size={17} /> Widerrufen
+                <ShieldX size={17} /> {uiText("Widerrufen")}
               </button>
             </div>
           </article>
         ))}
       </div>
       {!loading && !error && !rows.length && (
-        <p>Keine passenden Gastlinks. Suche oder Filter ändern.</p>
+        <p>{uiText("Keine passenden Gastlinks. Suche oder Filter ändern.")}</p>
       )}
       {next && (
         <button disabled={busy || loading} onClick={() => void read(true)}>
-          Weitere Gastlinks anzeigen
+          {uiText("Weitere Gastlinks anzeigen")}
         </button>
       )}
       {history && (
@@ -652,7 +648,7 @@ export function AdminGuestLinks({
             setCleanupReview(false);
             setBatch([]);
             setCleanup(false);
-            setNotice(`${count} abgelaufene Gastlinks wurden widerrufen.`);
+            setNotice(uiText("{0} abgelaufene Gastlinks wurden widerrufen.", count));
             void read();
           }}
         />
@@ -668,7 +664,7 @@ export function AdminGuestLinks({
           onSaved={() => {
             setRenaming(undefined);
             setNotice(
-              "Gastlink umbenannt. Der bisherige Link bleibt erhalten.",
+              uiText("Gastlink umbenannt. Der bisherige Link bleibt erhalten."),
             );
             void read();
           }}
@@ -684,7 +680,7 @@ export function AdminGuestLinks({
           onClose={() => setExpiring(undefined)}
           onSaved={() => {
             setExpiring(undefined);
-            setNotice("Laufzeit geändert. Der bisherige Link bleibt erhalten.");
+            setNotice(uiText("Laufzeit geändert. Der bisherige Link bleibt erhalten."));
             void read();
           }}
         />
@@ -700,26 +696,23 @@ export function AdminGuestLinks({
           onSaved={() => {
             setAccessing(undefined);
             setNotice(
-              "Gastrechte geändert. Der bisherige Link bleibt erhalten.",
+              uiText("Gastrechte geändert. Der bisherige Link bleibt erhalten."),
             );
             void read();
           }}
         />
       )}
       {selected && (
-        <Dialog title="Gastlink widerrufen?" busy={busy} onClose={close}>
+        <Dialog title={uiText("Gastlink widerrufen?")} busy={busy} onClose={close}>
           <p>
             <strong>{selected.label}</strong>
             <br />
             {selected.teamName} · {selected.boardTitle}
             <br />
-            {guestRoleName(selected.role)} · Bis {date(selected.expires)}
+            {guestRoleName(selected.role)} {uiText("· Bis")} {date(selected.expires)}
           </p>
           <p>
-            Dieser Link wird endgültig ungültig und aus der Liste entfernt.
-            Gäste mit diesem Link verlieren den Zugriff; bestehende
-            Gastverbindungen werden neu geprüft. Andere Links und
-            Teammitgliedschaften bleiben bestehen.
+            {uiText("Dieser Link wird endgültig ungültig und aus der Liste entfernt. Gäste mit diesem Link verlieren den Zugriff; bestehende Gastverbindungen werden neu geprüft. Andere Links und Teammitgliedschaften bleiben bestehen.")}
           </p>
           {error && (
             <p className="error" role="alert">
@@ -734,19 +727,19 @@ export function AdminGuestLinks({
                 void read();
               }}
             >
-              Liste aktualisieren und neu prüfen
+              {uiText("Liste aktualisieren und neu prüfen")}
             </button>
           )}
           <div className="actions">
             <button disabled={busy} onClick={close}>
-              Behalten
+              {uiText("Behalten")}
             </button>
             <button
               className="primary"
               disabled={busy || conflict}
               onClick={() => void revoke()}
             >
-              Zugang widerrufen
+              {uiText("Zugang widerrufen")}
             </button>
           </div>
         </Dialog>

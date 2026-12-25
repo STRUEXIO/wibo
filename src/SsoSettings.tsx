@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import { LogIn, Copy } from "lucide-react";
 import { api } from "./api";
@@ -29,33 +30,33 @@ const templates: Record<
 > = {
   entra: {
     name: "Microsoft 365 / Entra ID",
-    label: "Mit Microsoft anmelden",
+    get label() { return uiText("Mit Microsoft anmelden"); },
     issuer: "https://login.microsoftonline.com/<Verzeichnis-ID>/v2.0",
-    hint: "Entra Admin Center → App-Registrierungen → Neue Registrierung (Web). Die Verzeichnis-ID (Tenant) steht in der Übersicht. Bitte die mandantenspezifische Adresse verwenden, nicht „common“.",
+    get hint() { return uiText("Entra Admin Center → App-Registrierungen → Neue Registrierung (Web). Die Verzeichnis-ID (Tenant) steht in der Übersicht. Bitte die mandantenspezifische Adresse verwenden, nicht „common“."); },
   },
   google: {
     name: "Google Workspace",
-    label: "Mit Google anmelden",
+    get label() { return uiText("Mit Google anmelden"); },
     issuer: "https://accounts.google.com",
-    hint: "Google Cloud Console → APIs & Dienste → Anmeldedaten → OAuth-Client-ID (Webanwendung). Zugelassene Domains unten eintragen, sonst kann sich jedes Google-Konto melden, sofern Konten automatisch angelegt werden.",
+    get hint() { return uiText("Google Cloud Console → APIs & Dienste → Anmeldedaten → OAuth-Client-ID (Webanwendung). Zugelassene Domains unten eintragen, sonst kann sich jedes Google-Konto melden, sofern Konten automatisch angelegt werden."); },
   },
   authentik: {
     name: "Authentik",
-    label: "Mit Authentik anmelden",
+    get label() { return uiText("Mit Authentik anmelden"); },
     issuer: "https://auth.example.de/application/o/<slug>/",
-    hint: "Authentik → Anwendungen → Provider „OAuth2/OpenID“ (vertraulich). Der Slug ist der Kurzname der Anwendung.",
+    get hint() { return uiText("Authentik → Anwendungen → Provider „OAuth2/OpenID“ (vertraulich). Der Slug ist der Kurzname der Anwendung."); },
   },
   keycloak: {
     name: "Keycloak",
-    label: "Mit Keycloak anmelden",
+    get label() { return uiText("Mit Keycloak anmelden"); },
     issuer: "https://sso.example.de/realms/<realm>",
-    hint: "Keycloak → Realm → Clients → Client erstellen (OpenID Connect, Client-Authentifizierung an).",
+    get hint() { return uiText("Keycloak → Realm → Clients → Client erstellen (OpenID Connect, Client-Authentifizierung an)."); },
   },
   other: {
-    name: "Anderer OpenID-Connect-Dienst",
-    label: "Mit Single Sign-on anmelden",
+    get name() { return uiText("Anderer OpenID-Connect-Dienst"); },
+    get label() { return uiText("Mit Single Sign-on anmelden"); },
     issuer: "",
-    hint: "Jeder Dienst mit OpenID-Connect-Discovery (/.well-known/openid-configuration) funktioniert.",
+    get hint() { return uiText("Jeder Dienst mit OpenID-Connect-Discovery (/.well-known/openid-configuration) funktioniert."); },
   },
 };
 
@@ -96,9 +97,9 @@ export function SsoSettings() {
     return (
       <section className="admin-settings">
         <h1>
-          <LogIn size={26} /> Anmeldung
+          <LogIn size={26} /> {uiText("Anmeldung")}
         </h1>
-        <p role="status">{error || "Wird geladen …"}</p>
+        <p role="status">{error || uiText("Wird geladen …")}</p>
       </section>
     );
   const template = templates[form.provider];
@@ -110,13 +111,10 @@ export function SsoSettings() {
   return (
     <section className="admin-settings sso-settings">
       <h1>
-        <LogIn size={26} /> Anmeldung
+        <LogIn size={26} /> {uiText("Anmeldung")}
       </h1>
       <p>
-        E-Mail und Passwort funktionieren immer. Zusätzlich kann sich jede
-        Person in ihrem Profil Passkeys einrichten. Hier lässt sich die
-        Anmeldung über den Anmeldedienst eurer Organisation (Single Sign-on per
-        OpenID Connect) einschalten – unabhängig vom Anbieter.
+        {uiText("E-Mail und Passwort funktionieren immer. Zusätzlich kann sich jede Person in ihrem Profil Passkeys einrichten. Hier lässt sich die Anmeldung über den Anmeldedienst eurer Organisation (Single Sign-on per OpenID Connect) einschalten – unabhängig vom Anbieter.")}
       </p>
       <form
         className="settings-card"
@@ -132,7 +130,7 @@ export function SsoSettings() {
                 ...(clearSecret ? { clearSecret: true } : {}),
               }),
             );
-            setMessage("Gespeichert.");
+            setMessage(uiText("Gespeichert."));
           });
         }}
       >
@@ -142,10 +140,10 @@ export function SsoSettings() {
             checked={form.enabled}
             onChange={(e) => set({ enabled: e.target.checked })}
           />{" "}
-          Single Sign-on aktiv
+          {uiText("Single Sign-on aktiv")}
         </label>
         <label>
-          Vorlage
+          {uiText("Vorlage")}
           <select
             value={form.provider}
             onChange={(e) => {
@@ -170,16 +168,16 @@ export function SsoSettings() {
           <small>{template.hint}</small>
         </label>
         <label>
-          Umleitungs-URI (beim Anbieter eintragen)
+          {uiText("Umleitungs-URI (beim Anbieter eintragen)")}
           <span className="copy-field">
             <input readOnly value={view.redirectUri} />
             <button
               type="button"
-              aria-label="Umleitungs-URI kopieren"
+              aria-label={uiText("Umleitungs-URI kopieren")}
               onClick={() =>
                 navigator.clipboard
                   ?.writeText(view.redirectUri)
-                  .then(() => setMessage("Umleitungs-URI kopiert."))
+                  .then(() => setMessage(uiText("Umleitungs-URI kopiert.")))
               }
             >
               <Copy size={16} aria-hidden="true" />
@@ -188,7 +186,7 @@ export function SsoSettings() {
         </label>
         <div className="settings-grid">
           <label>
-            Issuer (Adresse des Anmeldedienstes)
+            {uiText("Issuer (Adresse des Anmeldedienstes)")}
             <input
               value={form.issuer}
               spellCheck={false}
@@ -196,7 +194,7 @@ export function SsoSettings() {
             />
           </label>
           <label>
-            Client-ID
+            {uiText("Client-ID")}
             <input
               value={form.clientId}
               spellCheck={false}
@@ -205,7 +203,7 @@ export function SsoSettings() {
             />
           </label>
           <label>
-            Client-Secret
+            {uiText("Client-Secret")}
             <input
               type="password"
               autoComplete="new-password"
@@ -213,14 +211,14 @@ export function SsoSettings() {
               disabled={clearSecret}
               placeholder={
                 view.hasSecret
-                  ? "Gespeichert · leer lassen zum Beibehalten"
-                  : "Client-Secret"
+                  ? uiText("Gespeichert · leer lassen zum Beibehalten")
+                  : uiText("Client-Secret")
               }
               onChange={(e) => setSecret(e.target.value)}
             />
           </label>
           <label>
-            Beschriftung der Schaltfläche
+            {uiText("Beschriftung der Schaltfläche")}
             <input
               value={form.label}
               maxLength={60}
@@ -235,25 +233,23 @@ export function SsoSettings() {
             />
           </label>
         </div>
-        <h2>Wer darf hinein?</h2>
+        <h2>{uiText("Wer darf hinein?")}</h2>
         <label className="check-label">
           <input
             type="checkbox"
             checked={form.autoCreate}
             onChange={(e) => set({ autoCreate: e.target.checked })}
           />{" "}
-          Konten beim ersten Anmelden automatisch anlegen
+          {uiText("Konten beim ersten Anmelden automatisch anlegen")}
         </label>
         <p className="muted">
-          Aus: Nur Personen mit vorhandenem WiBo-Konto (gleiche E-Mail) können
-          sich per Single Sign-on anmelden. An: Neue Konten entstehen ohne
-          Teamzugehörigkeit und ohne Administrationsrechte.
+          {uiText("Aus: Nur Personen mit vorhandenem WiBo-Konto (gleiche E-Mail) können sich per Single Sign-on anmelden. An: Neue Konten entstehen ohne Teamzugehörigkeit und ohne Administrationsrechte.")}
         </p>
         <label>
-          Zugelassene E-Mail-Domains (für neue Konten, kommagetrennt)
+          {uiText("Zugelassene E-Mail-Domains (für neue Konten, kommagetrennt)")}
           <input
             value={domains}
-            placeholder="z. B. verband.de, schule.de – leer = alle"
+            placeholder={uiText("z. B. verband.de, schule.de – leer = alle")}
             onChange={(e) => setDomains(e.target.value)}
           />
         </label>
@@ -263,13 +259,10 @@ export function SsoSettings() {
             checked={form.trustEmail}
             onChange={(e) => set({ trustEmail: e.target.checked })}
           />{" "}
-          E-Mail-Adressen des Anbieters vertrauen, wenn er keine Bestätigung
-          mitschickt
+          {uiText("E-Mail-Adressen des Anbieters vertrauen, wenn er keine Bestätigung mitschickt")}
         </label>
         <p className="muted">
-          Nötig z. B. für Microsoft Entra ID. Nur für den eigenen,
-          mandantenspezifischen Anmeldedienst aktivieren: Bestehende Konten
-          werden über die E-Mail-Adresse verknüpft.
+          {uiText("Nötig z. B. für Microsoft Entra ID. Nur für den eigenen, mandantenspezifischen Anmeldedienst aktivieren: Bestehende Konten werden über die E-Mail-Adresse verknüpft.")}
         </p>
         <label className="check-label">
           <input
@@ -277,7 +270,7 @@ export function SsoSettings() {
             checked={form.hidePassword}
             onChange={(e) => set({ hidePassword: e.target.checked })}
           />{" "}
-          Passwortanmeldung auf der Anmeldeseite einklappen
+          {uiText("Passwortanmeldung auf der Anmeldeseite einklappen")}
         </label>
         <label className="check-label">
           <input
@@ -289,7 +282,7 @@ export function SsoSettings() {
               if (e.target.checked) setSecret("");
             }}
           />{" "}
-          Gespeichertes Client-Secret entfernen
+          {uiText("Gespeichertes Client-Secret entfernen")}
         </label>
         {error && (
           <p className="error" role="alert">
@@ -299,7 +292,7 @@ export function SsoSettings() {
         {message && <p role="status">{message}</p>}
         <div className="system-actions">
           <button type="submit" className="primary" disabled={busy}>
-            Speichern
+            {uiText("Speichern")}
           </button>
           <button
             type="button"
@@ -317,12 +310,12 @@ export function SsoSettings() {
                 });
                 if (!result.ok) throw new Error(result.error);
                 setMessage(
-                  `Anmeldedienst erreichbar${result.pkce ? " (PKCE unterstützt)" : ""}. Zum vollständigen Test nach dem Speichern in einem privaten Fenster anmelden.`,
+                  uiText("Anmeldedienst erreichbar{0}. Zum vollständigen Test nach dem Speichern in einem privaten Fenster anmelden.", result.pkce ? uiText(" (PKCE unterstützt)") : ""),
                 );
               })
             }
           >
-            Prüfen
+            {uiText("Prüfen")}
           </button>
         </div>
       </form>
@@ -343,12 +336,10 @@ function ApiSwitch() {
   if (!state) return error ? <p className="error">{error}</p> : null;
   return (
     <div className="settings-card">
-      <h2>API-Zugänge</h2>
+      <h2>{uiText("API-Zugänge")}</h2>
       <p className="muted">
-        Personen können sich im Profil persönliche API-Zugänge (nur lesen oder
-        lesen und schreiben) anlegen. Sie gelten nie für Administration und
-        Kontoeinstellungen. Abschalten sperrt alle bestehenden Zugänge sofort (
-        {state.tokens} angelegt).
+        {uiText("Personen können sich im Profil persönliche API-Zugänge (nur lesen oder lesen und schreiben) anlegen. Sie gelten nie für Administration und Kontoeinstellungen. Abschalten sperrt alle bestehenden Zugänge sofort (")}
+        {state.tokens} {uiText("angelegt).")}
       </p>
       <label className="check-label">
         <input
@@ -361,7 +352,7 @@ function ApiSwitch() {
               .catch((err) => setError((err as Error).message));
           }}
         />{" "}
-        Persönliche API-Zugänge erlauben
+        {uiText("Persönliche API-Zugänge erlauben")}
       </label>
       {error && (
         <p className="error" role="alert">

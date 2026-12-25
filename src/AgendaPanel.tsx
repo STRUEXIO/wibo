@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { ChevronUp, ChevronDown, Clock3, Download } from "lucide-react";
 import type { Item } from "./model";
@@ -92,20 +93,19 @@ export function AgendaPanel({
   return (
     <div className="agenda-panel">
       <p>
-        Rahmen bilden die Abschnitte deines Workshops. Reihenfolge, Zeitvorgaben
-        und Anleitungen sind für alle sichtbar.
+        {uiText("Rahmen bilden die Abschnitte deines Workshops. Reihenfolge, Zeitvorgaben und Anleitungen sind für alle sichtbar.")}
       </p>
       <output className="agenda-total" aria-live="polite">
-        {frames.length} {frames.length === 1 ? "Abschnitt" : "Abschnitte"} ·{" "}
-        {totalMinutes} Min. geplant
-        {unplanned ? ` · ${unplanned} ohne Zeitvorgabe` : ""}
+        {frames.length} {frames.length === 1 ? uiText("Abschnitt") : uiText("Abschnitte")} ·{" "}
+        {totalMinutes} {uiText("Min. geplant")}
+        {unplanned ? uiText(" · {0} ohne Zeitvorgabe", unplanned) : ""}
       </output>
       <button
         ref={exportTrigger}
         disabled={!frames.length}
         onClick={() => setExporting(true)}
       >
-        <Download size={17} aria-hidden="true" /> Agenda exportieren
+        <Download size={17} aria-hidden="true" /> {uiText("Agenda exportieren")}
       </button>
       {!!frames.length && (
         <details
@@ -114,11 +114,11 @@ export function AgendaPanel({
           onToggle={(e) => setScheduleExpanded(e.currentTarget.open)}
         >
           <summary>
-            <Clock3 size={17} aria-hidden="true" /> Uhrzeiten planen
+            <Clock3 size={17} aria-hidden="true" /> {uiText("Uhrzeiten planen")}
           </summary>
           <div className="agenda-start">
             <label>
-              Datum (optional)
+              {uiText("Datum (optional)")}
               <input
                 type="date"
                 value={dateDraft}
@@ -128,7 +128,7 @@ export function AgendaPanel({
               />
             </label>
             <label>
-              Gemeinsamer Beginn
+              {uiText("Gemeinsamer Beginn")}
               <input
                 type="time"
                 value={timeDraft}
@@ -144,21 +144,21 @@ export function AgendaPanel({
           </div>
           <small id="agenda-clock-hint">
             {canControl
-              ? "Gilt für alle in diesem Board. Uhrzeiten der Abschnitte und die Abweichung im moderierten Ablauf rechnen damit."
-              : "Von der Moderation für alle festgelegt."}
+              ? uiText("Gilt für alle in diesem Board. Uhrzeiten der Abschnitte und die Abweichung im moderierten Ablauf rechnen damit.")
+              : uiText("Von der Moderation für alle festgelegt.")}
           </small>
           {startTime && (
             <>
               <output aria-live="polite">
                 {schedule.valid
                   ? schedule.end !== undefined
-                    ? `Geplantes Ende: ${agendaClock(schedule.end)}`
-                    : "Ende offen – bitte fehlende Zeitvorgaben ergänzen."
-                  : "Bitte eine gültige Startzeit eingeben."}
+                    ? uiText("Geplantes Ende: {0}", agendaClock(schedule.end))
+                    : uiText("Ende offen – bitte fehlende Zeitvorgaben ergänzen.")
+                  : uiText("Bitte eine gültige Startzeit eingeben.")}
               </output>
               {canControl && (
                 <button onClick={() => onSchedule("", "")}>
-                  Beginn entfernen
+                  {uiText("Beginn entfernen")}
                 </button>
               )}
             </>
@@ -170,31 +170,31 @@ export function AgendaPanel({
         disabled={!frames.length}
         onClick={() => onPresent(frames[0]?.id)}
       >
-        Präsentation starten
+        {uiText("Präsentation starten")}
       </button>
       {writable && onSortByPosition && frames.length > 1 && (
         <div className="agenda-sort">
           <button
             disabled={busy || sorted}
-            title="Zeilen von oben nach unten, jede Zeile von links nach rechts"
+            title={uiText("Zeilen von oben nach unten, jede Zeile von links nach rechts")}
             onClick={() => {
               const changed = onSortByPosition();
               setSortNote(
                 changed > 0
-                  ? "Reihenfolge an die Anordnung angepasst. Rückgängig mit Strg+Z."
+                  ? uiText("Reihenfolge an die Anordnung angepasst. Rückgängig mit Strg+Z.")
                   : changed === 0
-                    ? "Die Reihenfolge entspricht bereits der Anordnung."
+                    ? uiText("Die Reihenfolge entspricht bereits der Anordnung.")
                     : "",
               );
             }}
           >
-            Nach Anordnung sortieren
+            {uiText("Nach Anordnung sortieren")}
           </button>
           <small role="status">
             {sortNote ||
               (sorted
-                ? "Reihenfolge entspricht der Anordnung: Zeile für Zeile, von links nach rechts."
-                : "Die Reihenfolge weicht von der Anordnung ab. Sortieren ordnet Zeile für Zeile, von links nach rechts.")}
+                ? uiText("Reihenfolge entspricht der Anordnung: Zeile für Zeile, von links nach rechts.")
+                : uiText("Die Reihenfolge weicht von der Anordnung ab. Sortieren ordnet Zeile für Zeile, von links nach rechts."))}
           </small>
         </div>
       )}
@@ -202,8 +202,8 @@ export function AgendaPanel({
         <div className="agenda-flow">
           {flow.flow.active ? (
             <p role="status">
-              Moderierter Ablauf läuft · Abschnitt{" "}
-              {frames.findIndex((f) => f.id === flow.flow.frameId) + 1} von{" "}
+              {uiText("Moderierter Ablauf läuft · Abschnitt")}{" "}
+              {frames.findIndex((f) => f.id === flow.flow.frameId) + 1} {uiText("von")}{" "}
               {frames.length}
             </p>
           ) : (
@@ -218,7 +218,7 @@ export function AgendaPanel({
                   })
                 }
               >
-                Ablauf moderieren
+                {uiText("Ablauf moderieren")}
               </button>
               <label className="check-label">
                 <input
@@ -226,11 +226,10 @@ export function AgendaPanel({
                   checked={autoTimer}
                   onChange={(e) => setAutoTimer(e.target.checked)}
                 />{" "}
-                Timer je Abschnitt automatisch starten
+                {uiText("Timer je Abschnitt automatisch starten")}
               </label>
               <small>
-                Alle sehen den aktuellen Abschnitt und gehen auf Wunsch
-                automatisch mit; Weiter und Zurück steuert die Moderation.
+                {uiText("Alle sehen den aktuellen Abschnitt und gehen auf Wunsch automatisch mit; Weiter und Zurück steuert die Moderation.")}
               </small>
             </>
           )}
@@ -243,19 +242,19 @@ export function AgendaPanel({
       )}
       <small>
         {writable
-          ? "Mit den Pfeilen die Präsentationsreihenfolge ändern. "
-          : "Gespeicherte Präsentationsreihenfolge. "}
-        Ein Folienwechsel startet oder beendet den Timer nicht.
+          ? uiText("Mit den Pfeilen die Präsentationsreihenfolge ändern. ")
+          : uiText("Gespeicherte Präsentationsreihenfolge. ")}
+        {uiText("Ein Folienwechsel startet oder beendet den Timer nicht.")}
       </small>
       {!!frames.length && (
         <div className="agenda-search">
           <label>
-            Abschnitte suchen
+            {uiText("Abschnitte suchen")}
             <input
               ref={search}
               type="search"
               value={query}
-              placeholder="Titel, Anleitung oder Nummer"
+              placeholder={uiText("Titel, Anleitung oder Nummer")}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setLimit(20);
@@ -263,7 +262,7 @@ export function AgendaPanel({
             />
           </label>
           <label>
-            Planung filtern
+            {uiText("Planung filtern")}
             <select
               value={filter}
               onChange={(e) => {
@@ -271,14 +270,14 @@ export function AgendaPanel({
                 setLimit(20);
               }}
             >
-              <option value="all">Alle Abschnitte</option>
-              <option value="untimed">Ohne Zeitvorgabe</option>
-              <option value="uninstructed">Ohne Anleitung</option>
+              <option value="all">{uiText("Alle Abschnitte")}</option>
+              <option value="untimed">{uiText("Ohne Zeitvorgabe")}</option>
+              <option value="uninstructed">{uiText("Ohne Anleitung")}</option>
             </select>
           </label>
           <small role="status">
-            {Math.min(limit, entries.length)} von {entries.length} Treffern ·{" "}
-            {frames.length} insgesamt
+            {Math.min(limit, entries.length)} {uiText("von")} {entries.length} {uiText("Treffern ·")}{" "}
+            {frames.length} {uiText("insgesamt")}
           </small>
           {(query || filter !== "all") && (
             <button
@@ -289,21 +288,20 @@ export function AgendaPanel({
                 search.current?.focus();
               }}
             >
-              Suche und Filter zurücksetzen
+              {uiText("Suche und Filter zurücksetzen")}
             </button>
           )}
           {(query || filter !== "all") && writable && (
             <small>
-              Die Pfeile verschieben im gesamten Ablauf, auch an ausgeblendeten
-              Abschnitten vorbei.
+              {uiText("Die Pfeile verschieben im gesamten Ablauf, auch an ausgeblendeten Abschnitten vorbei.")}
             </small>
           )}
         </div>
       )}
       {!frames.length && (
-        <p>Noch keine Rahmen. Mit F aufziehen oder eine Auswahl einrahmen.</p>
+        <p>{uiText("Noch keine Rahmen. Mit F aufziehen oder eine Auswahl einrahmen.")}</p>
       )}
-      {!!frames.length && !entries.length && <p>Keine passenden Abschnitte.</p>}
+      {!!frames.length && !entries.length && <p>{uiText("Keine passenden Abschnitte.")}</p>}
       {entries.slice(0, limit).map(({ frame, number, plannedBefore }) => {
         const n = number - 1;
         const timing = schedule.entries.get(frame.id);
@@ -313,16 +311,16 @@ export function AgendaPanel({
               <button className="frame-row" onClick={() => onLocate(frame)}>
                 <span>{n + 1}</span>
                 <div>
-                  {frame.text || "Rahmen"}
+                  {frame.text || uiText("Rahmen")}
                   <small>
-                    {frameContents(frame, items).length} enthaltene Objekte
+                    {frameContents(frame, items).length} {uiText("enthaltene Objekte")}
                   </small>
                 </div>
               </button>
               {writable && (
                 <div className="frame-order-actions">
                   <button
-                    aria-label={`${n + 1}. ${frame.text || "Rahmen"}: früher präsentieren`}
+                    aria-label={uiText("{0}. {1}: früher präsentieren", n + 1, frame.text || uiText("Rahmen"))}
                     disabled={n === 0 || busy}
                     onClick={() => {
                       onOrder(frame.id, -1);
@@ -332,7 +330,7 @@ export function AgendaPanel({
                     <ChevronUp size={18} />
                   </button>
                   <button
-                    aria-label={`${n + 1}. ${frame.text || "Rahmen"}: später präsentieren`}
+                    aria-label={uiText("{0}. {1}: später präsentieren", n + 1, frame.text || uiText("Rahmen"))}
                     disabled={n === frames.length - 1 || busy}
                     onClick={() => {
                       onOrder(frame.id, 1);
@@ -352,14 +350,14 @@ export function AgendaPanel({
               </p>
             )}
             <small>
-              {plannedBefore} Min. davor geplant
-              {unplanned ? " · offene Zeiten nicht eingerechnet" : ""}
+              {plannedBefore} {uiText("Min. davor geplant")}
+              {unplanned ? uiText(" · offene Zeiten nicht eingerechnet") : ""}
             </small>
             <button
               onClick={() => onPresent(frame.id)}
-              aria-label={`${number}. ${frame.text || "Rahmen"}: ab hier präsentieren`}
+              aria-label={uiText("{0}. {1}: ab hier präsentieren", number, frame.text || uiText("Rahmen"))}
             >
-              Ab hier präsentieren
+              {uiText("Ab hier präsentieren")}
             </button>
             {canControl &&
               flow.flow.active &&
@@ -370,11 +368,11 @@ export function AgendaPanel({
                     void flow.command({ action: "goto", frameId: frame.id })
                   }
                 >
-                  Im Ablauf hierher springen
+                  {uiText("Im Ablauf hierher springen")}
                 </button>
               )}
             {!frame.frameMinutes && !frame.frameDescription && (
-              <small>Noch keine Zeitvorgabe oder Anleitung.</small>
+              <small>{uiText("Noch keine Zeitvorgabe oder Anleitung.")}</small>
             )}
             {(writable || canControl) && (
               <div className="agenda-actions">
@@ -382,25 +380,25 @@ export function AgendaPanel({
                   <button
                     disabled={busy || !editable(frame)}
                     onClick={() => onEdit(frame)}
-                    aria-label={`${n + 1}. ${frame.text || "Rahmen"}: Ablauf planen`}
+                    aria-label={uiText("{0}. {1}: Ablauf planen", n + 1, frame.text || uiText("Rahmen"))}
                   >
-                    Ablauf planen
+                    {uiText("Ablauf planen")}
                   </button>
                 )}
                 {canControl && frame.frameMinutes && (
                   <button
                     disabled={busy}
                     onClick={() => onTimer(frame.id)}
-                    aria-label={`${n + 1}. ${frame.text || "Rahmen"}: Zeit im Timer vorbereiten`}
+                    aria-label={uiText("{0}. {1}: Zeit im Timer vorbereiten", n + 1, frame.text || uiText("Rahmen"))}
                   >
-                    Zeit im Timer vorbereiten
+                    {uiText("Zeit im Timer vorbereiten")}
                   </button>
                 )}
               </div>
             )}
             {writable && !editable(frame) && (
               <small>
-                Zum Ändern der Planung zuerst den Rahmen entsperren.
+                {uiText("Zum Ändern der Planung zuerst den Rahmen entsperren.")}
               </small>
             )}
           </article>
@@ -413,7 +411,7 @@ export function AgendaPanel({
             search.current?.focus();
           }}
         >
-          Weitere Abschnitte anzeigen
+          {uiText("Weitere Abschnitte anzeigen")}
         </button>
       )}
     </div>

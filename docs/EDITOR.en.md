@@ -2,7 +2,7 @@
 
 [German original](EDITOR.md) · [Handbook](guide/README.md)
 
-> English reference translated with local machine assistance. The current interface uses German labels. Refer to the linked German original for exact wording.
+> English reference translated with local machine assistance. Refer to the linked German original for exact wording.
 
 ## Check an unconfirmed timer action
 

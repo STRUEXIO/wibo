@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useId } from "react";
 export function Dialog({
   title,
@@ -64,7 +65,7 @@ export function Dialog({
           <h2 id={titleId}>{title}</h2>
           <button
             type="button"
-            aria-label="Dialog schließen"
+            aria-label={uiText("Dialog schließen")}
             disabled={busy}
             onClick={onClose}
           >

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import {
   forwardRef,
   useEffect,
@@ -431,7 +432,7 @@ export const SlideStage = forwardRef<
           className={`stage-blank ${blank}`}
           role="status"
           aria-label={
-            blank === "black" ? "Bildschirm schwarz" : "Bildschirm weiß"
+            blank === "black" ? uiText("Bildschirm schwarz") : uiText("Bildschirm weiß")
           }
         />
       )}

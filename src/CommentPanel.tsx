@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { MentionPicker } from "./MentionPicker";
 import { DiscussionSubscription } from "./DiscussionSubscription";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -32,7 +33,7 @@ export function CommentPins({
           transform={`translate(${pin.x},${pin.y}) scale(${1 / zoom})`}
           role="button"
           tabIndex={0}
-          aria-label={`${pin.count} offene ${pin.count === 1 ? "Diskussion" : "Diskussionen"}: ${pin.label}`}
+          aria-label={uiText("{0} offene {1}: {2}", pin.count, pin.count === 1 ? uiText("Diskussion") : uiText("Diskussionen"), pin.label)}
           onPointerDown={(e) => {
             e.stopPropagation();
             e.preventDefault();
@@ -137,9 +138,9 @@ export function CommentPanel({
     : undefined;
   const targetLabel = targetId
     ? object
-      ? object.text || "Objekt"
-      : "Objekt entfernt"
-    : "Gesamtes Board";
+      ? object.text || uiText("Objekt")
+      : uiText("Objekt entfernt")
+    : uiText("Gesamtes Board");
   const disabled = comments.busy || !connected || !comments.loaded;
   function captureExport() {
     return discussionSnapshot(
@@ -151,16 +152,16 @@ export function CommentPanel({
       comments.state.revision,
       [
         status === "open"
-          ? "Offen"
+          ? uiText("Offen")
           : status === "resolved"
-            ? "Erledigt"
-            : "Alle Status",
+            ? uiText("Erledigt")
+            : uiText("Alle Status"),
         scope === "board"
-          ? "Gesamtes Board"
+          ? uiText("Gesamtes Board")
           : scope === "selection"
-            ? "Ausgewähltes Element"
-            : "Alle Bezüge",
-        query.trim() ? `Suche: ${query.trim()}` : "Ohne Suchtext",
+            ? uiText("Ausgewähltes Element")
+            : uiText("Alle Bezüge"),
+        query.trim() ? uiText("Suche: {0}", query.trim()) : uiText("Ohne Suchtext"),
       ].join(" · "),
     );
   }
@@ -183,7 +184,7 @@ export function CommentPanel({
         disabled={!comments.loaded}
         onClick={() => setExporting(captureExport())}
       >
-        Diskussionen exportieren
+        {uiText("Diskussionen exportieren")}
       </button>
       {exporting && (
         <CommentExport
@@ -195,8 +196,8 @@ export function CommentPanel({
         />
       )}
       {otherDrafts.length > 0 && (
-        <div className="comment-drafts" aria-label="Ungesendete Entwürfe">
-          <strong>Ungesendete Entwürfe</strong>
+        <div className="comment-drafts" aria-label={uiText("Ungesendete Entwürfe")}>
+          <strong>{uiText("Ungesendete Entwürfe")}</strong>
           {otherDrafts.map(([draftKey]) => (
             <button
               key={draftKey}
@@ -209,21 +210,21 @@ export function CommentPanel({
               }
             >
               {draftKey.startsWith("reply:")
-                ? "Antwortentwurf öffnen"
-                : "Kommentarentwurf öffnen"}
+                ? uiText("Antwortentwurf öffnen")
+                : uiText("Kommentarentwurf öffnen")}
             </button>
           ))}
           <button disabled={comments.busy} onClick={comments.discardDrafts}>
-            Alle Entwürfe verwerfen
+            {uiText("Alle Entwürfe verwerfen")}
           </button>
         </div>
       )}
       {!connected && (
         <p role="status">
-          Offline. Beiträge können nach Wiederverbindung gesendet werden.
+          {uiText("Offline. Beiträge können nach Wiederverbindung gesendet werden.")}
         </p>
       )}
-      {!comments.loaded && <p role="status">Kommentare werden geladen …</p>}
+      {!comments.loaded && <p role="status">{uiText("Kommentare werden geladen …")}</p>}
       {comments.error && (
         <p className="error" role="alert">
           {comments.error}
@@ -232,12 +233,12 @@ export function CommentPanel({
       {thread ? (
         <>
           <button onClick={() => comments.focus(undefined)}>
-            Zurück zur Diskussionsliste
+            {uiText("Zurück zur Diskussionsliste")}
           </button>
           <div className="comment-target">
             <strong>{targetLabel}</strong>
             {object && (
-              <button onClick={() => onLocate(object)}>Objekt anzeigen</button>
+              <button onClick={() => onLocate(object)}>{uiText("Objekt anzeigen")}</button>
             )}
           </div>
           {signedIn && (
@@ -248,21 +249,21 @@ export function CommentPanel({
             />
           )}
           <p role="status">
-            {thread.resolved ? "Erledigt" : "Offen"} · {thread.messages.length}{" "}
-            {thread.messages.length === 1 ? "Beitrag" : "Beiträge"}
+            {thread.resolved ? uiText("Erledigt") : uiText("Offen")} · {thread.messages.length}{" "}
+            {thread.messages.length === 1 ? uiText("Beitrag") : uiText("Beiträge")}
           </p>
           {query.trim() && (
             <div className="comment-search-summary">
               <small>
-                Suche: „{query}“ · {focusedMatch?.matchedMessageIds.length || 0}{" "}
+                {uiText("Suche: „")}{query}“ · {focusedMatch?.matchedMessageIds.length || 0}{" "}
                 {focusedMatch?.matchedMessageIds.length === 1
-                  ? "passender Beitrag"
-                  : "passende Beiträge"}
-                {focusedMatch?.targetMatch ? " · Treffer im Objektbezug" : ""}
+                  ? uiText("passender Beitrag")
+                  : uiText("passende Beiträge")}
+                {focusedMatch?.targetMatch ? uiText(" · Treffer im Objektbezug") : ""}
               </small>
               {!!focusedMatch?.matchedMessageIds.length && (
                 <button type="button" onClick={focusMatch}>
-                  Zum ersten Suchtreffer
+                  {uiText("Zum ersten Suchtreffer")}
                 </button>
               )}
             </div>
@@ -281,7 +282,7 @@ export function CommentPanel({
                 <div>
                   <strong>{m.author}</strong>
                   <time dateTime={new Date(m.createdAt).toISOString()}>
-                    {new Date(m.createdAt).toLocaleString("de-DE", {
+                    {new Date(m.createdAt).toLocaleString(uiLocale(), {
                       dateStyle: "short",
                       timeStyle: "short",
                     })}
@@ -290,7 +291,7 @@ export function CommentPanel({
                 <p>{m.body}</p>
                 {m.editedAt && (
                   <small>
-                    Bearbeitet: {new Date(m.editedAt).toLocaleString("de-DE")}
+                    {uiText("Bearbeitet:")} {new Date(m.editedAt).toLocaleString(uiLocale())}
                   </small>
                 )}
                 {writable &&
@@ -301,12 +302,12 @@ export function CommentPanel({
                       disabled={disabled}
                       onClick={() => comments.beginEdit(thread.id, m)}
                     >
-                      Beitrag bearbeiten
+                      {uiText("Beitrag bearbeiten")}
                     </button>
                   )}
                 {focusedMatch?.matchedMessageIds.includes(m.id) && (
                   <small className="comment-hit-label">
-                    Suchtreffer in Text oder Autorenname
+                    {uiText("Suchtreffer in Text oder Autorenname")}
                   </small>
                 )}
               </li>
@@ -314,8 +315,7 @@ export function CommentPanel({
           </ol>
           {writable && thread.messages.some((m) => !m.authorKey) && (
             <small>
-              Ältere Beiträge ohne eindeutige Autorenzuordnung lassen sich nicht
-              bearbeiten.
+              {uiText("Ältere Beiträge ohne eindeutige Autorenzuordnung lassen sich nicht bearbeiten.")}
             </small>
           )}
           {canResolve && (
@@ -323,43 +323,42 @@ export function CommentPanel({
               disabled={disabled}
               onClick={() => void comments.resolve(thread)}
             >
-              {thread.resolved ? "Wieder öffnen" : "Als erledigt markieren"}
+              {thread.resolved ? uiText("Wieder öffnen") : uiText("Als erledigt markieren")}
             </button>
           )}
         </>
       ) : (
         <>
           <label>
-            Diskussionen durchsuchen
+            {uiText("Diskussionen durchsuchen")}
             <input
               ref={searchInput}
               type="search"
               maxLength={200}
               value={query}
-              placeholder="Text, Antwort, Name oder Objekt"
+              placeholder={uiText("Text, Antwort, Name oder Objekt")}
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
           <small>
-            Alle Suchwörter müssen in derselben Diskussion vorkommen, auch
-            verteilt über mehrere Beiträge oder den Objektbezug.
+            {uiText("Alle Suchwörter müssen in derselben Diskussion vorkommen, auch verteilt über mehrere Beiträge oder den Objektbezug.")}
           </small>
           <label>
-            Diskussionsbezug
+            {uiText("Diskussionsbezug")}
             <select
               value={scope}
               onChange={(e) => setScope(e.target.value as CommentScope)}
             >
-              <option value="all">Alle Bezüge</option>
-              <option value="board">Zum gesamten Board</option>
-              <option value="selection">Zum ausgewählten Element</option>
+              <option value="all">{uiText("Alle Bezüge")}</option>
+              <option value="board">{uiText("Zum gesamten Board")}</option>
+              <option value="selection">{uiText("Zum ausgewählten Element")}</option>
             </select>
           </label>
           {scope === "selection" && (
             <small>
               {selected
-                ? `Auswahl: ${selected.text || "Objekt"}`
-                : "Bitte genau ein Element auf dem Board auswählen."}
+                ? uiText("Auswahl: {0}", selected.text || uiText("Objekt"))
+                : uiText("Bitte genau ein Element auf dem Board auswählen.")}
             </small>
           )}
           <div className="comment-filters">
@@ -367,25 +366,25 @@ export function CommentPanel({
               aria-pressed={status === "open"}
               onClick={() => setStatus("open")}
             >
-              Offen ({matches.filter((hit) => !hit.thread.resolved).length})
+              {uiText("Offen (")}{matches.filter((hit) => !hit.thread.resolved).length})
             </button>
             <button
               aria-pressed={status === "resolved"}
               onClick={() => setStatus("resolved")}
             >
-              Erledigt ({matches.filter((hit) => hit.thread.resolved).length})
+              {uiText("Erledigt (")}{matches.filter((hit) => hit.thread.resolved).length})
             </button>
             <button
               aria-pressed={status === "all"}
               onClick={() => setStatus("all")}
             >
-              Alle ({matches.length})
+              {uiText("Alle (")}{matches.length})
             </button>
           </div>
           {comments.loaded && (
             <p role="status">
-              Angezeigt: {Math.min(limit, results.length)} / {results.length} ·{" "}
-              {comments.state.threads.length} Diskussionen insgesamt
+              {uiText("Angezeigt:")} {Math.min(limit, results.length)} / {results.length} ·{" "}
+              {comments.state.threads.length} {uiText("Diskussionen insgesamt")}
             </p>
           )}
           {(query || scope !== "all" || status !== "open") && (
@@ -397,19 +396,19 @@ export function CommentPanel({
                 setStatus("open");
               }}
             >
-              Suche und Filter zurücksetzen
+              {uiText("Suche und Filter zurücksetzen")}
             </button>
           )}
-          <ul className="comment-list" aria-label="Gefundene Diskussionen">
+          <ul className="comment-list" aria-label={uiText("Gefundene Diskussionen")}>
             {results.slice(0, limit).map((hit) => (
               <li key={hit.thread.id}>
                 <button onClick={() => comments.focus(hit.thread.id)}>
                   <strong>{hit.preview}</strong>
                   <small>
-                    {hit.previewReply ? "Antwort von " : ""}
+                    {hit.previewReply ? uiText("Antwort von ") : ""}
                     {hit.previewAuthor} · {hit.thread.messages.length}{" "}
-                    {hit.thread.messages.length === 1 ? "Beitrag" : "Beiträge"}{" "}
-                    · {hit.thread.resolved ? "Erledigt" : "Offen"}
+                    {hit.thread.messages.length === 1 ? uiText("Beitrag") : uiText("Beiträge")}{" "}
+                    · {hit.thread.resolved ? uiText("Erledigt") : uiText("Offen")}
                   </small>
                   <small>{hit.targetLabel}</small>
                 </button>
@@ -418,34 +417,33 @@ export function CommentPanel({
           </ul>
           {results.length > limit && (
             <button onClick={() => setLimit((n) => n + 20)}>
-              Weitere Diskussionen anzeigen
+              {uiText("Weitere Diskussionen anzeigen")}
             </button>
           )}
           {comments.loaded && !results.length && (
             <p>
-              Keine passenden Diskussionen. Suchwörter, Bezug oder Status
-              ändern.
+              {uiText("Keine passenden Diskussionen. Suchwörter, Bezug oder Status ändern.")}
             </p>
           )}
           {writable && (
             <>
-              <h3>Neuer Kommentar</h3>
+              <h3>{uiText("Neuer Kommentar")}</h3>
               <div className="comment-filters">
                 <button
                   aria-pressed={!comments.target}
                   onClick={() => comments.begin(null)}
                 >
-                  Zum Board
+                  {uiText("Zum Board")}
                 </button>
                 <button
                   disabled={!selected}
                   aria-pressed={!!selected && comments.target === selected.id}
                   onClick={() => selected && comments.begin(selected.id)}
                 >
-                  Zur Auswahl
+                  {uiText("Zur Auswahl")}
                 </button>
               </div>
-              <small>Bezug: {targetLabel}</small>
+              <small>{uiText("Bezug:")} {targetLabel}</small>
             </>
           )}
         </>
@@ -458,9 +456,9 @@ export function CommentPanel({
           }}
         >
           <label>
-            {thread ? "Antwort" : "Kommentar"}
+            {thread ? uiText("Antwort") : uiText("Kommentar")}
             <textarea
-              aria-label={thread ? "Antwort" : "Kommentar"}
+              aria-label={thread ? uiText("Antwort") : uiText("Kommentar")}
               rows={4}
               maxLength={2000}
               value={body}
@@ -482,8 +480,7 @@ export function CommentPanel({
             />
           )}
           <small>
-            {body.length}/2.000 Zeichen · Entwurf bleibt bis zum Neuladen in
-            diesem Tab.
+            {body.length}{uiText("/2.000 Zeichen · Entwurf bleibt bis zum Neuladen in diesem Tab.")}
           </small>
           <button
             className="primary"
@@ -494,10 +491,10 @@ export function CommentPanel({
             }
           >
             {comments.busy
-              ? "Wird gesendet …"
+              ? uiText("Wird gesendet …")
               : thread
-                ? "Antwort senden"
-                : "Kommentar senden"}
+                ? uiText("Antwort senden")
+                : uiText("Kommentar senden")}
           </button>
           {!!body && (
             <button
@@ -508,15 +505,14 @@ export function CommentPanel({
                 comments.mentionDraft(key, []);
               }}
             >
-              Entwurf verwerfen
+              {uiText("Entwurf verwerfen")}
             </button>
           )}
         </form>
       )}
       {!writable && (
         <p>
-          Du kannst Diskussionen lesen. Zum Schreiben sind Kommentar- oder
-          Bearbeitungsrechte erforderlich.
+          {uiText("Du kannst Diskussionen lesen. Zum Schreiben sind Kommentar- oder Bearbeitungsrechte erforderlich.")}
         </p>
       )}
     </div>

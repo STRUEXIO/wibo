@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { type Item, update } from "./model.ts";
 import { bounds, editable, expandGroups, type Box } from "./editor.ts";
 import { frameContents, withFrameContents } from "./frames.ts";
@@ -6,11 +7,11 @@ import { sceneSchema } from "../shared/scene-schema.mjs";
 import { canStyleText, textStyleDefaults } from "../shared/text-style.mjs";
 
 export const scaleAnchors = {
-  nw: "Links oben",
-  ne: "Rechts oben",
-  center: "Mitte",
-  sw: "Links unten",
-  se: "Rechts unten",
+  get nw() { return uiText("Links oben"); },
+  get ne() { return uiText("Rechts oben"); },
+  get center() { return uiText("Mitte"); },
+  get sw() { return uiText("Links unten"); },
+  get se() { return uiText("Rechts unten"); },
 } as const;
 export type ScaleAnchor = keyof typeof scaleAnchors;
 export type ScaleDraft = { ids: string[]; items: Item[]; box: Box };
@@ -19,7 +20,7 @@ function members(scene: Item[], ids: string[]) {
 }
 export function scaleDraft(scene: Item[], ids: string[]): ScaleDraft {
   const items = members(scene, ids);
-  if (!items.length) throw new Error("Bitte zuerst Elemente auswählen.");
+  if (!items.length) throw new Error(uiText("Bitte zuerst Elemente auswählen."));
   return {
     ids: [...ids],
     items: structuredClone(items),
@@ -56,7 +57,7 @@ export function scalePreview(
     !(anchor in scaleAnchors)
   )
     throw new Error(
-      "Bitte eine Skalierung zwischen 1 und 1.000 Prozent wählen.",
+      uiText("Bitte eine Skalierung zwischen 1 und 1.000 Prozent wählen."),
     );
   const factor = percent / 100,
     b = draft.box;
@@ -76,7 +77,7 @@ export function scalePreview(
   const result = draft.items.map((item) => {
     if (!editable(item))
       throw new Error(
-        "Die Auswahl enthält gesperrte Elemente. Auch „Nur verschieben“ verhindert das Skalieren. Bitte zuerst entsperren.",
+        uiText("Die Auswahl enthält gesperrte Elemente. Auch „Nur verschieben“ verhindert das Skalieren. Bitte zuerst entsperren."),
       );
     if (
       [item.startBinding, item.endBinding].some(
@@ -84,7 +85,7 @@ export function scalePreview(
       )
     )
       throw new Error(
-        "Eine ausgewählte Verbindung führt zu einem Element außerhalb der Auswahl. Bitte das Ziel mit auswählen oder die Verbindung lösen.",
+        uiText("Eine ausgewählte Verbindung führt zu einem Element außerhalb der Auswahl. Bitte das Ziel mit auswählen oder die Verbindung lösen."),
       );
     let patch: Partial<Item> = {
       ...transform(item),
@@ -111,7 +112,7 @@ export function scalePreview(
       );
       if (fontSize < 8 || fontSize > 96)
         throw new Error(
-          "Die skalierte Schrift muss zwischen 8 und 96 liegen. Bitte den Prozentwert ändern oder „Schriftgrößen mitskalieren“ ausschalten.",
+          uiText("Die skalierte Schrift muss zwischen 8 und 96 liegen. Bitte den Prozentwert ändern oder „Schriftgrößen mitskalieren“ ausschalten."),
         );
       patch.fontSize = fontSize;
     }
@@ -119,7 +120,7 @@ export function scalePreview(
   });
   if (!sceneSchema.safeParse({ elements: result, files: {} }).success)
     throw new Error(
-      "Die Skalierung überschreitet die zulässigen Maße (1–10.000) oder Positionen (±1.000.000). Bitte den Prozentwert oder Fixpunkt ändern.",
+      uiText("Die Skalierung überschreitet die zulässigen Maße (1–10.000) oder Positionen (±1.000.000). Bitte den Prozentwert oder Fixpunkt ändern."),
     );
   // Frame headers keep their fixed height; do not silently push members into them.
   for (const frame of draft.items.filter((i) => i.type === "frame")) {
@@ -127,7 +128,7 @@ export function scalePreview(
     const contained = new Set(frameContents(after, result).map((i) => i.id));
     if (frameContents(frame, draft.items).some((i) => !contained.has(i.id)))
       throw new Error(
-        "Die Verkleinerung würde Rahmeninhalte in den Titelbereich verschieben. Bitte einen größeren Prozentwert wählen.",
+        uiText("Die Verkleinerung würde Rahmeninhalte in den Titelbereich verschieben. Bitte einen größeren Prozentwert wählen."),
       );
   }
   return result;
@@ -144,7 +145,7 @@ export function scaleSelection(
     originals = new Map(draft.items.map((i) => [i.id, i]));
   const conflict = () =>
     new Error(
-      "Die Auswahl, ihre Positionen oder Größen wurden inzwischen geändert. Bitte den Dialog mit dem aktuellen Stand erneut öffnen.",
+      uiText("Die Auswahl, ihre Positionen oder Größen wurden inzwischen geändert. Bitte den Dialog mit dem aktuellen Stand erneut öffnen."),
     );
   if (current.length !== originals.size) throw conflict();
   for (const item of current) {

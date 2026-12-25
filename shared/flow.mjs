@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 import { z } from "zod";
 
 /**
@@ -57,7 +58,7 @@ export function changeFlow(state, input, now, actor, frames) {
   };
   if (command.revision !== state.revision)
     conflict(
-      "Der Ablauf wurde inzwischen geändert. Der aktuelle Stand wurde geladen; bitte erneut wählen.",
+      uiText("Der Ablauf wurde inzwischen geändert. Der aktuelle Stand wurde geladen; bitte erneut wählen."),
     );
   const next = {
     ...emptyFlow(),
@@ -67,12 +68,12 @@ export function changeFlow(state, input, now, actor, frames) {
   };
   const known = (id) => {
     if (!frames.some((f) => f.id === id))
-      conflict("Dieser Abschnitt ist nicht mehr Teil der Agenda.", 422);
+      conflict(uiText("Dieser Abschnitt ist nicht mehr Teil der Agenda."), 422);
   };
   let entered = false;
   if (command.action === "schedule") {
     if (!command.startTime && command.startDate)
-      conflict("Bitte zum Datum auch eine Uhrzeit angeben.", 422);
+      conflict(uiText("Bitte zum Datum auch eine Uhrzeit angeben."), 422);
     next.startDate = command.startDate;
     next.startTime = command.startTime;
   } else if (command.action === "start") {
@@ -85,7 +86,7 @@ export function changeFlow(state, input, now, actor, frames) {
     next.steps = [{ frameId: command.frameId, at: now }];
     entered = true;
   } else if (command.action === "goto") {
-    if (!state.active) conflict("Der Ablauf läuft nicht.");
+    if (!state.active) conflict(uiText("Der Ablauf läuft nicht."));
     known(command.frameId);
     if (command.frameId !== state.frameId) {
       next.frameId = command.frameId;
@@ -97,7 +98,7 @@ export function changeFlow(state, input, now, actor, frames) {
       entered = true;
     }
   } else {
-    if (!state.active) conflict("Der Ablauf läuft nicht.");
+    if (!state.active) conflict(uiText("Der Ablauf läuft nicht."));
     next.active = false;
     next.frameId = null;
     next.stepStartedAt = null;
@@ -153,7 +154,7 @@ export function agendaFrames(elements) {
     )
     .map((f) => ({
       id: f.id,
-      title: f.text || "Rahmen",
+      title: f.text || uiText("Rahmen"),
       minutes: f.frameMinutes,
     }));
 }

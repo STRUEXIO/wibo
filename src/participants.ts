@@ -1,3 +1,5 @@
+import { uiLocale } from "../shared/i18n.mjs";
+import { uiText } from "../shared/i18n.mjs";
 import type { Peer } from "./Presence";
 import { normalizeSearch } from "./navigation.ts";
 import { handQueue } from "../shared/hands.mjs";
@@ -5,10 +7,10 @@ export type ParticipantRole =
   "all" | "owner" | "editor" | "commenter" | "viewer";
 export type ParticipantActivity = "all" | "hands" | "sharing";
 export const participantRoles: Record<string, string> = {
-  owner: "Besitzer",
-  editor: "Bearbeiter",
-  commenter: "Kommentierende",
-  viewer: "Betrachter",
+  get owner() { return uiText("Besitzer"); },
+  get editor() { return uiText("Bearbeiter"); },
+  get commenter() { return uiText("Kommentierende"); },
+  get viewer() { return uiText("Betrachter"); },
 };
 export function participantList(
   peers: Peer[],
@@ -23,7 +25,7 @@ export function participantList(
   return peers
     .filter((peer) => {
       const text = normalizeSearch(
-        `${peer.name} ${participantRoles[peer.role] || peer.role} ${peer.id === self ? "du" : ""}`,
+        `${peer.name} ${participantRoles[peer.role] || peer.role} ${peer.id === self ? uiText("du") : ""}`,
       );
       return (
         (role === "all" || peer.role === role) &&
@@ -36,7 +38,7 @@ export function participantList(
       activity === "hands"
         ? positions.get(a.id)! - positions.get(b.id)!
         : Number(b.id === self) - Number(a.id === self) ||
-          a.name.localeCompare(b.name, "de", {
+          a.name.localeCompare(b.name, uiLocale(), {
             numeric: true,
             sensitivity: "base",
           }) ||

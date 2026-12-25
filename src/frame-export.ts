@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { Item } from "./model.ts";
 import { orderedFrames } from "./frame-order.ts";
 import { slideObjects } from "./presentation.ts";
@@ -12,9 +13,9 @@ export function exportFrames(items: Item[], selected?: string[]) {
 export function frameExportPages(items: Item[], selected?: string[]) {
   const frames = exportFrames(items, selected);
   if (!frames.length)
-    throw new Error("Bitte mindestens einen Rahmen auswählen.");
+    throw new Error(uiText("Bitte mindestens einen Rahmen auswählen."));
   if (frames.length > 30)
-    throw new Error("Bitte höchstens 30 Rahmen auf einmal exportieren.");
+    throw new Error(uiText("Bitte höchstens 30 Rahmen auf einmal exportieren."));
   return frames.map((frame) => {
     const ids = new Set(slideObjects(frame, items).map((item) => item.id));
     return {

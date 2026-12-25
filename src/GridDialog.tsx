@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { bounds } from "./editor";
@@ -34,7 +35,7 @@ export default function GridDialog({
     issue = (e as Error).message;
   }
   const format = (n: number) =>
-    n.toLocaleString("de-DE", { maximumFractionDigits: 1 });
+    n.toLocaleString(uiLocale(), { maximumFractionDigits: 1 });
   return (
     <div
       onKeyDown={(e) => e.stopPropagation()}
@@ -42,7 +43,7 @@ export default function GridDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Auswahl aufräumen" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Auswahl aufräumen")} busy={false} onClose={onClose}>
         <form
           className="geometry-form grid-layout-form"
           onSubmit={(e) => {
@@ -56,14 +57,12 @@ export default function GridDialog({
           }}
         >
           <p>
-            {draft.units.length} Einheiten mit{" "}
-            {draft.units.reduce((sum, u) => sum + u.items.length, 0)} Elementen.
-            Gruppen und Rahmen samt Inhalt bleiben zusammen. Die linke obere
-            Ecke der gesamten Auswahl bleibt fest.
+            {draft.units.length} {uiText("Einheiten mit")}{" "}
+            {draft.units.reduce((sum, u) => sum + u.items.length, 0)} {uiText("Elementen. Gruppen und Rahmen samt Inhalt bleiben zusammen. Die linke obere Ecke der gesamten Auswahl bleibt fest.")}
           </p>
           <div className="geometry-fields">
             <label>
-              Spalten
+              {uiText("Spalten")}
               <input
                 type="number"
                 min={1}
@@ -77,7 +76,7 @@ export default function GridDialog({
               />
             </label>
             <label>
-              Reihenfolge
+              {uiText("Reihenfolge")}
               <select
                 value={order}
                 onChange={(e) => {
@@ -85,12 +84,12 @@ export default function GridDialog({
                   setError("");
                 }}
               >
-                <option value="vertical">Oben nach unten</option>
-                <option value="horizontal">Links nach rechts</option>
+                <option value="vertical">{uiText("Oben nach unten")}</option>
+                <option value="horizontal">{uiText("Links nach rechts")}</option>
               </select>
             </label>
             <label>
-              Spaltenabstand
+              {uiText("Spaltenabstand")}
               <input
                 type="number"
                 min={0}
@@ -104,7 +103,7 @@ export default function GridDialog({
               />
             </label>
             <label>
-              Zeilenabstand
+              {uiText("Zeilenabstand")}
               <input
                 type="number"
                 min={0}
@@ -119,10 +118,7 @@ export default function GridDialog({
             </label>
           </div>
           <small>
-            Sortiert von oben nach unten oder links nach rechts, danach
-            zeilenweise ins Raster. Jede Spalte und Zeile richtet sich nach
-            ihrem größten Element; kleinere Einheiten stehen links oben.
-            Abstände in Boardpunkten.
+            {uiText("Sortiert von oben nach unten oder links nach rechts, danach zeilenweise ins Raster. Jede Spalte und Zeile richtet sich nach ihrem größten Element; kleinere Einheiten stehen links oben. Abstände in Boardpunkten.")}
           </small>
           {preview && (
             <>
@@ -136,15 +132,15 @@ export default function GridDialog({
                   return (
                     <figure key={kind}>
                       <figcaption>
-                        {kind === "before" ? "Bisher" : "Danach"}
+                        {kind === "before" ? uiText("Bisher") : uiText("Danach")}
                       </figcaption>
                       <svg
                         viewBox="0 0 320 190"
                         role="img"
                         aria-label={
                           kind === "before"
-                            ? "Bisherige Anordnung"
-                            : "Vorschau der Rasteranordnung"
+                            ? uiText("Bisherige Anordnung")
+                            : uiText("Vorschau der Rasteranordnung")
                         }
                       >
                         {preview!.placements.map((p) => {
@@ -179,19 +175,17 @@ export default function GridDialog({
                 })}
               </div>
               <output className="scale-preview" aria-live="polite">
-                {preview.rows === 1 ? "1 Zeile" : `${preview.rows} Zeilen`} ·{" "}
+                {preview.rows === 1 ? uiText("1 Zeile") : uiText("{0} Zeilen", preview.rows)} ·{" "}
                 {format(preview.box.width)} × {format(preview.box.height)}{" "}
-                Boardpunkte ·{" "}
+                {uiText("Boardpunkte ·")}{" "}
                 {preview.changes.length === 1
-                  ? "1 Element wird verschoben"
-                  : `${preview.changes.length} Elemente werden verschoben`}
+                  ? uiText("1 Element wird verschoben")
+                  : uiText("{0} Elemente werden verschoben", preview.changes.length)}
               </output>
             </>
           )}
           <small>
-            Größen und Texte bleiben erhalten. Verbundene Linien folgen ihren
-            Ankern; freie Enden bleiben an ihrer bisherigen Position. Andere
-            Objekte außerhalb der Auswahl werden nicht verdrängt.
+            {uiText("Größen und Texte bleiben erhalten. Verbundene Linien folgen ihren Ankern; freie Enden bleiben an ihrer bisherigen Position. Andere Objekte außerhalb der Auswahl werden nicht verdrängt.")}
           </small>
           {(issue || error) && (
             <p role="alert" className="error">
@@ -200,14 +194,14 @@ export default function GridDialog({
           )}
           <div className="actions">
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               type="submit"
               className="primary"
               disabled={!!issue || !preview}
             >
-              Aufräumen
+              {uiText("Aufräumen")}
             </button>
           </div>
         </form>

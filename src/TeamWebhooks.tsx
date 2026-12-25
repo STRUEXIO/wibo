@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import { Copy, Send, Trash2, Webhook } from "lucide-react";
 import { api } from "./api";
@@ -24,14 +25,14 @@ type Hook = {
   deliveries: Delivery[];
 };
 const time = (t: number) =>
-  new Date(t).toLocaleString("de-DE", {
+  new Date(t).toLocaleString(uiLocale(), {
     dateStyle: "short",
     timeStyle: "short",
   });
 const statusText = {
   pending: "wartet",
   delivered: "zugestellt",
-  failed: "fehlgeschlagen",
+  get failed() { return uiText("fehlgeschlagen"); },
 };
 
 /** Team owners: webhooks that notify other systems about board events. */
@@ -77,32 +78,29 @@ export function TeamWebhooks({ teamId }: { teamId: string }) {
         <Webhook size={20} aria-hidden="true" /> Webhooks
       </h2>
       <p className="muted">
-        WiBo meldet ausgewählte Ereignisse dieses Teams per HTTPS an andere
-        Systeme (z. B. Chat, Automatisierung). Jede Nachricht ist mit dem
-        Geheimnis signiert (Kopfzeile <code>X-WiBo-Signature</code>);
-        fehlgeschlagene Zustellungen werden bis zu fünfmal wiederholt.
+        {uiText("WiBo meldet ausgewählte Ereignisse dieses Teams per HTTPS an andere Systeme (z. B. Chat, Automatisierung). Jede Nachricht ist mit dem Geheimnis signiert (Kopfzeile")} <code>X-WiBo-Signature</code>{uiText("); fehlgeschlagene Zustellungen werden bis zu fünfmal wiederholt.")}
       </p>
       {secret && (
         <div className="token-created" role="status">
           <strong>
-            Signatur-Geheimnis – jetzt kopieren, es wird nur einmal angezeigt:
+            {uiText("Signatur-Geheimnis – jetzt kopieren, es wird nur einmal angezeigt:")}
           </strong>
           <span className="copy-field">
-            <input readOnly value={secret} aria-label="Webhook-Geheimnis" />
+            <input readOnly value={secret} aria-label={uiText("Webhook-Geheimnis")} />
             <button
               type="button"
-              aria-label="Geheimnis kopieren"
+              aria-label={uiText("Geheimnis kopieren")}
               onClick={() =>
                 navigator.clipboard
                   ?.writeText(secret)
-                  .then(() => setNotice("In die Zwischenablage kopiert."))
+                  .then(() => setNotice(uiText("In die Zwischenablage kopiert.")))
               }
             >
               <Copy size={16} aria-hidden="true" />
             </button>
           </span>
           <button type="button" onClick={() => setSecret(undefined)}>
-            Fertig
+            {uiText("Fertig")}
           </button>
         </div>
       )}
@@ -111,11 +109,11 @@ export function TeamWebhooks({ teamId }: { teamId: string }) {
           <header>
             <strong>{hook.url}</strong>
             <small className={hook.failures ? "error" : "muted"}>
-              {hook.active ? "aktiv" : "pausiert"}
+              {hook.active ? uiText("aktiv") : uiText("pausiert")}
               {hook.lastDelivery
-                ? ` · zuletzt ${time(hook.lastDelivery)}: ${hook.lastStatus}`
-                : " · noch nichts gesendet"}
-              {hook.failures ? ` · ${hook.failures} Fehler in Folge` : ""}
+                ? uiText(" · zuletzt {0}: {1}", time(hook.lastDelivery), hook.lastStatus)
+                : uiText(" · noch nichts gesendet")}
+              {hook.failures ? uiText(" · {0} Fehler in Folge", hook.failures) : ""}
             </small>
           </header>
           <p className="muted">
@@ -134,13 +132,13 @@ export function TeamWebhooks({ teamId }: { teamId: string }) {
                   await load();
                   setNotice(
                     r.ok
-                      ? `Testnachricht zugestellt (HTTP ${r.status}).`
-                      : `Testnachricht nicht zugestellt: ${r.error ?? `HTTP ${r.status}`}`,
+                      ? uiText("Testnachricht zugestellt (HTTP {0}).", r.status)
+                      : uiText("Testnachricht nicht zugestellt: {0}", r.error ?? `HTTP ${r.status}`),
                   );
                 })
               }
             >
-              <Send size={16} aria-hidden="true" /> Test senden
+              <Send size={16} aria-hidden="true" /> {uiText("Test senden")}
             </button>
             <button
               disabled={busy}
@@ -153,7 +151,7 @@ export function TeamWebhooks({ teamId }: { teamId: string }) {
                 })
               }
             >
-              {hook.active ? "Pausieren" : "Fortsetzen"}
+              {hook.active ? uiText("Pausieren") : uiText("Fortsetzen")}
             </button>
             <button
               disabled={busy}
@@ -171,32 +169,32 @@ export function TeamWebhooks({ teamId }: { teamId: string }) {
                 })
               }
             >
-              Neues Geheimnis
+              {uiText("Neues Geheimnis")}
             </button>
             <button
               disabled={busy}
-              aria-label={`Webhook ${hook.url} löschen`}
+              aria-label={uiText("Webhook {0} löschen", hook.url)}
               onClick={() =>
                 run(async () => {
                   await api(`${base}/${hook.id}`, "DELETE");
                   await load();
-                  setNotice("Webhook gelöscht.");
+                  setNotice(uiText("Webhook gelöscht."));
                 })
               }
             >
-              <Trash2 size={16} aria-hidden="true" /> Löschen
+              <Trash2 size={16} aria-hidden="true" /> {uiText("Löschen")}
             </button>
           </div>
           {hook.deliveries.length > 0 && (
             <details>
-              <summary>Letzte Zustellungen</summary>
+              <summary>{uiText("Letzte Zustellungen")}</summary>
               <ul className="webhook-deliveries">
                 {hook.deliveries.map((d) => (
                   <li key={d.id}>
                     {time(d.created)} · {d.event} · {statusText[d.status]}
                     {d.responseCode ? ` · HTTP ${d.responseCode}` : ""}
                     {d.error && d.status !== "delivered" ? ` · ${d.error}` : ""}
-                    {d.attempts > 1 ? ` · ${d.attempts} Versuche` : ""}
+                    {d.attempts > 1 ? uiText(" · {0} Versuche", d.attempts) : ""}
                   </li>
                 ))}
               </ul>
@@ -220,7 +218,7 @@ export function TeamWebhooks({ teamId }: { teamId: string }) {
         }}
       >
         <label>
-          Zieladresse (https)
+          {uiText("Zieladresse (https)")}
           <input
             type="url"
             required
@@ -230,7 +228,7 @@ export function TeamWebhooks({ teamId }: { teamId: string }) {
           />
         </label>
         <fieldset>
-          <legend>Ereignisse</legend>
+          <legend>{uiText("Ereignisse")}</legend>
           {Object.entries(events).map(([key, label]) => (
             <label key={key} className="check-label">
               <input
@@ -249,7 +247,7 @@ export function TeamWebhooks({ teamId }: { teamId: string }) {
           ))}
         </fieldset>
         <button className="primary" disabled={busy || !chosen.length}>
-          Webhook anlegen
+          {uiText("Webhook anlegen")}
         </button>
       </form>
       {error && (

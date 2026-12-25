@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { TimerPanel } from "./WorkshopTimer";
@@ -42,7 +43,7 @@ export function PresentationTimer({
       className="presentation-timer"
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <Dialog title="Workshop-Timer" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Workshop-Timer")} busy={false} onClose={onClose}>
         {writable &&
           suggestion &&
           (!preset ||
@@ -51,18 +52,17 @@ export function PresentationTimer({
             preset.title !== suggestion.title) && (
             <div className="presentation-timer-suggestion">
               <p>
-                Aktueller Abschnitt: <strong>{suggestion.title}</strong> ·{" "}
-                {suggestion.seconds / 60} Min. geplant
+                {uiText("Aktueller Abschnitt:")} <strong>{suggestion.title}</strong> ·{" "}
+                {suggestion.seconds / 60} {uiText("Min. geplant")}
               </p>
               <button
                 disabled={timer.busy || !connected || !timer.loaded}
                 onClick={() => setPreset(suggestion)}
               >
-                Abschnittsdauer übernehmen
+                {uiText("Abschnittsdauer übernehmen")}
               </button>
               <small>
-                Übernimmt nur die Vorgabe. Starten und Zurücksetzen erfolgen
-                ausdrücklich.
+                {uiText("Übernimmt nur die Vorgabe. Starten und Zurücksetzen erfolgen ausdrücklich.")}
               </small>
             </div>
           )}

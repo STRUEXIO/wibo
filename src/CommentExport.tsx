@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Dialog } from "./Dialog";
@@ -40,14 +41,13 @@ export function CommentExport({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Diskussionen exportieren" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Diskussionen exportieren")} busy={false} onClose={onClose}>
         <div className="comment-export">
           <p>
-            Gespeicherte Beiträge mit allen Antworten, Status und Objektbezug.
-            Ungesendete Entwürfe sind nicht enthalten.
+            {uiText("Gespeicherte Beiträge mit allen Antworten, Status und Objektbezug. Ungesendete Entwürfe sind nicht enthalten.")}
           </p>
           <label>
-            Exportumfang
+            {uiText("Exportumfang")}
             <select
               value={scope}
               onChange={(e) => {
@@ -56,24 +56,23 @@ export function CommentExport({
               }}
             >
               <option value="filtered">
-                Aktuelle Suchtreffer ({snapshot.filteredIds.length})
+                {uiText("Aktuelle Suchtreffer (")}{snapshot.filteredIds.length})
               </option>
               <option value="all">
-                Alle Diskussionen ({snapshot.entries.length})
+                {uiText("Alle Diskussionen (")}{snapshot.entries.length})
               </option>
               <option value="current" disabled={!snapshot.currentId}>
-                Geöffnete Diskussion
+                {uiText("Geöffnete Diskussion")}
               </option>
             </select>
           </label>
           {scope === "filtered" && (
             <small>
-              Filter beim Öffnen: {snapshot.filterDescription}. Enthält auch
-              Treffer außerhalb der ersten Listenseite.
+              {uiText("Filter beim Öffnen:")} {snapshot.filterDescription}{uiText(". Enthält auch Treffer außerhalb der ersten Listenseite.")}
             </small>
           )}
           <label>
-            Exportformat
+            {uiText("Exportformat")}
             <select
               value={format}
               onChange={(e) => {
@@ -81,28 +80,26 @@ export function CommentExport({
                 setNotice("");
               }}
             >
-              <option value="markdown">Markdown-Protokoll (.md)</option>
-              <option value="csv">CSV-Tabelle (.csv)</option>
+              <option value="markdown">{uiText("Markdown-Protokoll (.md)")}</option>
+              <option value="csv">{uiText("CSV-Tabelle (.csv)")}</option>
             </select>
           </label>
           <small>
             {format === "csv"
-              ? "Eine Zeile je Beitrag, UTF-8, Semikolon als Trennzeichen. Formelähnliche Zellwerte erhalten ein führendes Apostroph als Textschutz."
-              : "Beitragstexte bleiben wörtlich in Codeblöcken erhalten; enthaltenes HTML und Markdown werden nicht ausgeführt."}
+              ? uiText("Eine Zeile je Beitrag, UTF-8, Semikolon als Trennzeichen. Formelähnliche Zellwerte erhalten ein führendes Apostroph als Textschutz.")
+              : uiText("Beitragstexte bleiben wörtlich in Codeblöcken erhalten; enthaltenes HTML und Markdown werden nicht ausgeführt.")}
           </small>
           <p role="status">
-            {result.discussions} Diskussionen · {result.messages} Beiträge ·
-            Stand: {new Date(snapshot.capturedAt).toLocaleString("de-DE")}
+            {result.discussions} {uiText("Diskussionen ·")} {result.messages} {uiText("Beiträge · Stand:")} {new Date(snapshot.capturedAt).toLocaleString(uiLocale())}
           </p>
           {!connected && (
             <p role="status">
-              Offline: Exportiert wird der zuletzt geladene Stand.
+              {uiText("Offline: Exportiert wird der zuletzt geladene Stand.")}
             </p>
           )}
           {revision !== snapshot.revision && (
             <p role="status" className="library-conflict">
-              Neue Kommentare oder Statusänderungen liegen vor. Die Vorschau
-              bleibt unverändert, bis du den aktuellen Stand übernimmst.
+              {uiText("Neue Kommentare oder Statusänderungen liegen vor. Die Vorschau bleibt unverändert, bis du den aktuellen Stand übernimmst.")}
             </p>
           )}
           <button
@@ -111,13 +108,13 @@ export function CommentExport({
               setNotice("");
             }}
           >
-            Aktuellen geladenen Stand übernehmen
+            {uiText("Aktuellen geladenen Stand übernehmen")}
           </button>
           <label>
-            Dateivorschau
+            {uiText("Dateivorschau")}
             <textarea
               className="comment-export-preview"
-              aria-label="Dateivorschau"
+              aria-label={uiText("Dateivorschau")}
               readOnly
               rows={9}
               value={result.text.slice(0, previewLimit)}
@@ -125,14 +122,12 @@ export function CommentExport({
           </label>
           {result.text.length > previewLimit && (
             <small>
-              Vorschau auf 12.000 Zeichen begrenzt. Der Download enthält den
-              vollständigen gewählten Umfang.
+              {uiText("Vorschau auf 12.000 Zeichen begrenzt. Der Download enthält den vollständigen gewählten Umfang.")}
             </small>
           )}
           {!result.discussions && (
             <p>
-              Keine Diskussionen in diesem Umfang. Bitte einen anderen Umfang
-              wählen.
+              {uiText("Keine Diskussionen in diesem Umfang. Bitte einen anderen Umfang wählen.")}
             </p>
           )}
           {notice && <p role="status">{notice}</p>}
@@ -146,17 +141,17 @@ export function CommentExport({
                     new Blob([result.text], { type: result.mime }),
                     result.name,
                   );
-                  setNotice(`Download gestartet: ${result.name}`);
+                  setNotice(uiText("Download gestartet: {0}", result.name));
                 } catch {
                   setNotice(
-                    "Download konnte nicht gestartet werden. Bitte erneut versuchen.",
+                    uiText("Download konnte nicht gestartet werden. Bitte erneut versuchen."),
                   );
                 }
               }}
             >
-              Datei herunterladen
+              {uiText("Datei herunterladen")}
             </button>
-            <button onClick={onClose}>Export schließen</button>
+            <button onClick={onClose}>{uiText("Export schließen")}</button>
           </div>
         </div>
       </Dialog>

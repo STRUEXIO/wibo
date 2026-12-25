@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { requestWithDeadline } from "./save-status.ts";
 
 /** Read-only image requests; explicit retries bypass a cached response. */
@@ -20,7 +21,7 @@ export function loadBoardImage(
         cache: options.reload ? "reload" : "default",
         signal,
       });
-      if (!response.ok) throw new Error("Bild nicht verfügbar.");
+      if (!response.ok) throw new Error(uiText("Bild nicht verfügbar."));
       return response.blob();
     },
     options.signal,

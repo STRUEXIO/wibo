@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useId, useMemo, useState } from "react";
 import { api } from "./api";
 import { Dialog } from "./Dialog";
@@ -63,7 +64,7 @@ export function BoardPreview({
         if (alive)
           setError(
             timedOut
-              ? "Die Vorschau konnte nicht rechtzeitig geladen werden. Bitte erneut versuchen."
+              ? uiText("Die Vorschau konnte nicht rechtzeitig geladen werden. Bitte erneut versuchen.")
               : failure.message,
           );
       })
@@ -79,14 +80,13 @@ export function BoardPreview({
   }, [boardId, attempt]);
   return (
     <div className="board-preview-modal">
-      <Dialog title="Boardvorschau" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Boardvorschau")} busy={false} onClose={onClose}>
         <div className="board-preview-content">
           <strong>{saved?.title || title}</strong>
           <p>
-            Gespeicherter Stand, keine Live-Ansicht. Zum Bearbeiten das Board
-            öffnen.
+            {uiText("Gespeicherter Stand, keine Live-Ansicht. Zum Bearbeiten das Board öffnen.")}
           </p>
-          {loading && <p role="status">Vorschau wird geladen …</p>}
+          {loading && <p role="status">{uiText("Vorschau wird geladen …")}</p>}
           {error && (
             <p className="error" role="alert">
               {error}
@@ -95,14 +95,14 @@ export function BoardPreview({
           {saved && preview && (
             <>
               <small>
-                Board bearbeitet:{" "}
-                {new Date(Number(saved.updated)).toLocaleString("de-DE")} ·{" "}
+                {uiText("Board bearbeitet:")}{" "}
+                {new Date(Number(saved.updated)).toLocaleString(uiLocale())} ·{" "}
                 {preview.boardTotal}{" "}
-                {preview.boardTotal === 1 ? "Objekt" : "Objekte"} insgesamt
+                {preview.boardTotal === 1 ? uiText("Objekt") : uiText("Objekte")} {uiText("insgesamt")}
               </small>
               {!!preview.frames.length && (
                 <label>
-                  Vorschaubereich
+                  {uiText("Vorschaubereich")}
                   <select
                     value={preview.frame?.id || ""}
                     onChange={(e) => {
@@ -110,27 +110,26 @@ export function BoardPreview({
                       setImages(false);
                     }}
                   >
-                    <option value="">Gesamtes Board</option>
+                    <option value="">{uiText("Gesamtes Board")}</option>
                     {preview.frames.map((frame, index) => (
                       <option key={frame.id} value={frame.id}>
-                        {index + 1}. {frame.text || "Rahmen"}
+                        {index + 1}. {frame.text || uiText("Rahmen")}
                       </option>
                     ))}
                   </select>
                 </label>
               )}
               <p role="status">
-                {preview.elements.length} von {preview.total} Objekten im
-                Vorschaubereich
+                {preview.elements.length} {uiText("von")} {preview.total} {uiText("Objekten im Vorschaubereich")}
                 {preview.truncated
-                  ? ` · Vorschau auf ${previewObjectLimit} Objekte begrenzt. Bitte einen Rahmen wählen oder das Board öffnen.`
+                  ? uiText(" · Vorschau auf {0} Objekte begrenzt. Bitte einen Rahmen wählen oder das Board öffnen.", previewObjectLimit)
                   : ""}
               </p>
               {preview.total ? (
                 <svg
                   className="board-quick-preview"
                   role="img"
-                  aria-label={`Gespeicherte Vorschau: ${saved.title}${preview.frame ? ` · ${preview.frame.text || "Rahmen"}` : ""}`}
+                  aria-label={uiText("Gespeicherte Vorschau: {0}{1}", saved.title, preview.frame ? ` · ${preview.frame.text || uiText("Rahmen")}` : "")}
                   viewBox={`${preview.box.x - 30} ${preview.box.y - 30} ${preview.box.width + 60} ${preview.box.height + 60}`}
                 >
                   {preview.frame && (
@@ -168,7 +167,7 @@ export function BoardPreview({
                 </svg>
               ) : (
                 <p className="library-empty">
-                  Dieses Board hat noch keine sichtbaren Objekte.
+                  {uiText("Dieses Board hat noch keine sichtbaren Objekte.")}
                 </p>
               )}
               {!!preview.images && (
@@ -179,12 +178,12 @@ export function BoardPreview({
                       checked={images}
                       onChange={(e) => setImages(e.target.checked)}
                     />
-                    Bilder laden (bis zu {previewImageLimit})
+                    {uiText("Bilder laden (bis zu")} {previewImageLimit})
                   </label>
                   <small>
                     {images
-                      ? `${preview.imageIds.size} Bildobjekte werden geladen. Weitere Bilder bleiben Platzhalter.`
-                      : "Bilder werden zunächst als beschriftete Platzhalter gezeigt."}
+                      ? uiText("{0} Bildobjekte werden geladen. Weitere Bilder bleiben Platzhalter.", preview.imageIds.size)
+                      : uiText("Bilder werden zunächst als beschriftete Platzhalter gezeigt.")}
                   </small>
                 </>
               )}
@@ -195,14 +194,14 @@ export function BoardPreview({
               disabled={loading}
               onClick={() => setAttempt((value) => value + 1)}
             >
-              {error ? "Erneut versuchen" : "Vorschau aktualisieren"}
+              {error ? uiText("Erneut versuchen") : uiText("Vorschau aktualisieren")}
             </button>
             <button
               className="primary"
               disabled={loading || !saved}
               onClick={onOpen}
             >
-              Board öffnen
+              {uiText("Board öffnen")}
             </button>
           </div>
         </div>

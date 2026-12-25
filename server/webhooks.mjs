@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { protectedBoard } from "./privacy.mjs";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { lookup } from "node:dns";
@@ -9,11 +10,11 @@ import { recordAudit } from "./audit.mjs";
 import { secretBox } from "./settings.mjs";
 
 export const webhookEvents = {
-  "board.created": "Board angelegt",
-  "board.updated": "Boardinhalt geändert (höchstens einmal pro Minute)",
-  "board.renamed": "Board umbenannt",
-  "comment.created": "Kommentar geschrieben",
-  "file.uploaded": "Datei hochgeladen",
+  get "board.created"() { return uiText("Board angelegt"); },
+  get "board.updated"() { return uiText("Boardinhalt geändert (höchstens einmal pro Minute)"); },
+  get "board.renamed"() { return uiText("Board umbenannt"); },
+  get "comment.created"() { return uiText("Kommentar geschrieben"); },
+  get "file.uploaded"() { return uiText("Datei hochgeladen"); },
 };
 const RETRIES = [60e3, 5 * 60e3, 30 * 60e3, 2 * 3600e3, 6 * 3600e3];
 
@@ -104,7 +105,7 @@ export function deliver(url, body, headers, { allowPrivate = false } = {}) {
     try {
       target = new URL(url);
     } catch {
-      return resolve({ ok: false, error: "Ungültige Adresse" });
+      return resolve({ ok: false, error: uiText("Ungültige Adresse") });
     }
     const client = target.protocol === "https:" ? https : http;
     const guard = (host, options, callback) =>
@@ -113,7 +114,7 @@ export function deliver(url, body, headers, { allowPrivate = false } = {}) {
         const list = Array.isArray(addresses) ? addresses : [addresses];
         if (!allowPrivate && list.some((a) => privateAddress(a.address)))
           return callback(
-            Object.assign(new Error("Interne Adresse nicht erlaubt"), {
+            Object.assign(new Error(uiText("Interne Adresse nicht erlaubt")), {
               code: "EPRIVATE",
             }),
           );
@@ -122,7 +123,7 @@ export function deliver(url, body, headers, { allowPrivate = false } = {}) {
       });
     const literal = target.hostname.replace(/^\[|\]$/g, "");
     if (!allowPrivate && isIP(literal) && privateAddress(literal))
-      return resolve({ ok: false, error: "Interne Adresse nicht erlaubt" });
+      return resolve({ ok: false, error: uiText("Interne Adresse nicht erlaubt") });
     const request = client.request(
       target,
       {
@@ -147,7 +148,7 @@ export function deliver(url, body, headers, { allowPrivate = false } = {}) {
       },
     );
     request.on("timeout", () =>
-      request.destroy(new Error("Zeitüberschreitung")),
+      request.destroy(new Error(uiText("Zeitüberschreitung"))),
     );
     request.on("error", (error) =>
       resolve({ ok: false, error: error.message.slice(0, 200) }),
@@ -240,7 +241,7 @@ export function createWebhooks(
         ).rows[0];
         if (row) emit(row.team_id, "board.updated", boardData(row));
       } catch (error) {
-        console.error("Webhook update failed", error.message);
+        console.error(uiText("Webhook update failed"), error.message);
       }
     }, updateDelay);
     fire.unref?.();
@@ -249,9 +250,9 @@ export function createWebhooks(
     if (await protectedSource(row.payload?.data)) {
       await db.query(
         "UPDATE webhook_deliveries SET status='failed',payload=$1,next_attempt=NULL,error=$2,finished=$3 WHERE id=$4",
-        ["{}", "Board ist geschützt", now(), row.id],
+        ["{}", uiText("Board ist geschützt"), now(), row.id],
       );
-      return { ok: false, error: "Board ist geschützt" };
+      return { ok: false, error: uiText("Board ist geschützt") };
     }
     const body = JSON.stringify(row.payload);
     let secret = "";
@@ -358,7 +359,7 @@ export function registerWebhooks(
   const owner = async (req, res, next) => {
     if ((await teamRole(req, req.params.id)) !== "owner")
       return res.status(403).json({
-        error: "Nur Besitzerinnen und Besitzer des Teams verwalten Webhooks.",
+        error: uiText("Nur Besitzerinnen und Besitzer des Teams verwalten Webhooks."),
       });
     res.setHeader("Cache-Control", "no-store");
     next();
@@ -377,11 +378,11 @@ export function registerWebhooks(
   const checkUrl = (url) => {
     const target = new URL(url);
     if (!["https:", "http:"].includes(target.protocol))
-      return "Nur http- und https-Adressen.";
+      return uiText("Nur http- und https-Adressen.");
     if (target.protocol === "http:" && !allowPrivate)
-      return "Bitte eine https-Adresse verwenden.";
+      return uiText("Bitte eine https-Adresse verwenden.");
     if (target.username || target.password)
-      return "Zugangsdaten gehören nicht in die Adresse; zur Prüfung dient die Signatur.";
+      return uiText("Zugangsdaten gehören nicht in die Adresse; zur Prüfung dient die Signatur.");
     return "";
   };
   app.get("/api/teams/:id/webhooks", needUser, owner, async (req, res) => {
@@ -428,7 +429,7 @@ export function registerWebhooks(
     const parsed = hookInput.safeParse(req.body);
     if (!parsed.success)
       return res.status(400).json({
-        error: "Bitte eine gültige Adresse und mindestens ein Ereignis wählen.",
+        error: uiText("Bitte eine gültige Adresse und mindestens ein Ereignis wählen."),
       });
     const problem = checkUrl(parsed.data.url);
     if (problem) return res.status(422).json({ error: problem });
@@ -439,7 +440,7 @@ export function registerWebhooks(
       )
     ).rows[0].n;
     if (count >= 10)
-      return res.status(422).json({ error: "Höchstens 10 Webhooks pro Team." });
+      return res.status(422).json({ error: uiText("Höchstens 10 Webhooks pro Team.") });
     const secret = "whsec_" + randomBytes(24).toString("base64url");
     const hook = {
       id: randomUUID(),
@@ -495,7 +496,7 @@ export function registerWebhooks(
         .strict()
         .safeParse(req.body);
       if (!parsed.success)
-        return res.status(400).json({ error: "Eingaben prüfen." });
+        return res.status(400).json({ error: uiText("Eingaben prüfen.") });
       const problem = parsed.data.url ? checkUrl(parsed.data.url) : "";
       if (problem) return res.status(422).json({ error: problem });
       const c = await db.connect();
@@ -510,7 +511,7 @@ export function registerWebhooks(
         ).rows[0];
         if (!current) {
           await c.query("ROLLBACK");
-          return res.status(404).json({ error: "Webhook nicht gefunden." });
+          return res.status(404).json({ error: uiText("Webhook nicht gefunden.") });
         }
         if (parsed.data.rotateSecret)
           secret = "whsec_" + randomBytes(24).toString("base64url");
@@ -564,7 +565,7 @@ export function registerWebhooks(
         ).rows[0];
         if (!removed) {
           await c.query("ROLLBACK");
-          return res.status(404).json({ error: "Webhook nicht gefunden." });
+          return res.status(404).json({ error: uiText("Webhook nicht gefunden.") });
         }
         await audit(c, req, "webhook.deleted", removed, []);
         await c.query("COMMIT");
@@ -590,7 +591,7 @@ export function registerWebhooks(
         )
       ).rows[0];
       if (!hook)
-        return res.status(404).json({ error: "Webhook nicht gefunden." });
+        return res.status(404).json({ error: uiText("Webhook nicht gefunden.") });
       const id = randomUUID(),
         at = Date.now();
       const payload = {
@@ -598,7 +599,7 @@ export function registerWebhooks(
         event: "ping",
         createdAt: new Date(at).toISOString(),
         team: { id: req.params.id, name: hook.team_name },
-        data: { message: "Testnachricht aus WiBo" },
+        data: { message: uiText("Testnachricht aus WiBo") },
       };
       await db.query(
         "INSERT INTO webhook_deliveries (id,webhook_id,event,payload,status,attempts,next_attempt,created) VALUES ($1,$2,'ping',$3,'pending',$4,$5,$5)",

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { Item } from "./model.ts";
 export type ElementTarget = { id?: string; invalid: boolean };
 const validId = (value: string) => value.length > 0 && value.length <= 100;
@@ -14,12 +15,12 @@ export function elementLink(
   guest = "",
 ) {
   if (!validId(boardId) || !validId(objectId))
-    throw new Error("Das Linkziel ist ungültig.");
+    throw new Error(uiText("Das Linkziel ist ungültig."));
   const url = new URL(base);
   if (!["http:", "https:"].includes(url.protocol))
-    throw new Error("Diese Adresse wird nicht unterstützt.");
+    throw new Error(uiText("Diese Adresse wird nicht unterstützt."));
   if (guest && !/^[a-f0-9]{64}$/.test(guest))
-    throw new Error("Der vorhandene Gastzugang ist ungültig.");
+    throw new Error(uiText("Der vorhandene Gastzugang ist ungültig."));
   url.username = "";
   url.password = "";
   url.search = "";
@@ -33,7 +34,7 @@ export function findElementTarget(items: Item[], target: ElementTarget) {
   if (target.invalid)
     return {
       error:
-        "Der Link enthält ein ungültiges Elementziel. Das Board bleibt zugänglich.",
+        uiText("Der Link enthält ein ungültiges Elementziel. Das Board bleibt zugänglich."),
     };
   if (!target.id) return {};
   const item = items.find((item) => item.id === target.id && !item.isDeleted);
@@ -41,6 +42,6 @@ export function findElementTarget(items: Item[], target: ElementTarget) {
     ? { item }
     : {
         error:
-          "Das verlinkte Element ist nicht mehr vorhanden oder gehört nicht zu diesem Board.",
+          uiText("Das verlinkte Element ist nicht mehr vorhanden oder gehört nicht zu diesem Board."),
       };
 }

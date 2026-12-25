@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 import { z } from "zod";
 
 export const imageCropSchema = z
@@ -10,7 +11,7 @@ export const imageCropSchema = z
   .strict()
   .refine(
     (c) => c.x + c.width <= 1 + 1e-8 && c.y + c.height <= 1 + 1e-8,
-    "Der Ausschnitt muss im Bild liegen.",
+    { error: () => uiText("Der Ausschnitt muss im Bild liegen.") },
   );
 
 export const fullImageCrop = { x: 0, y: 0, width: 1, height: 1 };

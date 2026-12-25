@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { z } from "zod";
 import { keepActiveOwners } from "./team-members.mjs";
 import { recordAudit } from "./audit.mjs";
@@ -57,10 +58,10 @@ export function registerAccounts(
           req.user.id,
         ])
       ).rows[0];
-      if (!(await identity(req))) fail("Bitte erneut anmelden.", 401);
+      if (!(await identity(req))) fail(uiText("Bitte erneut anmelden."), 401);
       if (user.revision !== input.revision)
         fail(
-          "Dein Konto wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+          uiText("Dein Konto wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           409,
           user.id,
         );
@@ -96,11 +97,11 @@ export function registerAccounts(
           req.user.id,
         ])
       ).rows[0];
-      if (!(await identity(req))) fail("Bitte erneut anmelden.", 401);
+      if (!(await identity(req))) fail(uiText("Bitte erneut anmelden."), 401);
       if (!(await verify(input.currentPassword, user.password)))
-        fail("Das aktuelle Passwort stimmt nicht.", 422);
+        fail(uiText("Das aktuelle Passwort stimmt nicht."), 422);
       if (input.newPassword === input.currentPassword)
-        fail("Bitte ein anderes neues Passwort wählen.", 422);
+        fail(uiText("Bitte ein anderes neues Passwort wählen."), 422);
       await c.query(
         "UPDATE users SET password=$1,revision=revision+1 WHERE id=$2",
         [await passwordHash(input.newPassword), user.id],
@@ -127,7 +128,7 @@ export function registerAccounts(
     if (!req.user.admin)
       return res
         .status(403)
-        .json({ error: "Nur die Administration darf Konten bearbeiten." });
+        .json({ error: uiText("Nur die Administration darf Konten bearbeiten.") });
     const input = accountUpdate.parse(req.body),
       c = await db.connect();
     let result,
@@ -139,7 +140,7 @@ export function registerAccounts(
       const actor = await identity(req);
       if (!actor?.admin)
         fail(
-          "Administrationszugriff nicht mehr verfügbar. Bitte erneut anmelden.",
+          uiText("Administrationszugriff nicht mehr verfügbar. Bitte erneut anmelden."),
           403,
         );
       const user = (
@@ -147,15 +148,15 @@ export function registerAccounts(
           req.params.user,
         ])
       ).rows[0];
-      if (!user) fail("Konto nicht gefunden.", 404);
+      if (!user) fail(uiText("Konto nicht gefunden."), 404);
       if (user.revision !== input.revision)
         fail(
-          "Das Konto wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+          uiText("Das Konto wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           409,
           user.id,
         );
       if (user.id === actor.id && input.disabled)
-        fail("Das eigene Konto kann hier nicht deaktiviert werden.", 422);
+        fail(uiText("Das eigene Konto kann hier nicht deaktiviert werden."), 422);
       if (!user.disabled && input.disabled) await keepActiveOwners(c, user.id);
       if (user.admin && !user.disabled && (!input.admin || input.disabled)) {
         const admins = (
@@ -165,7 +166,7 @@ export function registerAccounts(
         ).rows;
         if (admins.length <= 1)
           fail(
-            "Mindestens ein aktives Administratorkonto muss erhalten bleiben.",
+            uiText("Mindestens ein aktives Administratorkonto muss erhalten bleiben."),
             422,
           );
       }

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { BoardMedia } from "./BoardMedia";
 import type { Item } from "./model";
 import { useId } from "react";
@@ -47,7 +48,7 @@ function TodayMarker({ frame }: { frame: Item }) {
         fontWeight="700"
         fill="#fff"
       >
-        Heute
+        {uiText("Heute")}
       </text>
     </g>
   );
@@ -203,7 +204,7 @@ function DrawingContent({
           height="24"
           pointerEvents="none"
         >
-          <div className="frame-title">{item.text || "Rahmen"}</div>
+          <div className="frame-title">{item.text || uiText("Rahmen")}</div>
         </foreignObject>
         {item.timeline && <TodayMarker frame={item} />}
         {columnsOf(item).map((column, index, all) => {
@@ -237,7 +238,7 @@ function DrawingContent({
                 height={KANBAN_HEADER - 16}
               >
                 <div className="kanban-column-title">
-                  {column.title || "Spalte"}
+                  {column.title || uiText("Spalte")}
                 </div>
               </foreignObject>
             </g>

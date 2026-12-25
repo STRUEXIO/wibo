@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw, Search, History } from "lucide-react";
 import { api } from "./api";
@@ -67,18 +68,18 @@ export function AuditLog() {
   return (
     <section className="audit-log" aria-labelledby="audit-title">
       <h1 id="audit-title">
-        <History size={24} /> Aktivitätsprotokoll
+        <History size={24} /> {uiText("Aktivitätsprotokoll")}
       </h1>
       <p>
-        Erfolgreiche Änderungen an Instanz, Konten und Gastlinks der letzten{" "}
-        {auditRetentionDays} Tage. Neue Einträge erscheinen mit „Aktualisieren“.
+        {uiText("Erfolgreiche Änderungen an Instanz, Konten und Gastlinks der letzten")}{" "}
+        {auditRetentionDays} {uiText("Tage. Neue Einträge erscheinen mit „Aktualisieren“.")}
       </p>
       <form
         className="audit-filters"
         onSubmit={(e) => {
           e.preventDefault();
           if (from && to && from > to) {
-            setError("Das Enddatum muss am oder nach dem Startdatum liegen.");
+            setError(uiText("Das Enddatum muss am oder nach dem Startdatum liegen."));
             return;
           }
           const params = new URLSearchParams();
@@ -96,19 +97,19 @@ export function AuditLog() {
         }}
       >
         <label>
-          Person, Konto, Gastlink, Board oder Team
+          {uiText("Person, Konto, Gastlink, Board oder Team")}
           <input
             type="search"
             value={search}
             maxLength={120}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Name suchen"
+            placeholder={uiText("Name suchen")}
           />
         </label>
         <label>
-          Ereignis
+          {uiText("Ereignis")}
           <select value={action} onChange={(e) => setAction(e.target.value)}>
-            <option value="">Alle Ereignisse</option>
+            <option value="">{uiText("Alle Ereignisse")}</option>
             {Object.entries(auditActions).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
@@ -117,7 +118,7 @@ export function AuditLog() {
           </select>
         </label>
         <label>
-          Von
+          {uiText("Von")}
           <input
             type="date"
             value={from}
@@ -125,7 +126,7 @@ export function AuditLog() {
           />
         </label>
         <label>
-          Bis einschließlich
+          {uiText("Bis einschließlich")}
           <input
             type="date"
             value={to}
@@ -134,7 +135,7 @@ export function AuditLog() {
           />
         </label>
         <button disabled={loading}>
-          <Search size={17} /> Filter anwenden
+          <Search size={17} /> {uiText("Filter anwenden")}
         </button>
         <button
           type="button"
@@ -148,17 +149,17 @@ export function AuditLog() {
             else void read();
           }}
         >
-          Zurücksetzen
+          {uiText("Zurücksetzen")}
         </button>
       </form>
       <div className="audit-status">
         <span role="status">
           {loading
-            ? "Protokoll wird geladen …"
-            : `${entries.length} ${entries.length === 1 ? "Eintrag" : "Einträge"} geladen${next ? " · weitere vorhanden" : ""}`}
+            ? uiText("Protokoll wird geladen …")
+            : uiText("{0} {1} geladen{2}", entries.length, entries.length === 1 ? uiText("Eintrag") : uiText("Einträge"), next ? uiText(" · weitere vorhanden") : "")}
         </span>
         <button disabled={loading} onClick={() => void read()}>
-          <RefreshCw size={17} /> Aktualisieren
+          <RefreshCw size={17} /> {uiText("Aktualisieren")}
         </button>
       </div>
       {error && (
@@ -168,28 +169,27 @@ export function AuditLog() {
             disabled={loading}
             onClick={() => void read(!!entries.length && !!next)}
           >
-            Erneut versuchen
+            {uiText("Erneut versuchen")}
           </button>
         </p>
       )}
       {!loading && !error && !entries.length && (
         <div className="settings-card">
-          <h3>Keine passenden Aktivitäten</h3>
+          <h3>{uiText("Keine passenden Aktivitäten")}</h3>
           <p>
-            Änderungen werden ab der Einführung des Protokolls erfasst. Prüfe
-            gegebenenfalls die Filter.
+            {uiText("Änderungen werden ab der Einführung des Protokolls erfasst. Prüfe gegebenenfalls die Filter.")}
           </p>
         </div>
       )}
       <ol
         className="audit-entries"
-        aria-label="Protokolleinträge"
+        aria-label={uiText("Protokolleinträge")}
         aria-busy={loading}
       >
         {entries.map((entry) => (
           <li key={entry.id} className="audit-entry">
             <time dateTime={new Date(entry.created).toISOString()}>
-              {new Date(entry.created).toLocaleString("de-DE")}
+              {new Date(entry.created).toLocaleString(uiLocale())}
             </time>
             <div>
               <strong>{auditActions[entry.action] || entry.action}</strong>
@@ -200,7 +200,7 @@ export function AuditLog() {
                 <>
                   <GuestAuditDetails details={entry.guest_details} />
                   <button
-                    aria-label={`Gastlinkverlauf: ${entry.target_name}`}
+                    aria-label={uiText("Gastlinkverlauf: {0}", entry.target_name)}
                     onClick={() =>
                       setHistory({
                         id: entry.target_id,
@@ -208,13 +208,13 @@ export function AuditLog() {
                       })
                     }
                   >
-                    <History size={16} /> Linkverlauf
+                    <History size={16} /> {uiText("Linkverlauf")}
                   </button>
                 </>
               )}
               {!!entry.fields.length && (
                 <small>
-                  Geändert:{" "}
+                  {uiText("Geändert:")}{" "}
                   {entry.fields
                     .map((field) => auditFields[field] || field)
                     .join(", ")}
@@ -226,15 +226,11 @@ export function AuditLog() {
       </ol>
       {next && (
         <button disabled={loading} onClick={() => void read(true)}>
-          Weitere 50 laden
+          {uiText("Weitere 50 laden")}
         </button>
       )}
       <p className="audit-footnote">
-        Zeitangaben in deiner lokalen Zeitzone. Namen entsprechen dem Zeitpunkt
-        der Aktion. Gastlinkdetails enthalten Rechte und Ablaufzeiten.
-        Konfigurationswerte, Passwörter und Mailinhalte werden nicht
-        gespeichert. Boardbearbeitungen und Anmeldeversuche sind nicht Teil
-        dieses Protokolls.
+        {uiText("Zeitangaben in deiner lokalen Zeitzone. Namen entsprechen dem Zeitpunkt der Aktion. Gastlinkdetails enthalten Rechte und Ablaufzeiten. Konfigurationswerte, Passwörter und Mailinhalte werden nicht gespeichert. Boardbearbeitungen und Anmeldeversuche sind nicht Teil dieses Protokolls.")}
       </p>
       {history && (
         <GuestHistoryDialog

@@ -1,10 +1,11 @@
+import { uiText } from "./i18n.mjs";
 export const canEdit = (role) => role === "owner" || role === "editor";
 export const canComment = (role) => canEdit(role) || role === "commenter";
 export const capabilityLabels = {
-  content: "Boardinhalte bearbeiten",
-  comments: "Kommentieren",
-  files: "Dateien verwalten",
-  workshop: "Workshops steuern",
+  get content() { return uiText("Boardinhalte bearbeiten"); },
+  get comments() { return uiText("Kommentieren"); },
+  get files() { return uiText("Dateien verwalten"); },
+  get workshop() { return uiText("Workshops steuern"); },
 };
 export function boardCapabilities(role, custom = null) {
   const readable = ["owner", "editor", "commenter", "viewer"].includes(role);
@@ -27,11 +28,11 @@ export function boardCapabilities(role, custom = null) {
   );
 }
 export const roleNames = {
-  owner: "Besitzer",
-  editor: "Bearbeiten",
-  commenter: "Kommentieren",
-  viewer: "Ansehen",
-  none: "Kein Zugriff",
+  get owner() { return uiText("Besitzer"); },
+  get editor() { return uiText("Bearbeiten"); },
+  get commenter() { return uiText("Kommentieren"); },
+  get viewer() { return uiText("Ansehen"); },
+  get none() { return uiText("Kein Zugriff"); },
 };
 export function effectiveBoardRole(teamRole, override) {
   if (!teamRole) return null;

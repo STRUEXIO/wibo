@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 const day = 24 * 3600000;
 
 const size = (bytes) => {
@@ -7,7 +8,7 @@ const size = (bytes) => {
     bytes /= 1024;
     unit++;
   }
-  return `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: unit ? 1 : 0 }).format(bytes)} ${units[unit]}`;
+  return `${new Intl.NumberFormat(uiLocale(), { maximumFractionDigits: unit ? 1 : 0 }).format(bytes)} ${units[unit]}`;
 };
 
 /**
@@ -32,12 +33,12 @@ export function diskState(capacity, reserveBytes = 0) {
 export function diskMessage(disk, origin, state) {
   if (state === "resolved")
     return {
-      subject: "WiBo: Speicherplatz wieder ausreichend",
-      text: `Auf dem Datenträger der WiBo-Instanz ${origin} ist wieder genug Platz frei (${size(disk.freeBytes)} von ${size(disk.totalBytes)}).`,
+      subject: uiText("WiBo: Speicherplatz wieder ausreichend"),
+      text: uiText("Auf dem Datenträger der WiBo-Instanz {0} ist wieder genug Platz frei ({1} von {2}).", origin, size(disk.freeBytes), size(disk.totalBytes)),
     };
   return {
-    subject: "WiBo: Speicherplatz wird knapp",
-    text: `Auf dem Datenträger der WiBo-Instanz ${origin} sind nur noch ${size(disk.freeBytes)} von ${size(disk.totalBytes)} frei (Warnschwelle ${size(disk.thresholdBytes)}).\n\nWird der Platz knapp, nimmt WiBo keine Uploads mehr an; Datenbank und Sicherungen können ausfallen.\n\nMöglichkeiten: Datenträger vergrößern, unter Administration → Systemstatus ungenutzte Dateien aufräumen, Teamkontingente setzen oder alte Sicherungen extern auslagern.\n\nSolange der Platz knapp bleibt, kommt diese Erinnerung einmal täglich.`,
+    subject: uiText("WiBo: Speicherplatz wird knapp"),
+    text: uiText("Auf dem Datenträger der WiBo-Instanz {0} sind nur noch {1} von {2} frei (Warnschwelle {3}).\n\nWird der Platz knapp, nimmt WiBo keine Uploads mehr an; Datenbank und Sicherungen können ausfallen.\n\nMöglichkeiten: Datenträger vergrößern, unter Administration → Systemstatus ungenutzte Dateien aufräumen, Teamkontingente setzen oder alte Sicherungen extern auslagern.\n\nSolange der Platz knapp bleibt, kommt diese Erinnerung einmal täglich.", origin, size(disk.freeBytes), size(disk.totalBytes), size(disk.thresholdBytes)),
   };
 }
 
@@ -136,7 +137,7 @@ export function createOpsAlerts(
     if (stopped || running) return running;
     running = check()
       .catch((error) =>
-        console.error(`Betriebsmeldung fehlgeschlagen: ${error.message}`),
+        console.error(uiText("Betriebsmeldung fehlgeschlagen: {0}", error.message)),
       )
       .finally(() => {
         running = undefined;

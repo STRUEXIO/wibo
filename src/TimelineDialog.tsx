@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import type { Item } from "./model";
@@ -12,9 +13,9 @@ import {
 } from "./timeline";
 
 const units: Record<TimelineUnit, string> = {
-  day: "Tage",
-  week: "Wochen",
-  month: "Monate",
+  get day() { return uiText("Tage"); },
+  get week() { return uiText("Wochen"); },
+  get month() { return uiText("Monate"); },
 };
 
 /** Start, unit and length of a timeline frame. */
@@ -44,7 +45,7 @@ export default function TimelineDialog({
   return (
     <Dialog
       title={
-        existing ? "Zeitleiste einstellen" : "Rahmen als Zeitleiste nutzen"
+        existing ? uiText("Zeitleiste einstellen") : uiText("Rahmen als Zeitleiste nutzen")
       }
       busy={false}
       onClose={onClose}
@@ -55,7 +56,7 @@ export default function TimelineDialog({
           e.preventDefault();
           if (!preview) {
             setError(
-              `Bitte ein Startdatum und 1 bis ${TIMELINE_MAX_SLOTS} Abschnitte wählen.`,
+              uiText("Bitte ein Startdatum und 1 bis {0} Abschnitte wählen.", TIMELINE_MAX_SLOTS),
             );
             return;
           }
@@ -63,14 +64,11 @@ export default function TimelineDialog({
         }}
       >
         <p className="muted">
-          Jeder Abschnitt ist eine Spalte. Notizen und Formen, die in einen
-          Abschnitt gezogen werden, ordnen sich dort untereinander ein. Beim
-          Ändern behalten Karten ihr Datum; was außerhalb liegt, kommt an den
-          Anfang oder das Ende.
+          {uiText("Jeder Abschnitt ist eine Spalte. Notizen und Formen, die in einen Abschnitt gezogen werden, ordnen sich dort untereinander ein. Beim Ändern behalten Karten ihr Datum; was außerhalb liegt, kommt an den Anfang oder das Ende.")}
         </p>
         <div className="settings-grid">
           <label>
-            Beginn
+            {uiText("Beginn")}
             <input
               type="date"
               required
@@ -79,7 +77,7 @@ export default function TimelineDialog({
             />
           </label>
           <label>
-            Einteilung
+            {uiText("Einteilung")}
             <select
               value={unit}
               onChange={(e) => setUnit(e.target.value as TimelineUnit)}
@@ -92,7 +90,7 @@ export default function TimelineDialog({
             </select>
           </label>
           <label>
-            Anzahl
+            {uiText("Anzahl")}
             <input
               type="number"
               min={1}
@@ -105,10 +103,10 @@ export default function TimelineDialog({
         </div>
         {preview && last && (
           <p role="status">
-            {slotLabel(preview, 0)} bis{" "}
+            {slotLabel(preview, 0)} {uiText("bis")}{" "}
             {new Date(
               Date.parse(`${last}T00:00:00Z`) - 86400000,
-            ).toLocaleDateString("de-DE", {
+            ).toLocaleDateString(uiLocale(), {
               timeZone: "UTC",
               dateStyle: "medium",
             })}{" "}
@@ -124,17 +122,17 @@ export default function TimelineDialog({
           {existing && (
             <button
               type="button"
-              title="Datumsspalten entfernen, Karten bleiben liegen"
+              title={uiText("Datumsspalten entfernen, Karten bleiben liegen")}
               onClick={() => onApply(null)}
             >
-              Zeitleiste aufheben
+              {uiText("Zeitleiste aufheben")}
             </button>
           )}
           <button type="button" onClick={onClose}>
-            Abbrechen
+            {uiText("Abbrechen")}
           </button>
           <button type="submit" className="primary">
-            Übernehmen
+            {uiText("Übernehmen")}
           </button>
         </div>
       </form>

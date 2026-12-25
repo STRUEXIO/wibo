@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { type CSSProperties } from "react";
 import { update, type Item } from "./model.ts";
 import { editable } from "./editor.ts";
@@ -56,7 +57,7 @@ export function validateTextPatch(patch: TextPatch) {
   const parsed = textFormatSchema.safeParse(patch);
   if (!parsed.success)
     throw new Error(
-      "Bitte eine ganze Schriftgröße von 8 bis 96 und gültige Formatwerte wählen.",
+      uiText("Bitte eine ganze Schriftgröße von 8 bis 96 und gültige Formatwerte wählen."),
     );
   return parsed.data as TextPatch;
 }
@@ -74,13 +75,13 @@ export function formatTextItems(
       const item = byId.get(original.id);
       if (!item || item.isDeleted || !canStyleText(item) || !editable(item))
         throw new Error(
-          "Ein ausgewähltes Element wurde entfernt oder gesperrt. Bitte die Auswahl erneut öffnen.",
+          uiText("Ein ausgewähltes Element wurde entfernt oder gesperrt. Bitte die Auswahl erneut öffnen."),
         );
       const before = textFormat(original),
         now = textFormat(item);
       if (keys.some((key) => before[key] !== now[key]))
         throw new Error(
-          "Die Textgestaltung wurde inzwischen geändert. Bitte den Dialog schließen und mit dem aktuellen Stand erneut öffnen.",
+          uiText("Die Textgestaltung wurde inzwischen geändert. Bitte den Dialog schließen und mit dem aktuellen Stand erneut öffnen."),
         );
       const marks = [
         ...(patch.fontWeight !== undefined ? ["bold" as const] : []),
@@ -95,7 +96,7 @@ export function formatTextItems(
         JSON.stringify(item.richText) !== JSON.stringify(original.richText)
       )
         throw new Error(
-          "Die Textgestaltung wurde inzwischen geändert. Bitte den Dialog erneut öffnen.",
+          uiText("Die Textgestaltung wurde inzwischen geändert. Bitte den Dialog erneut öffnen."),
         );
       const richText = hasOverrides
         ? item.richText!.map((run) => {
@@ -110,6 +111,6 @@ export function formatTextItems(
     })
     .filter((i): i is Item => !!i);
   if (!sceneSchema.safeParse({ elements: items, files: {} }).success)
-    throw new Error("Die Textgestaltung konnte nicht übernommen werden.");
+    throw new Error(uiText("Die Textgestaltung konnte nicht übernommen werden."));
   return items;
 }

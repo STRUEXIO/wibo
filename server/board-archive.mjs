@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { z } from "zod";
@@ -112,7 +113,7 @@ function reader(source) {
         total += next.value.length;
         if (total > MAX_ARCHIVE)
           throw Object.assign(
-            Error("Das Archiv ist zu groß (höchstens 2 GB)."),
+            Error(uiText("Das Archiv ist zu groß (höchstens 2 GB).")),
             { status: 413, expose: true },
           );
         buffer = Buffer.concat([buffer, next.value]);
@@ -123,7 +124,7 @@ function reader(source) {
     async read(n) {
       await fill(n);
       if (buffer.length < n)
-        throw Object.assign(Error("Das Archiv ist unvollständig."), {
+        throw Object.assign(Error(uiText("Das Archiv ist unvollständig.")), {
           status: 422,
           expose: true,
         });
@@ -136,7 +137,7 @@ function reader(source) {
       while (left > 0) {
         if (!buffer.length) await fill(1);
         if (!buffer.length)
-          throw Object.assign(Error("Das Archiv ist unvollständig."), {
+          throw Object.assign(Error(uiText("Das Archiv ist unvollständig.")), {
             status: 422,
             expose: true,
           });
@@ -220,7 +221,7 @@ export async function readBoardArchive(source, { store, beforeFile }) {
     );
     const type = String.fromCharCode(block[156] || 48);
     if (!Number.isFinite(size) || size < 0)
-      throw bad("Ungültiger Archiveintrag.");
+      throw bad(uiText("Ungültiger Archiveintrag."));
     const skip = async () => {
       for await (const _ of input.chunks(size + padding(size).length));
     };
@@ -230,20 +231,20 @@ export async function readBoardArchive(source, { store, beforeFile }) {
       continue;
     }
     if (name === "wibo-board.json") {
-      if (manifest) throw bad("Das Archiv enthält zwei Boardbeschreibungen.");
-      if (size > MAX_MANIFEST) throw bad("Die Boardbeschreibung ist zu groß.");
+      if (manifest) throw bad(uiText("Das Archiv enthält zwei Boardbeschreibungen."));
+      if (size > MAX_MANIFEST) throw bad(uiText("Die Boardbeschreibung ist zu groß."));
       const raw = await input.read(size);
       await input.read(padding(size).length);
       let parsed;
       try {
         parsed = manifestSchema.parse(JSON.parse(raw.toString("utf8")));
       } catch {
-        throw bad("Das ist kein gültiges WiBo-Boardarchiv.");
+        throw bad(uiText("Das ist kein gültiges WiBo-Boardarchiv."));
       }
       const result = sceneSchema.safeParse(parsed.scene);
       if (!result.success)
         throw bad(
-          "Der Boardinhalt im Archiv ist ungültig oder zu neu für diese Version.",
+          uiText("Der Boardinhalt im Archiv ist ungültig oder zu neu für diese Version."),
         );
       manifest = parsed;
       scene = result.data;
@@ -252,9 +253,9 @@ export async function readBoardArchive(source, { store, beforeFile }) {
     }
     const match = /^files\/([^/]{1,100})$/.exec(name);
     if (!manifest || !match || !declared.has(match[1]) || files.has(match[1]))
-      throw bad("Das Archiv enthält unerwartete Dateien.");
+      throw bad(uiText("Das Archiv enthält unerwartete Dateien."));
     const info = declared.get(match[1]);
-    if (info.size !== size) throw bad("Eine Datei im Archiv ist beschädigt.");
+    if (info.size !== size) throw bad(uiText("Eine Datei im Archiv ist beschädigt."));
     // Quota by the bytes actually arriving, not by a declared request size.
     if (beforeFile) await beforeFile(size);
     let stored;
@@ -271,14 +272,14 @@ export async function readBoardArchive(source, { store, beforeFile }) {
     await input.read(padding(size).length);
     files.set(match[1], { ...info, ...stored });
   }
-  if (!manifest) throw bad("Das ist kein gültiges WiBo-Boardarchiv.");
+  if (!manifest) throw bad(uiText("Das ist kein gültiges WiBo-Boardarchiv."));
   const used = new Set(
     scene.elements
       .filter((i) => !i.isDeleted && i.assetId)
       .map((i) => i.assetId),
   );
   for (const id of used)
-    if (!files.has(id)) throw bad("Im Archiv fehlt eine verwendete Datei.");
+    if (!files.has(id)) throw bad(uiText("Im Archiv fehlt eine verwendete Datei."));
   return { manifest, scene, files };
 }
 
@@ -293,7 +294,7 @@ export function registerBoardArchive(
     async (req, res) => {
       if (!req.access.capabilities.files)
         return res.status(403).json({
-          error: "Zum Sichern des Boards werden Dateirechte benötigt.",
+          error: uiText("Zum Sichern des Boards werden Dateirechte benötigt."),
         });
       const board = (
         await db.query("SELECT id,title,scene FROM boards WHERE id=$1", [
@@ -332,12 +333,12 @@ export function registerBoardArchive(
     if (!["owner", "editor"].includes(await teamRole(req, req.params.id)))
       return res
         .status(403)
-        .json({ error: "Nur Bearbeiter und Besitzer können Boards anlegen." });
+        .json({ error: uiText("Nur Bearbeiter und Besitzer können Boards anlegen.") });
     const declared = Number(req.headers["content-length"] || 0);
     if (declared > MAX_ARCHIVE)
       return res
         .status(413)
-        .json({ error: "Das Archiv ist zu groß (höchstens 2 GB)." });
+        .json({ error: uiText("Das Archiv ist zu groß (höchstens 2 GB).") });
     await assertStorage(db, assetStore, storage || {}, {
       teamId: req.params.id,
       bytes: declared,

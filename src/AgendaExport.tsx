@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useMemo, useState } from "react";
 import type { Item } from "./model";
 import { saveBlob } from "./api";
@@ -55,24 +56,22 @@ export function AgendaExport({
       onPaste={(e) => e.stopPropagation()}
     >
       <button autoFocus onClick={onBack}>
-        Zurück zur Agenda
+        {uiText("Zurück zur Agenda")}
       </button>
-      <h3>Agenda exportieren</h3>
+      <h3>{uiText("Agenda exportieren")}</h3>
       <p>
-        Alle Abschnitte in Präsentationsreihenfolge, unabhängig von Suche und
-        Filter. Die Vorschau verwendet den lokal verfügbaren Boardstand; noch
-        nicht bestätigte Änderungen können enthalten sein.
+        {uiText("Alle Abschnitte in Präsentationsreihenfolge, unabhängig von Suche und Filter. Die Vorschau verwendet den lokal verfügbaren Boardstand; noch nicht bestätigte Änderungen können enthalten sein.")}
       </p>
       <label>
-        Agenda-Format
+        {uiText("Agenda-Format")}
         <select
           value={options.format}
           onChange={(e) =>
             change({ format: e.target.value as AgendaExportOptions["format"] })
           }
         >
-          <option value="text">Textdatei (.txt)</option>
-          <option value="csv">CSV-Tabelle (.csv)</option>
+          <option value="text">{uiText("Textdatei (.txt)")}</option>
+          <option value="csv">{uiText("CSV-Tabelle (.csv)")}</option>
         </select>
       </label>
       <label className="content-export-empty">
@@ -81,7 +80,7 @@ export function AgendaExport({
           checked={options.instructions}
           onChange={(e) => change({ instructions: e.target.checked })}
         />
-        Anleitungen einschließen
+        {uiText("Anleitungen einschließen")}
       </label>
       <label className="content-export-empty">
         <input
@@ -90,30 +89,28 @@ export function AgendaExport({
           disabled={!captured.snapshot?.startTime}
           onChange={(e) => change({ times: e.target.checked })}
         />
-        Persönliche Uhrzeiten einschließen
+        {uiText("Persönliche Uhrzeiten einschließen")}
       </label>
       <small>
         {captured.snapshot?.startTime
-          ? "Die Uhrzeiten stammen aus deiner persönlichen Planung, ohne Kalenderdatum oder Zeitzonenumrechnung. Offene Dauern lassen spätere Zeiten offen."
-          : "Für Uhrzeiten zuerst in der Agenda einen geplanten Beginn eingeben. Dauern werden immer übernommen."}
+          ? uiText("Die Uhrzeiten stammen aus deiner persönlichen Planung, ohne Kalenderdatum oder Zeitzonenumrechnung. Offene Dauern lassen spätere Zeiten offen.")
+          : uiText("Für Uhrzeiten zuerst in der Agenda einen geplanten Beginn eingeben. Dauern werden immer übernommen.")}
       </small>
       {options.format === "csv" && (
         <small>
-          UTF-8 mit Semikolon; formelähnliche Zellwerte werden als Text
-          geschützt.
+          {uiText("UTF-8 mit Semikolon; formelähnliche Zellwerte werden als Text geschützt.")}
         </small>
       )}
       {captured.snapshot && (
         <p role="status">
-          Stand der Vorschau:{" "}
-          {new Date(captured.snapshot.capturedAt).toLocaleString("de-DE")} ·{" "}
-          {result?.count} Abschnitte
+          {uiText("Stand der Vorschau:")}{" "}
+          {new Date(captured.snapshot.capturedAt).toLocaleString(uiLocale())} ·{" "}
+          {result?.count} {uiText("Abschnitte")}
         </p>
       )}
       {changed && (
         <p className="library-conflict" role="status">
-          Der Ablauf hat sich geändert. Die Vorschau bleibt bis zur
-          ausdrücklichen Aktualisierung unverändert.
+          {uiText("Der Ablauf hat sich geändert. Die Vorschau bleibt bis zur ausdrücklichen Aktualisierung unverändert.")}
         </p>
       )}
       <button
@@ -127,7 +124,7 @@ export function AgendaExport({
           setNotice("");
         }}
       >
-        Aktuellen Ablauf übernehmen
+        {uiText("Aktuellen Ablauf übernehmen")}
       </button>
       {captured.error && (
         <p className="error" role="alert">
@@ -137,18 +134,17 @@ export function AgendaExport({
       {result && (
         <>
           <label>
-            Agenda-Vorschau
+            {uiText("Agenda-Vorschau")}
             <textarea readOnly rows={10} value={result.text.slice(0, 12000)} />
           </label>
           {result.text.length > 12000 && (
             <small>
-              Vorschau auf 12.000 Zeichen begrenzt. Der Download enthält den
-              vollständigen Ablauf.
+              {uiText("Vorschau auf 12.000 Zeichen begrenzt. Der Download enthält den vollständigen Ablauf.")}
             </small>
           )}
           {!result.count && (
             <p>
-              Keine Abschnitte vorhanden. Lege zuerst Rahmen auf dem Board an.
+              {uiText("Keine Abschnitte vorhanden. Lege zuerst Rahmen auf dem Board an.")}
             </p>
           )}
           <button
@@ -160,17 +156,17 @@ export function AgendaExport({
                   new Blob([result.text], { type: result.mime }),
                   result.name,
                 );
-                setNotice(`Download gestartet: ${result.name}`);
+                setNotice(uiText("Download gestartet: {0}", result.name));
               } catch {
                 setNotice(
-                  "Download konnte nicht gestartet werden. Bitte erneut versuchen.",
+                  uiText("Download konnte nicht gestartet werden. Bitte erneut versuchen."),
                 );
               }
             }}
           >
             {options.format === "csv"
-              ? "Agenda als CSV herunterladen"
-              : "Agenda als Text herunterladen"}
+              ? uiText("Agenda als CSV herunterladen")
+              : uiText("Agenda als Text herunterladen")}
           </button>
         </>
       )}

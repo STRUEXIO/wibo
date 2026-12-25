@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import type { Peer } from "./Presence";
 import type { SharedView } from "../shared/workshop.mjs";
@@ -136,7 +137,7 @@ export function usePresence(selected: string[], presenting: boolean) {
         ws.bufferedAmount > 16384
       ) {
         setHandCompletionNotice(
-          "Wortmeldung konnte nicht abgeschlossen werden. Bitte Verbindung prüfen.",
+          uiText("Wortmeldung konnte nicht abgeschlossen werden. Bitte Verbindung prüfen."),
         );
         return;
       }
@@ -147,7 +148,7 @@ export function usePresence(selected: string[], presenting: boolean) {
       completionTimeout.current = setTimeout(() => {
         clearCompletion();
         setHandCompletionNotice(
-          "Keine Bestätigung erhalten. Bitte die aktuelle Wortmeldung prüfen, bevor du es erneut versuchst.",
+          uiText("Keine Bestätigung erhalten. Bitte die aktuelle Wortmeldung prüfen, bevor du es erneut versuchst."),
         );
       }, 5000);
       ws.send(
@@ -163,7 +164,7 @@ export function usePresence(selected: string[], presenting: boolean) {
         ws.bufferedAmount > 16384
       ) {
         setHandNotice(
-          "Wortmeldung konnte nicht gesendet werden. Bitte Verbindung prüfen.",
+          uiText("Wortmeldung konnte nicht gesendet werden. Bitte Verbindung prüfen."),
         );
         return;
       }
@@ -174,7 +175,7 @@ export function usePresence(selected: string[], presenting: boolean) {
       handTimeout.current = setTimeout(() => {
         clearHandRequest();
         setHandNotice(
-          "Noch keine Bestätigung erhalten. Bitte erneut versuchen.",
+          uiText("Noch keine Bestätigung erhalten. Bitte erneut versuchen."),
         );
       }, 5000);
       ws.send(JSON.stringify({ type: "hand", raised }));
@@ -228,18 +229,18 @@ export function usePresence(selected: string[], presenting: boolean) {
         clearCompletion();
         setHandCompletionNotice(
           message.status === "completed"
-            ? "Wortmeldung abgeschlossen."
+            ? uiText("Wortmeldung abgeschlossen.")
             : message.status === "stale"
-              ? "Diese Wortmeldung ist nicht mehr aktuell. Eine neu erhobene Hand bleibt erhalten."
+              ? uiText("Diese Wortmeldung ist nicht mehr aktuell. Eine neu erhobene Hand bleibt erhalten.")
               : message.status === "forbidden"
-                ? "Zum Abschließen benötigst du aktuelle Workshoprechte."
-                : "Wortmeldung konnte nicht abgeschlossen werden. Bitte erneut prüfen.",
+                ? uiText("Zum Abschließen benötigst du aktuelle Workshoprechte.")
+                : uiText("Wortmeldung konnte nicht abgeschlossen werden. Bitte erneut prüfen."),
         );
       }
       if (message.type === "hand-lowered") {
         ownHandRaised.current = false;
         setHandModeratedNotice(
-          `${message.by || "Die Moderation"} hat deine Wortmeldung abgeschlossen. Du kannst dich erneut melden.`,
+          uiText("{0} hat deine Wortmeldung abgeschlossen. Du kannst dich erneut melden.", message.by || uiText("Die Moderation")),
         );
       }
       if (message.type === "welcome") {

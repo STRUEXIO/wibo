@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { update, type Item } from "./model.ts";
 import { editable } from "./editor.ts";
 import { sceneSchema } from "../shared/scene-schema.mjs";
@@ -22,7 +23,7 @@ export function typePreview(item: Item, type: ChangeableType): Item {
     !(changeableTypes as readonly string[]).includes(type)
   )
     throw new Error(
-      "Nur Notizzettel, Text, Rechtecke, Ellipsen und Rauten können umgewandelt werden.",
+      uiText("Nur Notizzettel, Text, Rechtecke, Ellipsen und Rauten können umgewandelt werden."),
     );
   const next = { ...item, type };
   if (type === "rectangle" || type === "text") {
@@ -42,7 +43,7 @@ export function changeItemTypes(
     originals.length > 200 ||
     new Set(originals.map((i) => i.id)).size !== originals.length
   )
-    throw new Error("Bitte 1 bis 200 unterschiedliche Elemente auswählen.");
+    throw new Error(uiText("Bitte 1 bis 200 unterschiedliche Elemente auswählen."));
   const byId = new Map(current.map((item) => [item.id, item]));
   const changes = originals.flatMap((original) => {
     const item = byId.get(original.id);
@@ -53,11 +54,11 @@ export function changeItemTypes(
       !editable(item)
     )
       throw new Error(
-        "Ein ausgewähltes Element wurde entfernt, gesperrt oder kann nicht umgewandelt werden. Bitte die Auswahl erneut öffnen.",
+        uiText("Ein ausgewähltes Element wurde entfernt, gesperrt oder kann nicht umgewandelt werden. Bitte die Auswahl erneut öffnen."),
       );
     if (item.type !== original.type)
       throw new Error(
-        "Ein Objekttyp wurde inzwischen geändert. Bitte den Dialog mit dem aktuellen Stand erneut öffnen.",
+        uiText("Ein Objekttyp wurde inzwischen geändert. Bitte den Dialog mit dem aktuellen Stand erneut öffnen."),
       );
     const next = typePreview(item, type);
     if (item.type === type) return [];
@@ -65,11 +66,11 @@ export function changeItemTypes(
     for (const key of ["strokeWidth", "strokeStyle", "fillStyle"] as const)
       if (next[key] === undefined && item[key] !== original[key])
         throw new Error(
-          "Die Kontur oder Füllung wurde inzwischen geändert. Bitte den Dialog erneut öffnen.",
+          uiText("Die Kontur oder Füllung wurde inzwischen geändert. Bitte den Dialog erneut öffnen."),
         );
     return [update(next, {})];
   });
   if (!sceneSchema.safeParse({ elements: changes, files: {} }).success)
-    throw new Error("Die Umwandlung konnte nicht übernommen werden.");
+    throw new Error(uiText("Die Umwandlung konnte nicht übernommen werden."));
   return changes;
 }

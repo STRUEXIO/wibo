@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { sceneSchema } from "../shared/scene-schema.mjs";
 import { allowedChange } from "./editor.ts";
 import { merge, type Item, type Scene } from "./model.ts";
@@ -109,7 +110,7 @@ export function writeRecovery(storage: StoragePort, copy: RecoveryCopy) {
   const raw = JSON.stringify(copy);
   if (new TextEncoder().encode(raw).length > recoveryLimit)
     throw new Error(
-      "Die lokale Wiederherstellungskopie ist größer als 2 MB. Bitte den Tab geöffnet lassen.",
+      uiText("Die lokale Wiederherstellungskopie ist größer als 2 MB. Bitte den Tab geöffnet lassen."),
     );
   storage.setItem(key, raw);
 }
@@ -123,7 +124,7 @@ export function readRecovery(
   const raw = storage.getItem(recoveryKey(owner, board));
   if (!raw) return;
   if (new TextEncoder().encode(raw).length > recoveryLimit)
-    throw new Error("Die lokale Kopie ist zu groß.");
+    throw new Error(uiText("Die lokale Kopie ist zu groß."));
   const value = JSON.parse(raw) as RecoveryCopy;
   if (
     value?.format !== "wibo/tab-recovery" ||
@@ -137,7 +138,7 @@ export function readRecovery(
     !value.entries.length ||
     value.entries.length > 10000
   )
-    throw new Error("Die lokale Kopie ist ungültig oder älter als 24 Stunden.");
+    throw new Error(uiText("Die lokale Kopie ist ungültig oder älter als 24 Stunden."));
   const ids = new Set<string>();
   const entries = value.entries.map((entry) => {
     const after = sceneSchema.parse({ elements: [entry.after], files: {} })
@@ -148,7 +149,7 @@ export function readRecovery(
         : sceneSchema.parse({ elements: [entry.before], files: {} })
             .elements[0];
     if (ids.has(after.id) || (before && before.id !== after.id))
-      throw new Error("Die lokale Kopie enthält widersprüchliche Kennungen.");
+      throw new Error(uiText("Die lokale Kopie enthält widersprüchliche Kennungen."));
     ids.add(after.id);
     return { before, after };
   });
@@ -171,14 +172,14 @@ export function planRecovery(copy: RecoveryCopy, current: Scene): Item[] {
     if (equal(item, entry.after)) continue; // A reply may have been lost after commit.
     if (!equal(item, entry.before))
       throw new Error(
-        "Ein betroffenes Element wurde inzwischen auf dem Server geändert. Die lokale Kopie bleibt erhalten; du kannst ihre Texte sichern.",
+        uiText("Ein betroffenes Element wurde inzwischen auf dem Server geändert. Die lokale Kopie bleibt erhalten; du kannst ihre Texte sichern."),
       );
     if (
       item &&
       (!allowedChange(item, entry.after) || entry.after.version <= item.version)
     )
       throw new Error(
-        "Die lokale Änderung passt nicht mehr zur Sperre oder Version des Elements. Die Kopie bleibt erhalten.",
+        uiText("Die lokale Änderung passt nicht mehr zur Sperre oder Version des Elements. Die Kopie bleibt erhalten."),
       );
     changes.push(entry.after);
   }
@@ -187,19 +188,19 @@ export function planRecovery(copy: RecoveryCopy, current: Scene): Item[] {
       .success
   )
     throw new Error(
-      "Die Wiederherstellung würde die Boardgrenzen überschreiten.",
+      uiText("Die Wiederherstellung würde die Boardgrenzen überschreiten."),
     );
   return changes;
 }
 
 export function recoveryText(copy: RecoveryCopy) {
   return [
-    "WiBo · Lokale Wiederherstellungskopie",
-    new Date(copy.savedAt).toLocaleString("de-DE"),
-    "Nur Texte betroffener Elemente; keine Bilder, Dateiinhalte oder vollständige Boardsicherung.",
+    uiText("WiBo · Lokale Wiederherstellungskopie"),
+    new Date(copy.savedAt).toLocaleString(uiLocale()),
+    uiText("Nur Texte betroffener Elemente; keine Bilder, Dateiinhalte oder vollständige Boardsicherung."),
     ...copy.entries.map(
       (e, i) =>
-        `\n${i + 1}. ${e.after.type}${e.after.isDeleted ? " (lokal gelöscht)" : ""}\n${e.after.text}`,
+        `\n${i + 1}. ${e.after.type}${e.after.isDeleted ? uiText(" (lokal gelöscht)") : ""}\n${e.after.text}`,
     ),
   ].join("\n");
 }
@@ -215,12 +216,12 @@ export function prepareRecoveryReload(
   if (blocker) throw new Error(blocker);
   if (!state.dirty || !copy?.entries.length)
     throw new Error(
-      "Keine ungespeicherten Änderungen mit lokaler Kopie vorhanden.",
+      uiText("Keine ungespeicherten Änderungen mit lokaler Kopie vorhanden."),
     );
   const items = new Map(current.elements.map((i) => [i.id, i]));
   if (copy.entries.some((e) => !equal(items.get(e.after.id), e.after)))
     throw new Error(
-      "Die lokale Kopie passt nicht mehr zu allen aktuellen Änderungen. Bitte den Tab geöffnet lassen.",
+      uiText("Die lokale Kopie passt nicht mehr zu allen aktuellen Änderungen. Bitte den Tab geöffnet lassen."),
     );
   writeRecovery(storage, copy);
   const loaded = readRecovery(storage, copy.owner, copy.board);
@@ -235,6 +236,6 @@ export function prepareRecoveryReload(
     )
   )
     throw new Error(
-      "Die lokale Kopie konnte nicht vollständig geprüft werden. Der Tab bleibt geöffnet.",
+      uiText("Die lokale Kopie konnte nicht vollständig geprüft werden. Der Tab bleibt geöffnet."),
     );
 }

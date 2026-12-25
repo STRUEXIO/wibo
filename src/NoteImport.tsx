@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { NOTE_TEXT_LIMIT, planNotes, type NoteMode } from "./note-import";
@@ -67,13 +68,13 @@ export default function NoteImport({
     // Reject unsuitable files before asking to replace a useful draft.
     if (file.size > TABLE_FILE_LIMIT) {
       setPlacementError(
-        "Die Datei darf höchstens 200 kB groß sein. Der bisherige Textentwurf bleibt erhalten.",
+        uiText("Die Datei darf höchstens 200 kB groß sein. Der bisherige Textentwurf bleibt erhalten."),
       );
       return;
     }
     if (!/\.(csv|tsv)$/i.test(file.name)) {
       setPlacementError(
-        "Bitte eine CSV- oder TSV-Datei auswählen. Der bisherige Textentwurf bleibt erhalten.",
+        uiText("Bitte eine CSV- oder TSV-Datei auswählen. Der bisherige Textentwurf bleibt erhalten."),
       );
       return;
     }
@@ -108,9 +109,9 @@ export default function NoteImport({
     setPlacementError("");
     try {
       if (file.size > TABLE_FILE_LIMIT)
-        throw new Error("Die Datei darf höchstens 200 kB groß sein.");
+        throw new Error(uiText("Die Datei darf höchstens 200 kB groß sein."));
       if (!/\.(csv|tsv)$/i.test(file.name))
-        throw new Error("Bitte eine CSV- oder TSV-Datei auswählen.");
+        throw new Error(uiText("Bitte eine CSV- oder TSV-Datei auswählen."));
       const next = decodeTableFile(
         file.name,
         new Uint8Array(await file.arrayBuffer()),
@@ -123,12 +124,12 @@ export default function NoteImport({
         skipHeader: false,
       });
       setFileMessage(
-        `Geladen: ${file.name}. Bitte Aufteilung und Vorschau prüfen.`,
+        uiText("Geladen: {0}. Bitte Aufteilung und Vorschau prüfen.", file.name),
       );
     } catch (error) {
       if (alive.current)
         setPlacementError(
-          `${(error as Error).message} Der bisherige Textentwurf bleibt erhalten.`,
+          uiText("{0} Der bisherige Textentwurf bleibt erhalten.", (error as Error).message),
         );
     } finally {
       reading.current = false;
@@ -145,10 +146,10 @@ export default function NoteImport({
       <Dialog
         title={
           discard
-            ? "Notizentwurf verwerfen?"
+            ? uiText("Notizentwurf verwerfen?")
             : replacement
-              ? "Text durch Datei ersetzen?"
-              : "Notizen aus Text"
+              ? uiText("Text durch Datei ersetzen?")
+              : uiText("Notizen aus Text")
         }
         busy={busy}
         onClose={close}
@@ -156,26 +157,23 @@ export default function NoteImport({
         {discard ? (
           <div className="note-import">
             <p>
-              Deine vorbereiteten Notizen sind noch nicht auf dem Board. Beim
-              Verwerfen gehen Text und Anordnung verloren.
+              {uiText("Deine vorbereiteten Notizen sind noch nicht auf dem Board. Beim Verwerfen gehen Text und Anordnung verloren.")}
             </p>
             <div className="note-import-actions">
               <button ref={keepDraft} onClick={() => setDiscard(false)}>
-                Weiter bearbeiten
+                {uiText("Weiter bearbeiten")}
               </button>
-              <button onClick={onClose}>Entwurf verwerfen</button>
+              <button onClick={onClose}>{uiText("Entwurf verwerfen")}</button>
             </div>
           </div>
         ) : replacement ? (
           <div className="note-import">
             <p>
-              Die Datei <strong>{replacement.name}</strong> ersetzt deinen
-              bisherigen Text. Aufteilung und Tabelleneinstellungen werden auf
-              die neue Datei abgestimmt.
+              {uiText("Die Datei")} <strong>{replacement.name}</strong> {uiText("ersetzt deinen bisherigen Text. Aufteilung und Tabelleneinstellungen werden auf die neue Datei abgestimmt.")}
             </p>
             <div className="note-import-actions">
               <button ref={keepDraft} onClick={() => setReplacement(undefined)}>
-                Bisherigen Text behalten
+                {uiText("Bisherigen Text behalten")}
               </button>
               <button
                 className="primary"
@@ -185,7 +183,7 @@ export default function NoteImport({
                   void loadFile(file);
                 }}
               >
-                Datei laden
+                {uiText("Datei laden")}
               </button>
             </div>
           </div>
@@ -203,12 +201,10 @@ export default function NoteImport({
             }}
           >
             <p>
-              Text, Listen, kopierte Tabellenzellen oder CSV-/TSV-Dateien
-              einfügen. Die Notizen erscheinen in der Mitte deiner Ansicht und
-              lassen sich gemeinsam rückgängig machen.
+              {uiText("Text, Listen, kopierte Tabellenzellen oder CSV-/TSV-Dateien einfügen. Die Notizen erscheinen in der Mitte deiner Ansicht und lassen sich gemeinsam rückgängig machen.")}
             </p>
             <label>
-              CSV-/TSV-Datei laden
+              {uiText("CSV-/TSV-Datei laden")}
               <input
                 type="file"
                 accept=".csv,.tsv,text/csv,text/tab-separated-values"
@@ -221,15 +217,13 @@ export default function NoteImport({
               />
             </label>
             <small>
-              UTF-8 · maximal 200 kB. Laden ersetzt den Textentwurf. Die Datei
-              wird nur lokal gelesen; erst „Notizen einfügen“ übernimmt die
-              Inhalte ins Board.
+              {uiText("UTF-8 · maximal 200 kB. Laden ersetzt den Textentwurf. Die Datei wird nur lokal gelesen; erst „Notizen einfügen“ übernimmt die Inhalte ins Board.")}
             </small>
             {(busy || fileMessage) && (
-              <p role="status">{busy ? "Datei wird gelesen …" : fileMessage}</p>
+              <p role="status">{busy ? uiText("Datei wird gelesen …") : fileMessage}</p>
             )}
             <label>
-              Text für die Notizen
+              {uiText("Text für die Notizen")}
               <textarea
                 ref={textField}
                 value={text}
@@ -240,18 +234,17 @@ export default function NoteImport({
                   setPlacementError("");
                   setFileMessage("");
                 }}
-                placeholder="Ideen hier eingeben oder einfügen …"
+                placeholder={uiText("Ideen hier eingeben oder einfügen …")}
                 aria-describedby="note-import-limits"
               />
             </label>
             <small id="note-import-limits">
-              {text.length.toLocaleString("de-DE")} /{" "}
-              {NOTE_TEXT_LIMIT.toLocaleString("de-DE")} Zeichen · bis zu 100
-              Notizen · 5.000 Zeichen je Notiz
+              {text.length.toLocaleString(uiLocale())} /{" "}
+              {NOTE_TEXT_LIMIT.toLocaleString(uiLocale())} {uiText("Zeichen · bis zu 100 Notizen · 5.000 Zeichen je Notiz")}
             </small>
             <div className="note-import-options">
               <label>
-                Aufteilung
+                {uiText("Aufteilung")}
                 <select
                   value={mode}
                   disabled={busy}
@@ -260,15 +253,15 @@ export default function NoteImport({
                     setPlacementError("");
                   }}
                 >
-                  <option value="single">Alles in einer Notiz</option>
-                  <option value="lines">Eine Notiz je Zeile</option>
-                  <option value="table">Eine Notiz je Tabellenzelle</option>
-                  <option value="csv">CSV/TSV: eine Notiz je Zelle</option>
+                  <option value="single">{uiText("Alles in einer Notiz")}</option>
+                  <option value="lines">{uiText("Eine Notiz je Zeile")}</option>
+                  <option value="table">{uiText("Eine Notiz je Tabellenzelle")}</option>
+                  <option value="csv">{uiText("CSV/TSV: eine Notiz je Zelle")}</option>
                 </select>
               </label>
               {mode === "lines" && (
                 <label>
-                  Spalten
+                  {uiText("Spalten")}
                   <select
                     value={columns}
                     disabled={busy}
@@ -283,25 +276,25 @@ export default function NoteImport({
                 </label>
               )}
               <label>
-                Farbe
+                {uiText("Farbe")}
                 <select
                   value={color}
                   disabled={busy}
                   onChange={(e) => setColor(e.target.value)}
                 >
-                  <option value="#fff0ab">Gelb</option>
-                  <option value="#ffd5c5">Pfirsich</option>
-                  <option value="#d9ccff">Lavendel</option>
+                  <option value="#fff0ab">{uiText("Gelb")}</option>
+                  <option value="#ffd5c5">{uiText("Pfirsich")}</option>
+                  <option value="#d9ccff">{uiText("Lavendel")}</option>
                   <option value="#c8eadb">Mint</option>
-                  <option value="#cce6ff">Blau</option>
-                  <option value="#ffffff">Weiß</option>
+                  <option value="#cce6ff">{uiText("Blau")}</option>
+                  <option value="#ffffff">{uiText("Weiß")}</option>
                 </select>
               </label>
             </div>
             {mode === "csv" && (
               <div className="note-import-options">
                 <label>
-                  Trennzeichen
+                  {uiText("Trennzeichen")}
                   <select
                     value={tableOptions.delimiter}
                     disabled={busy}
@@ -313,10 +306,10 @@ export default function NoteImport({
                       setPlacementError("");
                     }}
                   >
-                    <option value="auto">Automatisch erkennen</option>
-                    <option value=",">Komma</option>
-                    <option value=";">Semikolon</option>
-                    <option value={"\t"}>Tabulator</option>
+                    <option value="auto">{uiText("Automatisch erkennen")}</option>
+                    <option value=",">{uiText("Komma")}</option>
+                    <option value=";">{uiText("Semikolon")}</option>
+                    <option value={"\t"}>{uiText("Tabulator")}</option>
                   </select>
                 </label>
                 <label className="note-import-header">
@@ -332,11 +325,11 @@ export default function NoteImport({
                       setPlacementError("");
                     }}
                   />
-                  Erste Tabellenzeile als Kopfzeile auslassen
+                  {uiText("Erste Tabellenzeile als Kopfzeile auslassen")}
                 </label>
                 {preview.delimiter && (
                   <small role="status">
-                    Verwendetes Trennzeichen:{" "}
+                    {uiText("Verwendetes Trennzeichen:")}{" "}
                     {delimiterNames[preview.delimiter]}.
                   </small>
                 )}
@@ -344,28 +337,28 @@ export default function NoteImport({
             )}
             <p className="note-import-hint">
               {mode === "csv"
-                ? "Jede befüllte Zelle wird eine Notiz. Leere Zwischenräume und Zeilenumbrüche in umschlossenen Zellen bleiben erhalten. Formeln werden als Text übernommen."
+                ? uiText("Jede befüllte Zelle wird eine Notiz. Leere Zwischenräume und Zeilenumbrüche in umschlossenen Zellen bleiben erhalten. Formeln werden als Text übernommen.")
                 : mode === "table"
-                  ? "Tabulatoren trennen Spalten. Leere Zellen bleiben als Lücken erhalten; umschlossene Zeilenumbrüche bleiben innerhalb einer Notiz."
+                  ? uiText("Tabulatoren trennen Spalten. Leere Zellen bleiben als Lücken erhalten; umschlossene Zeilenumbrüche bleiben innerhalb einer Notiz.")
                   : mode === "lines"
-                    ? "Leere Zeilen werden übersprungen. Die Reihenfolge bleibt erhalten."
-                    : "Zeilenumbrüche bleiben erhalten. Längere Texte sind über die Textbearbeitung vollständig zugänglich."}
+                    ? uiText("Leere Zeilen werden übersprungen. Die Reihenfolge bleibt erhalten.")
+                    : uiText("Zeilenumbrüche bleiben erhalten. Längere Texte sind über die Textbearbeitung vollständig zugänglich.")}
             </p>
             {preview.plan && (
-              <section aria-label="Notizvorschau">
+              <section aria-label={uiText("Notizvorschau")}>
                 <strong role="status">
                   {preview.plan.notes.length}{" "}
-                  {preview.plan.notes.length === 1 ? "Notiz" : "Notizen"} ·{" "}
+                  {preview.plan.notes.length === 1 ? uiText("Notiz") : uiText("Notizen")} ·{" "}
                   {preview.plan.columns}{" "}
-                  {preview.plan.columns === 1 ? "Spalte" : "Spalten"} ×{" "}
+                  {preview.plan.columns === 1 ? uiText("Spalte") : uiText("Spalten")} ×{" "}
                   {preview.plan.rows}{" "}
-                  {preview.plan.rows === 1 ? "Zeile" : "Zeilen"}
+                  {preview.plan.rows === 1 ? uiText("Zeile") : uiText("Zeilen")}
                 </strong>
                 <div
                   className="note-import-scroll"
                   tabIndex={0}
                   role="region"
-                  aria-label="Vorschau verschieben"
+                  aria-label={uiText("Vorschau verschieben")}
                 >
                   <div
                     className="note-import-preview"
@@ -383,7 +376,7 @@ export default function NoteImport({
                           gridColumn: note.column + 1,
                         }}
                       >
-                        <small>Notiz {i + 1}</small>
+                        <small>{uiText("Notiz")} {i + 1}</small>
                         <span>{note.text}</span>
                       </div>
                     ))}
@@ -398,7 +391,7 @@ export default function NoteImport({
             )}
             <div className="note-import-actions">
               <button type="button" disabled={busy} onClick={close}>
-                Abbrechen
+                {uiText("Abbrechen")}
               </button>
               <button
                 className="primary"
@@ -406,8 +399,8 @@ export default function NoteImport({
                 type="submit"
               >
                 {preview.plan?.notes.length === 1
-                  ? "Notiz einfügen"
-                  : "Notizen einfügen"}
+                  ? uiText("Notiz einfügen")
+                  : uiText("Notizen einfügen")}
               </button>
             </div>
           </form>

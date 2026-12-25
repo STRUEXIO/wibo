@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import {
   canReadProtectedAsset,
   privacyOwner,
@@ -33,7 +34,7 @@ export function validateMedia(prefix, size, type) {
   };
   if (size < 12 || !matches[type])
     fail(
-      "Dateiformat nicht erkannt. Bitte eine unterstützte Audio- oder Videodatei auswählen.",
+      uiText("Dateiformat nicht erkannt. Bitte eine unterstützte Audio- oder Videodatei auswählen."),
     );
 }
 export function byteRange(value, size) {
@@ -92,7 +93,7 @@ export function registerMedia(
           : randomBytes(32).toString("hex");
       if (grants.size >= 10000 && !grants.has(key))
         return res.status(503).json({
-          error: "Medienzugang ausgelastet. Bitte später erneut versuchen.",
+          error: uiText("Medienzugang ausgelastet. Bitte später erneut versuchen."),
         });
       grants.set(key, {
         board: req.params.id,
@@ -133,15 +134,15 @@ export function registerMedia(
       if (req.headers["content-type"] !== "application/octet-stream")
         return res
           .status(415)
-          .json({ error: "Binärer Medienupload erforderlich." });
+          .json({ error: uiText("Binärer Medienupload erforderlich.") });
       if (!assetStore)
         return res
           .status(503)
-          .json({ error: "Dateispeicher nicht verfügbar." });
+          .json({ error: uiText("Dateispeicher nicht verfügbar.") });
       if (Number(req.headers["content-length"]) > mediaLimit)
         return res
           .status(413)
-          .json({ error: "Maximal 250 MB pro Mediendatei." });
+          .json({ error: uiText("Maximal 250 MB pro Mediendatei.") });
       // Fast rejection before streaming; rechecked exactly before attaching.
       await assertStorage(db, assetStore, storage, {
         teamId: req.access.board.team_id,
@@ -268,7 +269,7 @@ export function registerMedia(
         async (c) => {
           const sourceAccess = await access(req, input.source, c);
           if (!sourceAccess || protectedBoard(sourceAccess.board))
-            fail("Kein Zugriff auf das Quellboard.", 403);
+            fail(uiText("Kein Zugriff auf das Quellboard."), 403);
           const a = (
             await c.query(
               "SELECT * FROM attachments WHERE board_id=$1 AND id=$2",
@@ -276,7 +277,7 @@ export function registerMedia(
             )
           ).rows[0];
           if (!a || !mediaTypes[a.media_type])
-            fail("Mediendatei nicht gefunden.", 404);
+            fail(uiText("Mediendatei nicht gefunden."), 404);
           await c.query(
             "INSERT INTO attachments (id,board_id,name,data,size,created,storage_key,media_type) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)",
             [

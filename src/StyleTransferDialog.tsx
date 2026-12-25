@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { editable } from "./editor";
@@ -37,16 +38,16 @@ export default function StyleTransferDialog({
   const summaries: Partial<Record<StyleSection, string>> = {
     fill:
       sample.fill &&
-      `${sample.fill.color}${sample.fill.fillStyle === "none" ? " · transparente Formen" : sample.fill.fillStyle === "solid" ? " · gefüllte Formen" : " · Füllfarbe"}`,
+      `${sample.fill.color}${sample.fill.fillStyle === "none" ? uiText(" · transparente Formen") : sample.fill.fillStyle === "solid" ? uiText(" · gefüllte Formen") : uiText(" · Füllfarbe")}`,
     text:
       sample.text &&
-      `${sample.text.fontSize} Punkte · ${sample.text.fontWeight === 700 ? "Fett" : "Normal"}${sample.text.fontStyle === "italic" ? " · Kursiv" : ""} · ${sample.text.textColor} · ${{ left: "Linksbündig", center: "Zentriert", right: "Rechtsbündig" }[sample.text.textAlign]} / ${{ top: "Oben", middle: "Mitte", bottom: "Unten" }[sample.text.verticalAlign]}`,
+      uiText("{0} Punkte · {1}{2} · {3} · {4} / {5}", sample.text.fontSize, sample.text.fontWeight === 700 ? uiText("Fett") : "Normal", sample.text.fontStyle === "italic" ? uiText(" · Kursiv") : "", sample.text.textColor, { left: uiText("Linksbündig"), center: uiText("Zentriert"), right: uiText("Rechtsbündig") }[sample.text.textAlign], { top: uiText("Oben"), middle: uiText("Mitte"), bottom: uiText("Unten") }[sample.text.verticalAlign]),
     contour:
       sample.contour &&
-      `${sample.contour.strokeWidth} Punkte · ${{ solid: "Durchgezogen", dashed: "Gestrichelt", dotted: "Gepunktet" }[sample.contour.strokeStyle]} · ${sample.contour.stroke}`,
+      uiText("{0} Punkte · {1} · {2}", sample.contour.strokeWidth, { solid: uiText("Durchgezogen"), dashed: uiText("Gestrichelt"), dotted: uiText("Gepunktet") }[sample.contour.strokeStyle], sample.contour.stroke),
     markers:
       sample.markers &&
-      `Start: ${markerLabel(sample.markers.startMarker)} · Ende: ${markerLabel(sample.markers.endMarker)}`,
+      uiText("Start: {0} · Ende: {1}", markerLabel(sample.markers.startMarker), markerLabel(sample.markers.endMarker)),
   };
   return (
     <div
@@ -55,7 +56,7 @@ export default function StyleTransferDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Gestaltung übertragen" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Gestaltung übertragen")} busy={false} onClose={onClose}>
         <form
           className="text-format-form"
           onSubmit={(e) => {
@@ -69,9 +70,7 @@ export default function StyleTransferDialog({
           }}
         >
           <p>
-            Wähle, welche Eigenschaften auf die aktuelle Auswahl übertragen
-            werden. Die kopierte Gestaltung bleibt für weitere Auswahlen in
-            diesem Tab verfügbar.
+            {uiText("Wähle, welche Eigenschaften auf die aktuelle Auswahl übertragen werden. Die kopierte Gestaltung bleibt für weitere Auswahlen in diesem Tab verfügbar.")}
           </p>
           <div className="style-transfer-sections">
             {available.map((section) => (
@@ -95,41 +94,37 @@ export default function StyleTransferDialog({
                   <small>{summaries[section]}</small>
                   <small>
                     {matches(section) === 1
-                      ? "1 passendes Element"
-                      : `${matches(section)} passende Elemente`}
+                      ? uiText("1 passendes Element")
+                      : uiText("{0} passende Elemente", matches(section))}
                   </small>
                 </span>
               </label>
             ))}
           </div>
           <p role="status">
-            Auswahl: {items.length}. Davon betroffen: {affected.length}. Inhalt,
-            Position, Größe und Gruppen bleiben erhalten.
+            {uiText("Auswahl:")} {items.length}{uiText(". Davon betroffen:")} {affected.length}{uiText(". Inhalt, Position, Größe und Gruppen bleiben erhalten.")}
           </p>
           {sample.fill && (
             <small>
-              Transparenz gilt nur für geometrische Formen. Haftnotizen
-              übernehmen die Füllfarbe; kopierte Haftnotizen ändern keine
-              Formtransparenz.
+              {uiText("Transparenz gilt nur für geometrische Formen. Haftnotizen übernehmen die Füllfarbe; kopierte Haftnotizen ändern keine Formtransparenz.")}
             </small>
           )}
           {sample.text && (
             <small>
-              Textgestaltung umfasst auch die Ausrichtung. Die Texthöhe wird
-              nicht automatisch angepasst.
+              {uiText("Textgestaltung umfasst auch die Ausrichtung. Die Texthöhe wird nicht automatisch angepasst.")}
             </small>
           )}
           {!!locked && (
             <p className="error" role="alert">
               {locked === 1
-                ? "Ein betroffenes Element ist gesperrt."
-                : `${locked} betroffene Elemente sind gesperrt.`}{" "}
-              Bitte entsperren oder die Auswahl ändern.
+                ? uiText("Ein betroffenes Element ist gesperrt.")
+                : uiText("{0} betroffene Elemente sind gesperrt.", locked)}{" "}
+              {uiText("Bitte entsperren oder die Auswahl ändern.")}
             </p>
           )}
           {items.length > 200 && (
             <p className="error" role="alert">
-              Bitte höchstens 200 Elemente gleichzeitig gestalten.
+              {uiText("Bitte höchstens 200 Elemente gleichzeitig gestalten.")}
             </p>
           )}
           {error && (
@@ -139,14 +134,14 @@ export default function StyleTransferDialog({
           )}
           <div className="text-format-actions">
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               type="submit"
               className="primary"
               disabled={!affected.length || !!locked || items.length > 200}
             >
-              Übertragen
+              {uiText("Übertragen")}
             </button>
           </div>
         </form>
@@ -157,11 +152,11 @@ export default function StyleTransferDialog({
 function markerLabel(value: string) {
   return (
     {
-      auto: "Automatisch",
-      none: "Ohne",
-      arrow: "Pfeil",
-      circle: "Kreis",
-      diamond: "Raute",
+      auto: uiText("Automatisch"),
+      none: uiText("Ohne"),
+      arrow: uiText("Pfeil"),
+      circle: uiText("Kreis"),
+      diamond: uiText("Raute"),
     } as Record<string, string>
   )[value];
 }

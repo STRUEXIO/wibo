@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { recordAudit } from "./audit.mjs";
@@ -66,18 +67,18 @@ export function tokenGuard(req, res, next) {
   if (!req.apiToken)
     return res
       .status(401)
-      .json({ error: "API-Zugang ungültig, abgelaufen oder abgeschaltet." });
+      .json({ error: uiText("API-Zugang ungültig, abgelaufen oder abgeschaltet.") });
   const path = guardedPath(req.originalUrl);
   if (path === undefined || forbidden.some((pattern) => pattern.test(path)))
     return res.status(403).json({
       error:
-        "Mit einem API-Zugang sind Administration und Kontoeinstellungen nicht erreichbar.",
+        uiText("Mit einem API-Zugang sind Administration und Kontoeinstellungen nicht erreichbar."),
     });
   if (
     req.apiToken.scope !== "write" &&
     !["GET", "HEAD", "OPTIONS"].includes(req.method)
   )
-    return res.status(403).json({ error: "Dieser API-Zugang darf nur lesen." });
+    return res.status(403).json({ error: uiText("Dieser API-Zugang darf nur lesen.") });
   next();
 }
 
@@ -117,7 +118,7 @@ export function registerApiTokens(app, { db, needUser, admin }) {
     const parsed = input.safeParse(req.body);
     if (!parsed.success)
       return res.status(400).json({
-        error: "Name (1–60 Zeichen), Recht und Gültigkeit (1–730 Tage) prüfen.",
+        error: uiText("Name (1–60 Zeichen), Recht und Gültigkeit (1–730 Tage) prüfen."),
       });
     const { name, scope, days } = parsed.data;
     const settings = (
@@ -125,7 +126,7 @@ export function registerApiTokens(app, { db, needUser, admin }) {
     ).rows[0];
     if (settings?.api_tokens === false)
       return res.status(403).json({
-        error: "API-Zugänge sind auf dieser Instanz abgeschaltet.",
+        error: uiText("API-Zugänge sind auf dieser Instanz abgeschaltet."),
       });
     const count = (
       await db.query(
@@ -136,7 +137,7 @@ export function registerApiTokens(app, { db, needUser, admin }) {
     if (count >= 20)
       return res
         .status(422)
-        .json({ error: "Höchstens 20 API-Zugänge pro Konto." });
+        .json({ error: uiText("Höchstens 20 API-Zugänge pro Konto.") });
     const token = "wibo_pat_" + randomBytes(32).toString("base64url");
     const now = Date.now();
     const row = {
@@ -181,7 +182,7 @@ export function registerApiTokens(app, { db, needUser, admin }) {
       ).rows.length;
       if (!removed) {
         await c.query("ROLLBACK");
-        return res.status(404).json({ error: "API-Zugang nicht gefunden." });
+        return res.status(404).json({ error: uiText("API-Zugang nicht gefunden.") });
       }
       await recordAudit(c, {
         action: "api.token.revoked",
@@ -213,7 +214,7 @@ export function registerApiTokens(app, { db, needUser, admin }) {
       .strict()
       .safeParse(req.body);
     if (!parsed.success)
-      return res.status(400).json({ error: "Eingabe prüfen." });
+      return res.status(400).json({ error: uiText("Eingabe prüfen.") });
     const c = await db.connect();
     try {
       await c.query("BEGIN");
@@ -223,7 +224,7 @@ export function registerApiTokens(app, { db, needUser, admin }) {
       await recordAudit(c, {
         action: "instance.api",
         actor: req.user,
-        target: { id: "instance", name: "API-Zugänge" },
+        target: { id: "instance", name: uiText("API-Zugänge") },
         fields: ["apiTokens"],
       });
       await c.query("COMMIT");

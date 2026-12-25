@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { isMedia } from "../shared/media.mjs";
 import { type Item, update } from "./model.ts";
 import { type Box, type Point, allowedChange } from "./editor.ts";
@@ -15,10 +16,10 @@ import {
 export const corners = ["nw", "ne", "sw", "se"] as const;
 export type Corner = (typeof corners)[number];
 export const cornerLabels = {
-  nw: "oben links",
-  ne: "oben rechts",
-  sw: "unten links",
-  se: "unten rechts",
+  get nw() { return uiText("oben links"); },
+  get ne() { return uiText("oben rechts"); },
+  get sw() { return uiText("unten links"); },
+  get se() { return uiText("unten rechts"); },
 };
 export const boxKeys = ["x", "y", "width", "height"] as const;
 export function resizeCorner(
@@ -232,7 +233,7 @@ export function geometryChanges(
     current.type !== original.type
   )
     throw new Error(
-      "Das Element ist nicht mehr verfügbar. Bitte die Auswahl erneut öffnen.",
+      uiText("Das Element ist nicht mehr verfügbar. Bitte die Auswahl erneut öffnen."),
     );
   const keys = Object.keys(patch) as (keyof (Box & { rotation?: number }))[];
   const geometryKeys = [...boxKeys, "rotation"] as const;
@@ -240,7 +241,7 @@ export function geometryChanges(
     patch.rotation !== undefined &&
     (!canRotate(current) || !Number.isFinite(patch.rotation))
   )
-    throw new Error("Dieses Element kann nicht gedreht werden.");
+    throw new Error(uiText("Dieses Element kann nicht gedreht werden."));
   if (!keys.length) return [];
   if (
     keys.some(
@@ -248,7 +249,7 @@ export function geometryChanges(
     )
   )
     throw new Error(
-      "Position oder Größe wurden inzwischen geändert. Bitte den Dialog mit dem aktuellen Stand erneut öffnen.",
+      uiText("Position oder Größe wurden inzwischen geändert. Bitte den Dialog mit dem aktuellen Stand erneut öffnen."),
     );
   const changed = update(current, {
     ...patch,
@@ -258,18 +259,18 @@ export function geometryChanges(
   });
   if (!allowedChange(current, changed))
     throw new Error(
-      "Das Element ist gesperrt. „Nur verschieben“ erlaubt ausschließlich Änderungen an X und Y.",
+      uiText("Das Element ist gesperrt. „Nur verschieben“ erlaubt ausschließlich Änderungen an X und Y."),
     );
   if (
     current.type === "image" &&
     Math.abs(changed.width / changed.height - current.width / current.height) >
       0.00001
   )
-    throw new Error("Das Seitenverhältnis von Bildern muss erhalten bleiben.");
+    throw new Error(uiText("Das Seitenverhältnis von Bildern muss erhalten bleiben."));
   const result = carryFrameContents(scene, [changed]);
   if (!sceneSchema.safeParse({ elements: result, files: {} }).success)
     throw new Error(
-      "Bitte gültige Maße von 1 bis 10.000 und Positionen zwischen −1.000.000 und 1.000.000 eingeben.",
+      uiText("Bitte gültige Maße von 1 bis 10.000 und Positionen zwischen −1.000.000 und 1.000.000 eingeben."),
     );
   return geometryKeys.every((key) => current[key] === changed[key])
     ? []

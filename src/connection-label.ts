@@ -1,8 +1,9 @@
+import { uiLocale } from "../shared/i18n.mjs";
 import type { Item } from "./model.ts";
 type Point = { x: number; y: number };
 export const labelFont = '"Segoe UI", Arial, sans-serif';
 export const labelSize = 16;
-const segmenter = new Intl.Segmenter("de", { granularity: "grapheme" });
+const segmenter = new Intl.Segmenter(uiLocale(), { granularity: "grapheme" });
 const chars = (text: string) =>
   [...segmenter.segment(text)].map((part) => part.segment);
 export function labelTextWidth(text: string) {

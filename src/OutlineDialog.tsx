@@ -1,14 +1,8 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 
-const example = `MINT-Tag 2027
-  Programm
-    Workshops
-    Bühne
-  Organisation
-    Raum
-    Catering
-  Werbung`;
+const example = () => uiText("MINT-Tag 2027\n  Programm\n    Workshops\n    Bühne\n  Organisation\n    Raum\n    Catering\n  Werbung");
 
 /** Paste an indented list; it becomes a mindmap. */
 export default function OutlineDialog({
@@ -21,7 +15,7 @@ export default function OutlineDialog({
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   return (
-    <Dialog title="Mindmap aus Gliederung" busy={false} onClose={onClose}>
+    <Dialog title={uiText("Mindmap aus Gliederung")} busy={false} onClose={onClose}>
       <form
         className="outline-dialog"
         onSubmit={(e) => {
@@ -34,18 +28,15 @@ export default function OutlineDialog({
         }}
       >
         <p className="muted">
-          Erste Zeile = zentrales Thema. Einrückung (Leerzeichen oder Tab)
-          bestimmt die Ebene; Aufzählungszeichen wie „-“, „•“ oder „1.“ werden
-          entfernt. Eine Gliederung lässt sich über „Gliederung kopieren“ auch
-          aus einer Mindmap holen.
+          {uiText("Erste Zeile = zentrales Thema. Einrückung (Leerzeichen oder Tab) bestimmt die Ebene; Aufzählungszeichen wie „-“, „•“ oder „1.“ werden entfernt. Eine Gliederung lässt sich über „Gliederung kopieren“ auch aus einer Mindmap holen.")}
         </p>
         <label>
-          Gliederung
+          {uiText("Gliederung")}
           <textarea
             rows={12}
             maxLength={200000}
             value={text}
-            placeholder={example}
+            placeholder={example()}
             onChange={(e) => {
               setText(e.target.value);
               setError("");
@@ -59,10 +50,10 @@ export default function OutlineDialog({
         )}
         <div className="actions">
           <button type="button" onClick={onClose}>
-            Abbrechen
+            {uiText("Abbrechen")}
           </button>
           <button type="submit" className="primary" disabled={!text.trim()}>
-            Mindmap einfügen
+            {uiText("Mindmap einfügen")}
           </button>
         </div>
       </form>

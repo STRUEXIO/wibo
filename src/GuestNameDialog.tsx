@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { api } from "./api";
@@ -84,11 +85,11 @@ export function GuestNameDialog({
   }
   return (
     <div className="guest-access-dialog" onKeyDown={(e) => e.stopPropagation()}>
-      <Dialog title="Gastlink umbenennen" busy={busy} onClose={onClose}>
+      <Dialog title={uiText("Gastlink umbenennen")} busy={busy} onClose={onClose}>
         {context && <p>{context}</p>}
         <p>
-          {guestRoleName(invite.role)} · Bis{" "}
-          {new Date(invite.expires).toLocaleString("de-DE")}
+          {guestRoleName(invite.role)} {uiText("· Bis")}{" "}
+          {new Date(invite.expires).toLocaleString(uiLocale())}
         </p>
         <form
           onSubmit={(e) => {
@@ -97,10 +98,10 @@ export function GuestNameDialog({
           }}
         >
           <p>
-            Bisher: <strong>{invite.label}</strong>
+            {uiText("Bisher:")} <strong>{invite.label}</strong>
           </p>
           <label>
-            Neuer Name
+            {uiText("Neuer Name")}
             <input
               ref={field}
               value={name}
@@ -111,12 +112,11 @@ export function GuestNameDialog({
             />
           </label>
           <p>
-            Der Name hilft beim Wiederfinden dieser Freigabe. Link, Rechte und
-            Ablauf bleiben erhalten. Ein abgelaufener Link bleibt abgelaufen.
+            {uiText("Der Name hilft beim Wiederfinden dieser Freigabe. Link, Rechte und Ablauf bleiben erhalten. Ein abgelaufener Link bleibt abgelaufen.")}
           </p>
           {review && (
             <p className="guest-replacement-summary">
-              Neuer Name: <strong>{label}</strong>
+              {uiText("Neuer Name:")} <strong>{label}</strong>
             </p>
           )}
           {error && (
@@ -127,8 +127,8 @@ export function GuestNameDialog({
           {reloaded && (
             <p role="status">
               {changed
-                ? "Aktueller Stand geladen. Dein Name bleibt erhalten; bitte die Änderung erneut prüfen."
-                : "Aktueller Stand geladen. Dein Entwurf entspricht bereits dem gespeicherten Namen."}
+                ? uiText("Aktueller Stand geladen. Dein Name bleibt erhalten; bitte die Änderung erneut prüfen.")
+                : uiText("Aktueller Stand geladen. Dein Entwurf entspricht bereits dem gespeicherten Namen.")}
             </p>
           )}
           {(stale || error) && (
@@ -159,13 +159,13 @@ export function GuestNameDialog({
               disabled={busy}
               onClick={review && !stale ? () => setReview(false) : onClose}
             >
-              {review && !stale ? "Zurück" : "Schließen"}
+              {review && !stale ? uiText("Zurück") : uiText("Schließen")}
             </button>
             <button
               className="primary"
               disabled={busy || stale || !valid || !changed}
             >
-              {review ? "Name speichern" : "Änderung prüfen"}
+              {review ? uiText("Name speichern") : uiText("Änderung prüfen")}
             </button>
           </div>
         </form>

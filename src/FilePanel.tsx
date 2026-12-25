@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { Film, Music2 } from "lucide-react";
 import type { MediaAsset } from "./media";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
@@ -52,7 +53,7 @@ import {
 const FilePreview = recoverableLazy(
   () => import("./FilePreview"),
   "FilePreview",
-  "Dateivorschau",
+  () => uiText("Dateivorschau"),
 );
 import {
   fileKind,
@@ -123,8 +124,8 @@ export function FilePanel({
     localBusy ||
     (renameDraft?.pending
       ? renameDraft.checking
-        ? "Dateiname wird geprüft …"
-        : "Datei wird umbenannt …"
+        ? uiText("Dateiname wird geprüft …")
+        : uiText("Datei wird umbenannt …")
       : "");
   const renameTrigger = useRef<HTMLButtonElement | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -262,7 +263,7 @@ export function FilePanel({
   }
   function placeFile(file: BoardFile) {
     if (!placementAllowed.current) return;
-    void run("Bild wird geprüft …", async () => {
+    void run(uiText("Bild wird geprüft …"), async () => {
       const controller = new AbortController();
       placement.current = controller;
       try {
@@ -279,7 +280,7 @@ export function FilePanel({
     });
   }
   function downloadFile(file: BoardFile) {
-    void run(`„${file.name}“ wird heruntergeladen …`, async () => {
+    void run(uiText("„{0}“ wird heruntergeladen …", file.name), async () => {
       const controller = new AbortController();
       singleDownload.current = controller;
       try {
@@ -301,7 +302,7 @@ export function FilePanel({
           link.download = file.name;
           link.click();
           setNotice(
-            "Download an den Browser übergeben. Dort kannst du ihn abbrechen.",
+            uiText("Download an den Browser übergeben. Dort kannst du ihn abbrechen."),
           );
           return;
         }
@@ -310,12 +311,12 @@ export function FilePanel({
           load: (id, signal) => loadBlob(`${base}/${id}`, signal),
           save: saveBlob,
         });
-        if (alive.current) setNotice("Download gestartet.");
+        if (alive.current) setNotice(uiText("Download gestartet."));
       } catch (error) {
         if (!controller.signal.aborted) throw error;
         if (alive.current)
           setNotice(
-            "Download abgebrochen. Es wurde keine Datei heruntergeladen.",
+            uiText("Download abgebrochen. Es wurde keine Datei heruntergeladen."),
           );
       } finally {
         if (singleDownload.current === controller)
@@ -331,7 +332,7 @@ export function FilePanel({
   }
   function preparePdf(file: BoardFile) {
     void run(
-      `„${file.name}“ wird für die Seitenauswahl geladen …`,
+      uiText("„{0}“ wird für die Seitenauswahl geladen …", file.name),
       async () => {
         const controller = new AbortController();
         pdfLoading.current = controller;
@@ -350,7 +351,7 @@ export function FilePanel({
           if (!controller.signal.aborted) throw error;
           if (alive.current)
             setNotice(
-              "PDF-Abruf abgebrochen. Es wurden keine Seiten eingefügt.",
+              uiText("PDF-Abruf abgebrochen. Es wurden keine Seiten eingefügt."),
             );
         } finally {
           if (pdfLoading.current === controller) pdfLoading.current = null;
@@ -392,14 +393,13 @@ export function FilePanel({
       {reviewRequest > 0 && (
         <p ref={reviewHint} tabIndex={-1} className="file-review-hint">
           {reviewKind === "image"
-            ? "Prüfe hier bereits gespeicherte Bilder, bevor du erneut hochlädst."
-            : "Prüfe hier bereits gespeicherte PDFs und Seitenbilder, bevor du einen neuen Import beginnst."}{" "}
-          Fehlt eine Datei: Liste aktualisieren oder Dateifilter zurücksetzen.
+            ? uiText("Prüfe hier bereits gespeicherte Bilder, bevor du erneut hochlädst.")
+            : uiText("Prüfe hier bereits gespeicherte PDFs und Seitenbilder, bevor du einen neuen Import beginnst.")}{" "}
+          {uiText("Fehlt eine Datei: Liste aktualisieren oder Dateifilter zurücksetzen.")}
         </p>
       )}
       <p>
-        Alle mit Boardzugriff können diese Dateien herunterladen. Maximal 5 MB
-        pro Upload.
+        {uiText("Alle mit Boardzugriff können diese Dateien herunterladen. Maximal 5 MB pro Upload.")}
       </p>
       {teamStorage?.quotaBytes && teamStorage.usedBytes !== null && (
         <p
@@ -409,10 +409,10 @@ export function FilePanel({
               : "muted"
           }
         >
-          Teamspeicher: {fileSize(teamStorage.usedBytes)} von{" "}
-          {fileSize(teamStorage.quotaBytes)} belegt
+          {uiText("Teamspeicher:")} {fileSize(teamStorage.usedBytes)} {uiText("von")}{" "}
+          {fileSize(teamStorage.quotaBytes)} {uiText("belegt")}
           {teamStorage.usedBytes >= teamStorage.quotaBytes * 0.9
-            ? " – bald voll. Nicht mehr benötigte Dateien, Vorlagen oder gespeicherte Stände löschen."
+            ? uiText(" – bald voll. Nicht mehr benötigte Dateien, Vorlagen oder gespeicherte Stände löschen.")
             : "."}
         </p>
       )}
@@ -427,11 +427,11 @@ export function FilePanel({
             <Suspense
               fallback={
                 <Dialog
-                  title="Dateivorschau"
+                  title={uiText("Dateivorschau")}
                   busy={false}
                   onClose={() => setPreviewing(undefined)}
                 >
-                  <p role="status">Vorschau wird geöffnet …</p>
+                  <p role="status">{uiText("Vorschau wird geöffnet …")}</p>
                 </Dialog>
               }
             >
@@ -445,7 +445,7 @@ export function FilePanel({
                     (file) => file.id === previewing.id,
                   );
                   if (!current)
-                    throw new Error("Die Datei ist nicht mehr verfügbar.");
+                    throw new Error(uiText("Die Datei ist nicht mehr verfügbar."));
                   onBusyChange(true);
                   try {
                     await downloadSingleFile(current, {
@@ -499,7 +499,7 @@ export function FilePanel({
         )}
       {writable && (
         <label className="upload">
-          Dateien hinzufügen
+          {uiText("Dateien hinzufügen")}
           <input
             type="file"
             multiple
@@ -512,54 +512,54 @@ export function FilePanel({
         </label>
       )}
       <label>
-        Dateien suchen
+        {uiText("Dateien suchen")}
         <input
           ref={searchInput}
           type="search"
           maxLength={200}
           value={query}
           onChange={(e) => changeView({ query: e.target.value })}
-          placeholder="Dateiname oder Endung"
+          placeholder={uiText("Dateiname oder Endung")}
         />
       </label>
       <div className="file-filter-pair">
         <label>
-          Dateityp
+          {uiText("Dateityp")}
           <select
             value={kind}
             onChange={(e) => changeView({ kind: e.target.value as FileKind })}
           >
-            <option value="all">Alle Dateien</option>
-            <option value="image">Boardbilder</option>
-            <option value="audio">Audio</option>
+            <option value="all">{uiText("Alle Dateien")}</option>
+            <option value="image">{uiText("Boardbilder")}</option>
+            <option value="audio">{uiText("Audio")}</option>
             <option value="video">Video</option>
-            <option value="pdf">PDF-Dateien</option>
-            <option value="other">Weitere Anhänge</option>
+            <option value="pdf">{uiText("PDF-Dateien")}</option>
+            <option value="other">{uiText("Weitere Anhänge")}</option>
           </select>
         </label>
         <label>
-          Verwendung
+          {uiText("Verwendung")}
           <select
             value={usageFilter}
             onChange={(e) =>
               changeView({ usageFilter: e.target.value as FileUsageFilter })
             }
           >
-            <option value="all">Alle Dateien</option>
-            <option value="active">Auf Board platziert</option>
-            <option value="retained">Nur im Verlauf</option>
-            <option value="unplaced">Ohne Bildobjekt</option>
+            <option value="all">{uiText("Alle Dateien")}</option>
+            <option value="active">{uiText("Auf Board platziert")}</option>
+            <option value="retained">{uiText("Nur im Verlauf")}</option>
+            <option value="unplaced">{uiText("Ohne Bildobjekt")}</option>
           </select>
         </label>
       </div>
       <small>
-        Verwendung zählt Bildobjekte, keine Links oder PDF-Originale.
+        {uiText("Verwendung zählt Bildobjekte, keine Links oder PDF-Originale.")}
       </small>
       <div className="file-filter-actions">
         {canPlace && (
           <button
-            aria-label="Mehrere Boardbilder platzieren"
-            title="Mehrere Boardbilder platzieren"
+            aria-label={uiText("Mehrere Boardbilder platzieren")}
+            title={uiText("Mehrere Boardbilder platzieren")}
             disabled={
               !!busy ||
               !loaded ||
@@ -577,23 +577,23 @@ export function FilePanel({
           </button>
         )}
         <button
-          aria-label="Mehrere Dateien als ZIP herunterladen"
-          title="Mehrere Dateien als ZIP herunterladen"
+          aria-label={uiText("Mehrere Dateien als ZIP herunterladen")}
+          title={uiText("Mehrere Dateien als ZIP herunterladen")}
           disabled={!!busy || !results.length || !loaded}
           onClick={() => setDownloading(results.map((file) => ({ ...file })))}
         >
           <Archive size={18} />
         </button>
         <ActionMenu
-          label={`Dateisortierung: ${sort === "newest" ? "Neueste zuerst" : sort === "name" ? "Name A–Z" : "Größte zuerst"}`}
+          label={uiText("Dateisortierung: {0}", sort === "newest" ? uiText("Neueste zuerst") : sort === "name" ? "Name A–Z" : uiText("Größte zuerst"))}
           icon={<ArrowDownWideNarrow size={18} />}
           iconOnly
         >
           {(
             [
-              ["newest", "Neueste zuerst"],
+              ["newest", uiText("Neueste zuerst")],
               ["name", "Name A–Z"],
-              ["largest", "Größte zuerst"],
+              ["largest", uiText("Größte zuerst")],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -606,8 +606,8 @@ export function FilePanel({
           ))}
         </ActionMenu>
         <button
-          aria-label="Dateiliste aktualisieren"
-          title="Dateiliste aktualisieren"
+          aria-label={uiText("Dateiliste aktualisieren")}
+          title={uiText("Dateiliste aktualisieren")}
           disabled={!!busy}
           onClick={() => {
             setError("");
@@ -619,16 +619,16 @@ export function FilePanel({
         </button>
       </div>
       {loading ? (
-        <p role="status">Dateien werden geladen …</p>
+        <p role="status">{uiText("Dateien werden geladen …")}</p>
       ) : loaded ? (
         <p role="status">
-          Angezeigt: {Math.min(limit, results.length)} / {results.length} ·{" "}
-          Dateien: {files.length} ·{" "}
+          {uiText("Angezeigt:")} {Math.min(limit, results.length)} / {results.length} ·{" "}
+          {uiText("Dateien:")} {files.length} ·{" "}
           {fileSize(files.reduce((sum, file) => sum + Number(file.size), 0))}{" "}
-          insgesamt
+          {uiText("insgesamt")}
         </p>
       ) : (
-        <p>Dateiliste noch nicht verfügbar.</p>
+        <p>{uiText("Dateiliste noch nicht verfügbar.")}</p>
       )}
       {(query || kind !== "all" || usageFilter !== "all") && (
         <button
@@ -637,7 +637,7 @@ export function FilePanel({
             searchInput.current?.focus();
           }}
         >
-          Dateifilter zurücksetzen
+          {uiText("Dateifilter zurücksetzen")}
         </button>
       )}
       {loadError && (
@@ -651,12 +651,12 @@ export function FilePanel({
           ref={downloadCancel}
           onClick={() => singleDownload.current?.abort()}
         >
-          Download abbrechen
+          {uiText("Download abbrechen")}
         </button>
       )}
       {pdfLoading.current && (
         <button ref={pdfCancel} onClick={() => pdfLoading.current?.abort()}>
-          PDF-Abruf abbrechen
+          {uiText("PDF-Abruf abbrechen")}
         </button>
       )}
       {notice && <p role="status">{notice}</p>}
@@ -670,34 +670,31 @@ export function FilePanel({
           ref={confirmation}
           tabIndex={-1}
           className="file-delete-confirm"
-          aria-label="Datei löschen bestätigen"
+          aria-label={uiText("Datei löschen bestätigen")}
         >
-          <h3>„{removing.name}“ endgültig löschen?</h3>
+          <h3>{uiText("„{0}“ endgültig löschen?", removing.name)}</h3>
           <p>
-            Die Datei wird für alle aus diesem Board entfernt. Das lässt sich
-            nicht rückgängig machen.
+            {uiText("Die Datei wird für alle aus diesem Board entfernt. Das lässt sich nicht rückgängig machen.")}
           </p>
           {referenced && (
             <p role="alert">
-              Dieses Bild wird inzwischen im Board oder im
-              Wiederherstellungsverlauf verwendet.
+              {uiText("Dieses Bild wird inzwischen im Board oder im Wiederherstellungsverlauf verwendet.")}
             </p>
           )}
           {!files.some((file) => file.id === removing.id) && (
-            <p>Die Datei ist nicht mehr in der Liste.</p>
+            <p>{uiText("Die Datei ist nicht mehr in der Liste.")}</p>
           )}
           {files.some(
             (file) =>
               file.id === removing.id && file.revision !== removing.revision,
           ) && (
             <p role="alert">
-              Die Datei wurde inzwischen umbenannt. Bitte abbrechen und die
-              Löschung mit dem aktuellen Namen erneut öffnen.
+              {uiText("Die Datei wurde inzwischen umbenannt. Bitte abbrechen und die Löschung mit dem aktuellen Namen erneut öffnen.")}
             </p>
           )}
           <div className="file-actions">
             <button disabled={!!busy} onClick={cancelDelete}>
-              Löschen abbrechen
+              {uiText("Löschen abbrechen")}
             </button>
             <button
               disabled={
@@ -712,19 +709,19 @@ export function FilePanel({
                 !writable
               }
               onClick={() =>
-                void run("Datei wird gelöscht …", async () => {
+                void run(uiText("Datei wird gelöscht …"), async () => {
                   await api(`${base}/${removing.id}`, "DELETE", {
                     revision: removing.revision,
                   });
                   if (alive.current) {
-                    setNotice(`„${removing.name}“ wurde gelöscht.`);
+                    setNotice(uiText("„{0}“ wurde gelöscht.", removing.name));
                     setRemoving(undefined);
                     await refresh();
                   }
                 })
               }
             >
-              Endgültig löschen
+              {uiText("Endgültig löschen")}
             </button>
           </div>
         </section>
@@ -744,7 +741,7 @@ export function FilePanel({
           error={renameDraft.error}
           uncertain={renameDraft.uncertain}
           onCheck={() =>
-            void run("Dateiname wird geprüft …", async () => {
+            void run(uiText("Dateiname wird geprüft …"), async () => {
               if (!renameDraft.uncertain) return;
               const submitted = {
                 ...renameDraft,
@@ -761,7 +758,7 @@ export function FilePanel({
                 const outcome = checkedFileRename(submitted, next);
                 if (alive.current && ticket !== epoch.current)
                   throw new Error(
-                    "Die Dateiliste wurde inzwischen aktualisiert. Bitte den Namen erneut prüfen.",
+                    uiText("Die Dateiliste wurde inzwischen aktualisiert. Bitte den Namen erneut prüfen."),
                   );
                 if (alive.current) {
                   setFiles(next);
@@ -773,16 +770,16 @@ export function FilePanel({
                   outcome === "saved"
                     ? undefined
                     : outcome === "unchanged"
-                      ? "Die Datei trägt noch den bisherigen Namen. Du kannst die Umbenennung erneut speichern."
+                      ? uiText("Die Datei trägt noch den bisherigen Namen. Du kannst die Umbenennung erneut speichern.")
                       : outcome === "changed"
-                        ? "Der Dateiname wurde inzwischen geändert. Dein Entwurf bleibt erhalten."
-                        : "Die Datei ist nicht mehr vorhanden. Dein Entwurf bleibt erhalten.";
+                        ? uiText("Der Dateiname wurde inzwischen geändert. Dein Entwurf bleibt erhalten.")
+                        : uiText("Die Datei ist nicht mehr vorhanden. Dein Entwurf bleibt erhalten.");
                 onRenameDraftChange((current) =>
                   finishFileRename(current, submitted, message),
                 );
                 if (alive.current && outcome === "saved") {
                   setNotice(
-                    `Datei heißt bereits „${next.find((file) => file.id === submitted.file.id)!.name}“.`,
+                    uiText("Datei heißt bereits „{0}“.", next.find((file) => file.id === submitted.file.id)!.name),
                   );
                   searchInput.current?.focus();
                 }
@@ -808,7 +805,7 @@ export function FilePanel({
             setError("");
           }}
           onSave={(stem) =>
-            void run("Datei wird umbenannt …", async () => {
+            void run(uiText("Datei wird umbenannt …"), async () => {
               if (renameDraft.uncertain) return;
               const submitted = {
                 ...renameDraft,
@@ -831,7 +828,7 @@ export function FilePanel({
                   finishFileRename(current, submitted),
                 );
                 if (alive.current) {
-                  setNotice(`Neuer Dateiname: „${result.name}“.`);
+                  setNotice(uiText("Neuer Dateiname: „{0}“.", result.name));
                   await refresh();
                   searchInput.current?.focus();
                 }
@@ -854,7 +851,7 @@ export function FilePanel({
           }
         />
       )}
-      <ul className="file-list" aria-label="Boarddateien">
+      <ul className="file-list" aria-label={uiText("Boarddateien")}>
         {shownFiles.map((file) => {
           const type = fileKind(file),
             counts = usage.get(file.id),
@@ -890,8 +887,8 @@ export function FilePanel({
                   <button
                     className={`file-thumbnail${type === "image" ? " is-image" : ""}`}
                     disabled={!!busy || !!renaming || !!removing}
-                    aria-label={`${file.name} Vorschau öffnen`}
-                    title="Vorschau öffnen"
+                    aria-label={uiText("{0} Vorschau öffnen", file.name)}
+                    title={uiText("Vorschau öffnen")}
                     onClick={() => setPreviewing(file)}
                   >
                     {thumbnail}
@@ -903,41 +900,40 @@ export function FilePanel({
                   <strong>{file.name}</strong>
                   <small>
                     {type === "image"
-                      ? "Boardbild"
+                      ? uiText("Boardbild")
                       : type === "audio"
-                        ? "Audio"
+                        ? uiText("Audio")
                         : type === "video"
                           ? "Video"
                           : type === "pdf"
                             ? "PDF"
-                            : "Anhang"}{" "}
+                            : uiText("Anhang")}{" "}
                     · {fileSize(Number(file.size))}
                     {type === "image"
                       ? ` · ${file.width} × ${file.height} px`
                       : ""}
                   </small>
                   {type === "image" && previews[file.id] === null && (
-                    <small>Miniatur nicht verfügbar</small>
+                    <small>{uiText("Miniatur nicht verfügbar")}</small>
                   )}
                 </div>
               </div>
               <time dateTime={new Date(Number(file.created)).toISOString()}>
-                {new Date(Number(file.created)).toLocaleString("de-DE")}
+                {new Date(Number(file.created)).toLocaleString(uiLocale())}
               </time>
               {counts && (
                 <small>
-                  {counts.active} auf dem Board · {counts.retained} im Verlauf ·
-                  löschgeschützt
+                  {counts.active} {uiText("auf dem Board ·")} {counts.retained} {uiText("im Verlauf · löschgeschützt")}
                 </small>
               )}
               {type === "image" && !counts && (
-                <small className="file-unplaced">Ohne Bildobjekt</small>
+                <small className="file-unplaced">{uiText("Ohne Bildobjekt")}</small>
               )}
               <div className="file-actions file-quick-actions">
                 <button
                   disabled={!!busy}
-                  aria-label={`${file.name} herunterladen`}
-                  title="Herunterladen"
+                  aria-label={uiText("{0} herunterladen", file.name)}
+                  title={uiText("Herunterladen")}
                   onClick={(event) => {
                     downloadTrigger.current = event.currentTarget;
                     downloadFile(file);
@@ -947,8 +943,8 @@ export function FilePanel({
                 </button>
                 {!!counts?.active && (
                   <button
-                    aria-label={`${file.name} auf Board zeigen`}
-                    title={`${counts.active} ${counts.active === 1 ? "Bildobjekt" : "Bildobjekte"} auf Board zeigen`}
+                    aria-label={uiText("{0} auf Board zeigen", file.name)}
+                    title={uiText("{0} {1} auf Board zeigen", counts.active, counts.active === 1 ? uiText("Bildobjekt") : uiText("Bildobjekte"))}
                     disabled={!!busy || !!renaming || !!removing}
                     onClick={() => onLocate(file.id)}
                   >
@@ -958,7 +954,7 @@ export function FilePanel({
                 {(writable ||
                   (canPlace && ["image", "audio", "video"].includes(type))) && (
                   <ActionMenu
-                    label={`Dateiaktionen: ${file.name}`}
+                    label={uiText("Dateiaktionen: {0}", file.name)}
                     icon={<MoreHorizontal size={18} />}
                     iconOnly
                     panelClassName="file-object-menu"
@@ -966,7 +962,7 @@ export function FilePanel({
                     {canPlace && (type === "audio" || type === "video") && (
                       <button
                         disabled={!!busy || !!renaming || !!removing}
-                        aria-label={file.name + " auf Board platzieren"}
+                        aria-label={file.name + uiText(" auf Board platzieren")}
                         onClick={() =>
                           onPlaceMedia({
                             id: file.id,
@@ -975,37 +971,37 @@ export function FilePanel({
                           })
                         }
                       >
-                        <Film size={18} /> Auf Board platzieren
+                        <Film size={18} /> {uiText("Auf Board platzieren")}
                       </button>
                     )}
                     {canPlace && type === "image" && (
                       <button
                         disabled={!!busy || !!renaming || !!removing}
-                        aria-label={`${file.name} auf Board platzieren`}
+                        aria-label={uiText("{0} auf Board platzieren", file.name)}
                         onClick={() => placeFile(file)}
                       >
-                        <ImagePlus size={18} /> Auf Board platzieren
+                        <ImagePlus size={18} /> {uiText("Auf Board platzieren")}
                       </button>
                     )}
                     {writable && canPlace && type === "pdf" && (
                       <button
                         disabled={!!busy || !!renaming || !!removing}
-                        aria-label={`${file.name} als Seiten einfügen`}
+                        aria-label={uiText("{0} als Seiten einfügen", file.name)}
                         onClick={() => preparePdf(file)}
                       >
-                        <Files size={18} /> Seiten einfügen
+                        <Files size={18} /> {uiText("Seiten einfügen")}
                       </button>
                     )}
                     {writable && (
                       <button
                         disabled={!!busy || !!renaming || !!removing}
-                        aria-label={`${file.name} umbenennen`}
+                        aria-label={uiText("{0} umbenennen", file.name)}
                         onClick={(e) => {
                           renameTrigger.current = e.currentTarget;
                           if (renaming?.id === file.id) return;
                           if (fileRenameDirty(renameDraft)) {
                             setError(
-                              "Bitte zuerst die offene Umbenennung speichern oder abbrechen.",
+                              uiText("Bitte zuerst die offene Umbenennung speichern oder abbrechen."),
                             );
                             return;
                           }
@@ -1014,19 +1010,19 @@ export function FilePanel({
                           setNotice("");
                         }}
                       >
-                        <Pencil size={18} /> Umbenennen
+                        <Pencil size={18} /> {uiText("Umbenennen")}
                       </button>
                     )}
                     {writable && (
                       <button
                         disabled={!!busy || !!counts || !!renaming}
-                        aria-label={`${file.name} löschen`}
+                        aria-label={uiText("{0} löschen", file.name)}
                         onClick={(e) => {
                           deleteTrigger.current = e.currentTarget;
                           setRemoving(file);
                         }}
                       >
-                        <Trash2 size={18} /> Löschen …
+                        <Trash2 size={18} /> {uiText("Löschen …")}
                       </button>
                     )}
                   </ActionMenu>
@@ -1039,8 +1035,8 @@ export function FilePanel({
       {loaded && !loading && !results.length && (
         <p>
           {files.length
-            ? "Keine passenden Dateien. Suche, Dateityp oder Verwendung ändern."
-            : "Noch keine Dateien in diesem Board."}
+            ? uiText("Keine passenden Dateien. Suche, Dateityp oder Verwendung ändern.")
+            : uiText("Noch keine Dateien in diesem Board.")}
         </p>
       )}
       {results.length > limit && (
@@ -1052,13 +1048,11 @@ export function FilePanel({
             }))
           }
         >
-          Weitere Dateien anzeigen
+          {uiText("Weitere Dateien anzeigen")}
         </button>
       )}
       <small>
-        Die Liste aktualisiert sich live und alle 15 Sekunden. Bilder mit Board-
-        oder Verlaufsbezug bleiben vor dem Löschen geschützt. Bilddateien als
-        allgemeiner Anhang werden nicht automatisch zu Boardbildern.
+        {uiText("Die Liste aktualisiert sich live und alle 15 Sekunden. Bilder mit Board- oder Verlaufsbezug bleiben vor dem Löschen geschützt. Bilddateien als allgemeiner Anhang werden nicht automatisch zu Boardbildern.")}
       </small>
     </div>
   );

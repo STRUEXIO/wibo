@@ -2,7 +2,7 @@
 
 [Handbook / Handbuch](README.md) · [Deutsch](install.de.md)
 
-![overview](../assets/overview.png)
+![overview](../images/en/boards.png)
 
 ## Choose a deployment
 
@@ -19,7 +19,7 @@ docker compose -p board -f docker-compose.build.yml up -d
 docker compose -p board -f docker-compose.build.yml ps -a
 ```
 
-files-init exits with status 0. PostgreSQL must become healthy before WiBo migrates its schema. The backup service starts after the application health check succeeds. Check the first snapshot in Administration → Systemstatus.
+files-init exits with status 0. PostgreSQL must become healthy before WiBo migrates its schema. The backup service starts after the application health check succeeds. Check the first snapshot in Admin area → System status.
 
 ## Published images and Portainer
 

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { CommentThread } from "../shared/comments.mjs";
 import type { Item } from "./model.ts";
 import { renderBox } from "./geometry.ts";
@@ -21,7 +22,7 @@ export function commentPins(threads: CommentThread[], items: Item[]) {
       y: box ? box.y : thread.anchor.y,
       threadId: thread.id,
       count: 1,
-      label: item ? item.text || "Objekt" : "Entferntes Objekt",
+      label: item ? item.text || uiText("Objekt") : uiText("Entferntes Objekt"),
     });
   }
   return [...pins.values()];

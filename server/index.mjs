@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { createDatabase } from "./database.mjs";
 import { openAssetStore, migrateAssets } from "./asset-store.mjs";
 import { migrateSchema } from "./schema-version.mjs";
@@ -6,7 +7,7 @@ import { storageLimits } from "./storage-cleanup.mjs";
 const db = createDatabase();
 try {
   const { from, to } = await migrateSchema(db);
-  if (from !== to) console.log(`Datenbankschema ${from} → ${to}`);
+  if (from !== to) console.log(uiText("Datenbankschema {0} → {1}", from, to));
 } catch (error) {
   console.error(error.message);
   await db.end().catch(() => {});
@@ -30,7 +31,7 @@ const runtime = createApp(db, {
   },
 });
 runtime.server.listen(Number(process.env.PORT || 3000), "0.0.0.0", () =>
-  console.log("WiBo API läuft auf Port " + (process.env.PORT || 3000)),
+  console.log(uiText("WiBo API läuft auf Port ") + (process.env.PORT || 3000)),
 );
 for (const signal of ["SIGINT", "SIGTERM"])
   process.on(signal, async () => {

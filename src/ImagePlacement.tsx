@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowDown, ImageOff, RotateCcw } from "lucide-react";
 import { Dialog } from "./Dialog";
@@ -129,12 +130,12 @@ export function ImagePlacement({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Bilder gemeinsam platzieren" busy={busy} onClose={onClose}>
+      <Dialog title={uiText("Bilder gemeinsam platzieren")} busy={busy} onClose={onClose}>
         <div className="image-placement" ref={root}>
           <p>
             {initiallySelected
-              ? "Bilder auswählen, anordnen und gemeinsam einfügen."
-              : "Bis zu 20 Boardbilder aus deinen Dateifiltern gemeinsam anordnen."}
+              ? uiText("Bilder auswählen, anordnen und gemeinsam einfügen.")
+              : uiText("Bis zu 20 Boardbilder aus deinen Dateifiltern gemeinsam anordnen.")}
           </p>
           <div className="batch-upload-actions">
             <button
@@ -146,7 +147,7 @@ export function ImagePlacement({
                 }))
               }
             >
-              Erste {Math.min(20, files.length)} auswählen
+              {uiText("Erste")} {Math.min(20, files.length)} {uiText("auswählen")}
             </button>
             <button
               disabled={busy || !selected.length}
@@ -154,10 +155,10 @@ export function ImagePlacement({
                 setDraft((previous) => ({ ...previous, selected: [] }))
               }
             >
-              Auswahl aufheben
+              {uiText("Auswahl aufheben")}
             </button>
           </div>
-          <small>Reihenfolge mit den Pfeilen ändern.</small>
+          <small>{uiText("Reihenfolge mit den Pfeilen ändern.")}</small>
           <ul className="file-download-list image-placement-list">
             {shownFiles.map((file) => (
               <li
@@ -176,7 +177,7 @@ export function ImagePlacement({
                 <label>
                   <input
                     type="checkbox"
-                    aria-label={`${file.name} auswählen`}
+                    aria-label={uiText("{0} auswählen", file.name)}
                     data-placement-id={file.id}
                     checked={selected.includes(file.id)}
                     disabled={
@@ -205,12 +206,12 @@ export function ImagePlacement({
                     <strong>{file.name}</strong>
                     <small>
                       {ids.includes(file.id)
-                        ? `${ids.indexOf(file.id) + 1}. Bild · `
+                        ? uiText("{0}. Bild · ", ids.indexOf(file.id) + 1)
                         : ""}
                       {file.width} × {file.height} px
                     </small>
                     {previews[file.id] === null && (
-                      <small>Vorschau nicht verfügbar</small>
+                      <small>{uiText("Vorschau nicht verfügbar")}</small>
                     )}
                   </span>
                 </label>
@@ -218,8 +219,8 @@ export function ImagePlacement({
                   <div className="image-placement-move">
                     <button
                       type="button"
-                      aria-label={`${file.name} nach vorne`}
-                      title="Ein Bild nach vorne"
+                      aria-label={uiText("{0} nach vorne", file.name)}
+                      title={uiText("Ein Bild nach vorne")}
                       disabled={busy || !canPlace || ids.indexOf(file.id) === 0}
                       onClick={() => move(file.id, -1)}
                     >
@@ -227,8 +228,8 @@ export function ImagePlacement({
                     </button>
                     <button
                       type="button"
-                      aria-label={`${file.name} nach hinten`}
-                      title="Ein Bild nach hinten"
+                      aria-label={uiText("{0} nach hinten", file.name)}
+                      title={uiText("Ein Bild nach hinten")}
                       disabled={
                         busy ||
                         !canPlace ||
@@ -245,12 +246,12 @@ export function ImagePlacement({
           </ul>
           {files.length > limit && (
             <button disabled={busy} onClick={() => setLimit((n) => n + 20)}>
-              Weitere Bilder anzeigen
+              {uiText("Weitere Bilder anzeigen")}
             </button>
           )}
           <div className="image-placement-options">
             <label className="image-placement-columns">
-              Spalten
+              {uiText("Spalten")}
               <select
                 value={columns}
                 disabled={busy}
@@ -270,8 +271,8 @@ export function ImagePlacement({
             </label>
             <button
               type="button"
-              aria-label="Dateireihenfolge wiederherstellen"
-              title="Dateireihenfolge wiederherstellen"
+              aria-label={uiText("Dateireihenfolge wiederherstellen")}
+              title={uiText("Dateireihenfolge wiederherstellen")}
               disabled={
                 busy ||
                 !canPlace ||
@@ -291,7 +292,7 @@ export function ImagePlacement({
             <svg
               className="image-placement-preview"
               role="img"
-              aria-label={`Anordnung von ${ids.length} Bildern in ${Math.min(columns, ids.length)} Spalten`}
+              aria-label={uiText("Anordnung von {0} Bildern in {1} Spalten", ids.length, Math.min(columns, ids.length))}
               viewBox={`-16 -16 ${plan.width + 32} ${plan.height + 32}`}
             >
               {plan.positions.map((p, index) => (
@@ -331,16 +332,16 @@ export function ImagePlacement({
             </svg>
           )}
           <p role="status">
-            {ids.length} Bilder ausgewählt
+            {ids.length} {uiText("Bilder ausgewählt")}
             {plan
-              ? ` · ${Math.round(plan.width)} × ${Math.round(plan.height)} Boardpunkte`
+              ? uiText(" · {0} × {1} Boardpunkte", Math.round(plan.width), Math.round(plan.height))
               : ""}
           </p>
           {!canPlace && (
-            <p role="alert">Du hast derzeit keine Rechte zum Platzieren.</p>
+            <p role="alert">{uiText("Du hast derzeit keine Rechte zum Platzieren.")}</p>
           )}
           {atDropPosition && (
-            <small>Die Anordnung wird um deine Ablagestelle eingefügt.</small>
+            <small>{uiText("Die Anordnung wird um deine Ablagestelle eingefügt.")}</small>
           )}
           {error && (
             <p role="alert" className="error">
@@ -358,27 +359,20 @@ export function ImagePlacement({
               disabled={busy || !canPlace || !!issue}
               onClick={() => void apply()}
             >
-              {busy ? "Bilder werden geprüft …" : "Auf Board platzieren"}
+              {busy ? uiText("Bilder werden geprüft …") : uiText("Auf Board platzieren")}
             </button>
             <button disabled={busy} onClick={onClose}>
-              {initiallySelected ? "Zur Uploadliste" : "Abbrechen"}
+              {initiallySelected ? uiText("Zur Uploadliste") : uiText("Abbrechen")}
             </button>
           </div>
           <details>
-            <summary>Hinweise zur Anordnung</summary>
+            <summary>{uiText("Hinweise zur Anordnung")}</summary>
             <small>
-              Tastatur: Alt + ↑ / ↓ am ausgewählten Bild ändert die Reihenfolge.
-              Die Vorschau zeigt die geplante Reihenfolge mit verkleinerten
-              Bildern. Fehlende Vorschaubilder verhindern die Platzierung nicht;
-              vor dem Einfügen werden alle ausgewählten Dateien erneut geprüft.
-              Bilder behalten ihre Proportionen und werden nicht vergrößert. Die
-              neuen Objekte liegen mit Abstand{" "}
+              {uiText("Tastatur: Alt + ↑ / ↓ am ausgewählten Bild ändert die Reihenfolge. Die Vorschau zeigt die geplante Reihenfolge mit verkleinerten Bildern. Fehlende Vorschaubilder verhindern die Platzierung nicht; vor dem Einfügen werden alle ausgewählten Dateien erneut geprüft. Bilder behalten ihre Proportionen und werden nicht vergrößert. Die neuen Objekte liegen mit Abstand")}{" "}
               {atDropPosition
-                ? "um deine Ablagestelle"
-                : "in der aktuellen Boardmitte"}
-              . Ein Rückgängig-Schritt entfernt die gesamte Platzierung;
-              bestehende Objekte und Dateien bleiben erhalten. Allgemeine
-              Bildanhänge müssen zuerst als Boardbild importiert werden.
+                ? uiText("um deine Ablagestelle")
+                : uiText("in der aktuellen Boardmitte")}
+              {uiText(". Ein Rückgängig-Schritt entfernt die gesamte Platzierung; bestehende Objekte und Dateien bleiben erhalten. Allgemeine Bildanhänge müssen zuerst als Boardbild importiert werden.")}
             </small>
           </details>
         </div>

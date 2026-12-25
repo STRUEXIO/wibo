@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 import { z } from "zod";
 
 export const fileStem = z
@@ -9,7 +10,7 @@ export const fileStem = z
     (value) =>
       !/[<>:"/\\|?*\u0000-\u001f\u007f-\u009f]/u.test(value) &&
       !value.endsWith("."),
-    "Ungültiger Dateiname.",
+    { error: () => uiText("Ungültiger Dateiname.") },
   );
 export const fileRenameInput = z
   .object({
@@ -30,7 +31,7 @@ export function renamedFileName(previous, stem) {
   const name = fileStem.parse(stem) + extension;
   if (name.length > 180 || fileNameParts(name).extension !== extension)
     throw new Error(
-      "Maximal 180 Zeichen einschließlich unveränderter Dateiendung.",
+      uiText("Maximal 180 Zeichen einschließlich unveränderter Dateiendung."),
     );
   return name;
 }

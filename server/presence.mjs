@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { handInput, nextHand, completeHandInput } from "../shared/hands.mjs";
@@ -69,7 +70,7 @@ export function presenceHub(wss, authorize, transport) {
           JSON.stringify({
             type: "hand-lowered",
             handId: input.handId,
-            by: ws.req.user?.name || ws.req.guestName || "Die Moderation",
+            by: ws.req.user?.name || ws.req.guestName || uiText("Die Moderation"),
           }),
         );
         schedule(ws.boardId);
@@ -131,7 +132,7 @@ export function presenceHub(wss, authorize, transport) {
         ws.presence.name =
           ws.req.user?.name ||
           ws.req.guestName ||
-          `Gast ${ws.presence.id.slice(0, 4)}`;
+          uiText("Gast {0}", ws.presence.id.slice(0, 4));
         peers.push(ws);
       } catch {
         transport.close(ws, 1011);
@@ -189,7 +190,7 @@ export function presenceHub(wss, authorize, transport) {
     const color = colors[parseInt(id.slice(0, 8), 16) % colors.length];
     ws.presence = {
       id,
-      name: ws.req.user?.name || ws.req.guestName || `Gast ${id.slice(0, 4)}`,
+      name: ws.req.user?.name || ws.req.guestName || uiText("Gast {0}", id.slice(0, 4)),
       color,
       role: ws.req.access.role,
       cursor: null,

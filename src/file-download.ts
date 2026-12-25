@@ -1,17 +1,18 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { BoardFile } from "./file-library.ts";
 
 export function validateFileDownload(files: Pick<BoardFile, "id" | "size">[]) {
   if (!files.length || files.length > 20)
-    throw new Error("Bitte 1 bis 20 Dateien auswählen.");
+    throw new Error(uiText("Bitte 1 bis 20 Dateien auswählen."));
   if (new Set(files.map((f) => f.id)).size !== files.length)
-    throw new Error("Die Auswahl enthält doppelte Einträge.");
+    throw new Error(uiText("Die Auswahl enthält doppelte Einträge."));
   if (
     files.some(
       (f) => !Number.isSafeInteger(Number(f.size)) || Number(f.size) < 0,
     ) ||
     files.reduce((n, f) => n + Number(f.size), 0) > 50 * 1024 * 1024
   )
-    throw new Error("Bitte höchstens 50 MB auswählen.");
+    throw new Error(uiText("Bitte höchstens 50 MB auswählen."));
 }
 
 /** Flat, portable names; never create paths or overwrite case-insensitive siblings. */
@@ -24,7 +25,7 @@ export function archiveNames(names: string[]) {
         .replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g, "_")
         .replace(/^[. ]+|[. ]+$/g, "")
         .slice(0, 180)
-        .replace(/[. ]+$/g, "") || "Datei";
+        .replace(/[. ]+$/g, "") || uiText("Datei");
     if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name))
       name = "_" + name;
     const dot = name.lastIndexOf("."),
@@ -72,7 +73,7 @@ export async function downloadArchive(
     total += blob.size;
     if (total > 50 * 1024 * 1024 || blob.size !== Number(file.size))
       throw new Error(
-        "Die Dateigröße hat sich geändert. Bitte die Dateiliste aktualisieren.",
+        uiText("Die Dateigröße hat sich geändert. Bitte die Dateiliste aktualisieren."),
       );
     const data = new Uint8Array(await blob.arrayBuffer());
     signal.throwIfAborted();

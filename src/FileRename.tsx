@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { fileNameParts, renamedFileName } from "../shared/file-names.mjs";
 import type { BoardFile } from "./file-library";
@@ -69,7 +70,7 @@ export function FileRename({
   return (
     <form
       className="file-rename"
-      aria-label="Datei umbenennen"
+      aria-label={uiText("Datei umbenennen")}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -84,30 +85,30 @@ export function FileRename({
     >
       {discard ? (
         <>
-          <h3>Umbenennung verwerfen?</h3>
+          <h3>{uiText("Umbenennung verwerfen?")}</h3>
           <p>
             {uncertain
-              ? "Ob der neue Name gespeichert wurde, ist noch unklar. Verwerfen schließt nur diesen Entwurf und macht keine Umbenennung rückgängig."
-              : "Dein neuer Dateiname wurde noch nicht gespeichert."}
+              ? uiText("Ob der neue Name gespeichert wurde, ist noch unklar. Verwerfen schließt nur diesen Entwurf und macht keine Umbenennung rückgängig.")
+              : uiText("Dein neuer Dateiname wurde noch nicht gespeichert.")}
           </p>
           <div className="file-actions">
             <button type="button" ref={keep} onClick={() => setDiscard(false)}>
-              Weiter bearbeiten
+              {uiText("Weiter bearbeiten")}
             </button>
             <button type="button" onClick={onCancel}>
-              Namensentwurf verwerfen
+              {uiText("Namensentwurf verwerfen")}
             </button>
           </div>
         </>
       ) : (
         <>
-          <h3>Datei umbenennen</h3>
+          <h3>{uiText("Datei umbenennen")}</h3>
           <p>
-            {uncertain ? "Zuletzt geladener Name:" : "Aktueller Name:"}{" "}
+            {uncertain ? uiText("Zuletzt geladener Name:") : uiText("Aktueller Name:")}{" "}
             <strong>{current?.name ?? file.name}</strong>
           </p>
           <label>
-            Name ohne Dateiendung
+            {uiText("Name ohne Dateiendung")}
             <input
               ref={input}
               value={stem}
@@ -119,11 +120,11 @@ export function FileRename({
           </label>
           <p id="file-rename-help">
             {parts.extension
-              ? `Die Endung ${parts.extension} bleibt erhalten.`
-              : "Diese Datei hat keine Endung. Sie bleibt ohne Endung."}{" "}
-            Maximal 180 Zeichen insgesamt; keine Pfad- oder Steuerzeichen.
+              ? uiText("Die Endung {0} bleibt erhalten.", parts.extension)
+              : uiText("Diese Datei hat keine Endung. Sie bleibt ohne Endung.")}{" "}
+            {uiText("Maximal 180 Zeichen insgesamt; keine Pfad- oder Steuerzeichen.")}
           </p>
-          {!loaded && <p role="status">Aktueller Dateistand wird geladen …</p>}
+          {!loaded && <p role="status">{uiText("Aktueller Dateistand wird geladen …")}</p>}
           {error && (
             <p role="alert" className="error">
               {error}
@@ -132,30 +133,28 @@ export function FileRename({
           {uncertain && (
             <div role="status">
               <p>
-                Die Umbenennung kann bereits gespeichert sein. Prüfe zuerst den
-                aktuellen Namen.
+                {uiText("Die Umbenennung kann bereits gespeichert sein. Prüfe zuerst den aktuellen Namen.")}
               </p>
               <button type="button" disabled={busy} onClick={onCheck}>
-                Gespeicherten Namen prüfen
+                {uiText("Gespeicherten Namen prüfen")}
               </button>
             </div>
           )}
           {name ? (
             <p>
-              Neuer Dateiname: <strong>{name}</strong>
+              {uiText("Neuer Dateiname:")} <strong>{name}</strong>
             </p>
           ) : (
             <p role="alert" className="error">
-              Bitte einen gültigen Namen ohne Pfad-, Sonder- oder Steuerzeichen
-              eingeben.
+              {uiText("Bitte einen gültigen Namen ohne Pfad-, Sonder- oder Steuerzeichen eingeben.")}
             </p>
           )}
           {stale && !uncertain && (
             <div role="alert">
               <p>
                 {current
-                  ? "Der Name wurde inzwischen geändert. Dein Entwurf bleibt hier erhalten. Lade den aktuellen Namen, bevor du weiterbearbeitest."
-                  : "Die Datei ist nicht mehr vorhanden. Sie kann nicht umbenannt werden."}
+                  ? uiText("Der Name wurde inzwischen geändert. Dein Entwurf bleibt hier erhalten. Lade den aktuellen Namen, bevor du weiterbearbeitest.")
+                  : uiText("Die Datei ist nicht mehr vorhanden. Sie kann nicht umbenannt werden.")}
               </p>
               {current && (
                 <button
@@ -163,22 +162,21 @@ export function FileRename({
                   disabled={busy}
                   onClick={() => onReload(current)}
                 >
-                  Aktuellen Namen laden
+                  {uiText("Aktuellen Namen laden")}
                 </button>
               )}
             </div>
           )}
           <div className="file-actions">
             <button type="button" disabled={busy} onClick={cancel}>
-              Umbenennen abbrechen
+              {uiText("Umbenennen abbrechen")}
             </button>
             <button type="submit" className="primary" disabled={!valid}>
-              Namen speichern
+              {uiText("Namen speichern")}
             </button>
           </div>
           <small>
-            Ändert den Dateinamen für alle im Board. Inhalt und vorhandene
-            Verwendungen bleiben erhalten.
+            {uiText("Ändert den Dateinamen für alle im Board. Inhalt und vorhandene Verwendungen bleiben erhalten.")}
           </small>
         </>
       )}

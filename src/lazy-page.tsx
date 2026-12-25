@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import {
   Component,
   lazy,
@@ -28,12 +29,11 @@ class ChunkBoundary extends Component<
     if (!this.state.failed) return this.props.children;
     return (
       <section className="admin-settings" role="alert">
-        <h2>Dieser Bereich konnte nicht geladen werden</h2>
+        <h2>{uiText("Dieser Bereich konnte nicht geladen werden")}</h2>
         <p>
-          Vermutlich wurde WiBo gerade aktualisiert oder die Verbindung ist
-          unterbrochen. Bitte die Seite neu laden.
+          {uiText("Vermutlich wurde WiBo gerade aktualisiert oder die Verbindung ist unterbrochen. Bitte die Seite neu laden.")}
         </p>
-        <button onClick={() => location.reload()}>Seite neu laden</button>
+        <button onClick={() => location.reload()}>{uiText("Seite neu laden")}</button>
       </section>
     );
   }
@@ -45,7 +45,7 @@ export function PageSuspense({ children }: { children: ReactNode }) {
       <Suspense
         fallback={
           <p className="page-loading" role="status">
-            Wird geladen …
+            {uiText("Wird geladen …")}
           </p>
         }
       >

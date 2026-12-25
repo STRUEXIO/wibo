@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { Drawing } from "./Drawing";
@@ -12,12 +13,12 @@ import {
   type ConnectionPatch,
 } from "./connection-format";
 
-const markerOptions = [
-  ["auto", "Automatisch"],
-  ["none", "Ohne"],
-  ["arrow", "Pfeil"],
-  ["circle", "Kreis"],
-  ["diamond", "Raute"],
+const markerOptions = () => [
+  ["auto", uiText("Automatisch")],
+  ["none", uiText("Ohne")],
+  ["arrow", uiText("Pfeil")],
+  ["circle", uiText("Kreis")],
+  ["diamond", uiText("Raute")],
 ];
 export default function ConnectionFormatDialog({
   items,
@@ -74,7 +75,7 @@ export default function ConnectionFormatDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Linien gestalten" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Linien gestalten")} busy={false} onClose={onClose}>
         <form
           className="text-format-form"
           onSubmit={(e) => {
@@ -89,20 +90,19 @@ export default function ConnectionFormatDialog({
         >
           <p>
             {items.length === 1
-              ? "Eine Verbindung ausgewählt."
-              : `${items.length} Verbindungen ausgewählt.`}{" "}
-            Nur geänderte Eigenschaften werden übernommen. Gemischte Werte
-            bleiben sonst erhalten.
+              ? uiText("Eine Verbindung ausgewählt.")
+              : uiText("{0} Verbindungen ausgewählt.", items.length)}{" "}
+            {uiText("Nur geänderte Eigenschaften werden übernommen. Gemischte Werte bleiben sonst erhalten.")}
           </p>
           <div className="text-format-fields">
             <label>
-              Linienbreite
+              {uiText("Linienbreite")}
               <input
                 type="number"
                 min={1}
                 max={12}
                 step={0.5}
-                placeholder="Gemischt"
+                placeholder={uiText("Gemischt")}
                 value={
                   Number.isNaN(values.strokeWidth)
                     ? ""
@@ -114,7 +114,7 @@ export default function ConnectionFormatDialog({
               />
             </label>
             <label>
-              Linienmuster
+              {uiText("Linienmuster")}
               <select
                 value={values.strokeStyle ?? ""}
                 onChange={(e) =>
@@ -125,24 +125,24 @@ export default function ConnectionFormatDialog({
                 }
               >
                 <option value="" disabled>
-                  Gemischt
+                  {uiText("Gemischt")}
                 </option>
-                <option value="solid">Durchgezogen</option>
-                <option value="dashed">Gestrichelt</option>
-                <option value="dotted">Gepunktet</option>
+                <option value="solid">{uiText("Durchgezogen")}</option>
+                <option value="dashed">{uiText("Gestrichelt")}</option>
+                <option value="dotted">{uiText("Gepunktet")}</option>
               </select>
             </label>
             {(["startMarker", "endMarker"] as const).map((key) => (
               <label key={key}>
-                {key === "startMarker" ? "Symbol am Start" : "Symbol am Ende"}
+                {key === "startMarker" ? uiText("Symbol am Start") : uiText("Symbol am Ende")}
                 <select
                   value={values[key] ?? ""}
                   onChange={(e) => change({ [key]: e.target.value })}
                 >
                   <option value="" disabled>
-                    Gemischt
+                    {uiText("Gemischt")}
                   </option>
-                  {markerOptions.map(([value, label]) => (
+                  {markerOptions().map(([value, label]) => (
                     <option key={value} value={value}>
                       {label}
                     </option>
@@ -152,19 +152,17 @@ export default function ConnectionFormatDialog({
             ))}
           </div>
           <small>
-            Automatisch: am Start ein Kreis bei einer Verankerung; am Ende eine
-            Spitze für Pfeile. Eigene Symbole gelten unabhängig von Ankern. Die
-            Konturfarbe stellst du in der Auswahlleiste ein.
+            {uiText("Automatisch: am Start ein Kreis bei einer Verankerung; am Ende eine Spitze für Pfeile. Eigene Symbole gelten unabhängig von Ankern. Die Konturfarbe stellst du in der Auswahlleiste ein.")}
           </small>
-          <section aria-label="Linienvorschau">
+          <section aria-label={uiText("Linienvorschau")}>
             <small>
-              Vorschau anhand der ersten Verbindung · Start links, Ende rechts
+              {uiText("Vorschau anhand der ersten Verbindung · Start links, Ende rechts")}
             </small>
             <svg
               className="connection-style-preview"
               viewBox="0 0 320 140"
               role="img"
-              aria-label="Vorschau der Liniengestaltung"
+              aria-label={uiText("Vorschau der Liniengestaltung")}
             >
               <g transform="translate(30,40)">
                 <Drawing item={preview} items={[preview]} boardId="" />
@@ -184,17 +182,17 @@ export default function ConnectionFormatDialog({
                 setError("");
               }}
             >
-              Standardgestaltung
+              {uiText("Standardgestaltung")}
             </button>
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               className="primary"
               type="submit"
               disabled={!!invalid || !Object.keys(patch).length}
             >
-              Übernehmen
+              {uiText("Übernehmen")}
             </button>
           </div>
         </form>

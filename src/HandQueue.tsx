@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Hand, Check, LocateFixed, X, CircleAlert } from "lucide-react";
 import { handQueue } from "../shared/hands.mjs";
@@ -89,21 +90,21 @@ export function HandQueue({
       {open && (
         <section
           className="hand-popover"
-          aria-label="Wortmeldungen im Workshop"
+          aria-label={uiText("Wortmeldungen im Workshop")}
         >
           <h3 ref={heading} tabIndex={-1}>
-            Wortmeldungen
+            {uiText("Wortmeldungen")}
           </h3>
           <div className="hand-position">
             <p role="status">
               {queue.length}{" "}
-              {queue.length === 1 ? "Hand gehoben" : "Hände gehoben"}
-              {own >= 0 ? ` · Deine Position: ${own + 1}` : ""}
+              {queue.length === 1 ? uiText("Hand gehoben") : uiText("Hände gehoben")}
+              {own >= 0 ? uiText(" · Deine Position: {0}", own + 1) : ""}
             </p>
             {own >= 0 && (
               <button
-                aria-label="Eigene Wortmeldung anzeigen"
-                title="Suche zurücksetzen und eigene Position anzeigen"
+                aria-label={uiText("Eigene Wortmeldung anzeigen")}
+                title={uiText("Suche zurücksetzen und eigene Position anzeigen")}
                 onClick={() => setLocating(true)}
               >
                 <LocateFixed size={18} />
@@ -111,18 +112,16 @@ export function HandQueue({
             )}
           </div>
           {!connected && (
-            <p>Offline. Nach Wiederverbindung bitte erneut melden.</p>
+            <p>{uiText("Offline. Nach Wiederverbindung bitte erneut melden.")}</p>
           )}
           {presence.handInterrupted && (
             <div className="hand-interruption">
               <p role="status">
-                Deine Wortmeldung wurde durch einen Verbindungsabbruch
-                unterbrochen. Wenn du noch sprechen möchtest, hebe nach der
-                Wiederverbindung die Hand erneut.
+                {uiText("Deine Wortmeldung wurde durch einen Verbindungsabbruch unterbrochen. Wenn du noch sprechen möchtest, hebe nach der Wiederverbindung die Hand erneut.")}
               </p>
               <button
-                aria-label="Hinweis zur unterbrochenen Wortmeldung schließen"
-                title="Hinweis schließen"
+                aria-label={uiText("Hinweis zur unterbrochenen Wortmeldung schließen")}
+                title={uiText("Hinweis schließen")}
                 onClick={() => {
                   presence.dismissHandInterruption();
                   (action.current?.disabled
@@ -146,10 +145,10 @@ export function HandQueue({
             }}
           >
             {presence.handPending
-              ? "Wird bestätigt …"
+              ? uiText("Wird bestätigt …")
               : own >= 0
-                ? "Hand senken"
-                : "Hand heben"}
+                ? uiText("Hand senken")
+                : uiText("Hand heben")}
           </button>
           {presence.handNotice && (
             <p role="alert" className="error">
@@ -167,8 +166,8 @@ export function HandQueue({
               <input
                 ref={search}
                 type="search"
-                aria-label="Wortmeldungen suchen"
-                placeholder="Name oder Position suchen"
+                aria-label={uiText("Wortmeldungen suchen")}
+                placeholder={uiText("Name oder Position suchen")}
                 maxLength={200}
                 value={query}
                 onChange={(e) => {
@@ -178,7 +177,7 @@ export function HandQueue({
               />
               {query && (
                 <button
-                  aria-label="Wortmeldungssuche zurücksetzen"
+                  aria-label={uiText("Wortmeldungssuche zurücksetzen")}
                   onClick={() => {
                     setQuery("");
                     setLimit(20);
@@ -192,11 +191,10 @@ export function HandQueue({
           )}
           {query && (
             <p role="status">
-              {entries.length} Treffer · Positionen in der gesamten
-              Warteschlange.
+              {entries.length} {uiText("Treffer · Positionen in der gesamten Warteschlange.")}
             </p>
           )}
-          <ol className="hand-list" aria-label="Reihenfolge der Wortmeldungen">
+          <ol className="hand-list" aria-label={uiText("Reihenfolge der Wortmeldungen")}>
             {entries.slice(0, limit).map(({ peer, position }) => (
               <li
                 key={peer.hand!.id}
@@ -212,8 +210,8 @@ export function HandQueue({
                 </strong>
                 {canModerate && peer.id !== presence.self && (
                   <button
-                    aria-label={`Wortmeldung von ${peer.name} abschließen`}
-                    title="Wortmeldung abschließen und Hand senken"
+                    aria-label={uiText("Wortmeldung von {0} abschließen", peer.name)}
+                    title={uiText("Wortmeldung abschließen und Hand senken")}
                     disabled={!connected || !!presence.handCompletionPending}
                     onClick={() => {
                       completing.current = peer.hand!.id;
@@ -226,30 +224,26 @@ export function HandQueue({
               </li>
             ))}
           </ol>
-          {!queue.length && <p>Noch keine Wortmeldung.</p>}
+          {!queue.length && <p>{uiText("Noch keine Wortmeldung.")}</p>}
           {!!queue.length && !entries.length && (
             <p>
-              Keine passende Wortmeldung. Die übrigen Hände bleiben in der
-              Warteschlange.
+              {uiText("Keine passende Wortmeldung. Die übrigen Hände bleiben in der Warteschlange.")}
             </p>
           )}
           {entries.length > limit && (
             <button onClick={() => setLimit((n) => n + 20)}>
-              Weitere Wortmeldungen anzeigen
+              {uiText("Weitere Wortmeldungen anzeigen")}
             </button>
           )}
           <small>
-            Die Reihenfolge gilt pro Verbindung. Deine Hand bleibt oben, bis du
-            sie senkst, die Moderation sie abschließt oder du die Verbindung
-            verlässt. Neu verbinden heißt erneut melden. Alle einschließlich
-            Gäste können sich melden.
+            {uiText("Die Reihenfolge gilt pro Verbindung. Deine Hand bleibt oben, bis du sie senkst, die Moderation sie abschließt oder du die Verbindung verlässt. Neu verbinden heißt erneut melden. Alle einschließlich Gäste können sich melden.")}
           </small>
         </section>
       )}
       <button
         ref={toggle}
         className={own >= 0 ? "hand-raised" : ""}
-        aria-label={`Wortmeldungen (${queue.length})${presence.handInterrupted ? " · Hinweis zum Verbindungsabbruch" : ""}`}
+        aria-label={uiText("Wortmeldungen ({0}){1}", queue.length, presence.handInterrupted ? uiText(" · Hinweis zum Verbindungsabbruch") : "")}
         aria-expanded={open}
         onClick={() => {
           presence.setFeedbackPanel(open ? null : "hands");
@@ -259,7 +253,7 @@ export function HandQueue({
         }}
       >
         <Hand size={18} />
-        <span>Wortmeldungen</span>
+        <span>{uiText("Wortmeldungen")}</span>
         {queue.length > 0 && <span className="hand-count">{queue.length}</span>}
         {presence.handInterrupted && (
           <CircleAlert size={18} aria-hidden="true" />

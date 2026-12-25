@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { labels } from "./geometry.ts";
 import type { Item } from "./model.ts";
 
@@ -16,9 +17,9 @@ export const emptyLayerFilter: LayerFilter = {
   selectedOnly: false,
 };
 export const lockLabels = {
-  none: "Frei bearbeiten",
-  position: "Nur verschieben",
-  all: "Vollständig gesperrt",
+  get none() { return uiText("Frei bearbeiten"); },
+  get position() { return uiText("Nur verschieben"); },
+  get all() { return uiText("Vollständig gesperrt"); },
 };
 export function layerTitle(item: Item) {
   return item.text.trim() || labels[item.type];
@@ -30,7 +31,7 @@ export function layerIndex(items: Item[]) {
     (a, b) => a.index.localeCompare(b.index) || a.id.localeCompare(b.id),
   ))
     for (const id of item.groupPath ?? [])
-      if (!names.has(id)) names.set(id, `Gruppe ${names.size + 1}`);
+      if (!names.has(id)) names.set(id, uiText("Gruppe {0}", names.size + 1));
   const ordered = items
     .filter((item) => !item.isDeleted)
     .sort((a, b) => (a.z ?? 0) - (b.z ?? 0) || a.index.localeCompare(b.index))
@@ -61,7 +62,7 @@ export function filterLayers(
 ) {
   const selectedIds = new Set(selected);
   const words = filter.query
-    .toLocaleLowerCase("de")
+    .toLocaleLowerCase(uiLocale())
     .trim()
     .split(/\s+/)
     .filter(Boolean);
@@ -82,7 +83,7 @@ export function filterLayers(
       ...(item.groupPath ?? []).map((id) => index.groups.get(id)?.name ?? ""),
     ]
       .join(" ")
-      .toLocaleLowerCase("de");
+      .toLocaleLowerCase(uiLocale());
     return words.every((word) => text.includes(word));
   });
 }

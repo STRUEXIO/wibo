@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { api } from "./api";
@@ -11,10 +12,10 @@ type Result = {
   skipped: Record<string, number>;
 };
 const skippedNames: Record<string, string> = {
-  embed: "eingebettete Inhalte",
-  document: "Dokumente",
-  connector: "Verbindungen ohne Ziel",
-  mindmap_node: "Mindmap-Knoten",
+  get embed() { return uiText("eingebettete Inhalte"); },
+  get document() { return uiText("Dokumente"); },
+  get connector() { return uiText("Verbindungen ohne Ziel"); },
+  get mindmap_node() { return uiText("Mindmap-Knoten"); },
 };
 
 /** Import a Miro board through Miro's API with a personal token. */
@@ -33,7 +34,7 @@ export function MiroImportDialog({
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
-    <Dialog title="Board aus Miro importieren" busy={busy} onClose={onClose}>
+    <Dialog title={uiText("Board aus Miro importieren")} busy={busy} onClose={onClose}>
       <form
         className="miro-import"
         onSubmit={(e) => {
@@ -55,11 +56,11 @@ export function MiroImportDialog({
                 .join(", ");
               onImported(
                 r.id,
-                `„${r.title}“ importiert: ${r.objects} Objekte, ${r.images} Bilder` +
+                uiText("„{0}“ importiert: {1} Objekte, {2} Bilder", r.title, r.objects, r.images) +
                   (r.missingImages
-                    ? ` (${r.missingImages} Bilder als Platzhalter)`
+                    ? uiText(" ({0} Bilder als Platzhalter)", r.missingImages)
                     : "") +
-                  (skipped ? `. Nicht übernommen: ${skipped}.` : "."),
+                  (skipped ? uiText(". Nicht übernommen: {0}.", skipped) : "."),
               );
             })
             .catch((err) => setError((err as Error).message))
@@ -67,12 +68,10 @@ export function MiroImportDialog({
         }}
       >
         <p className="muted">
-          Übernommen werden Notizzettel (mit Farbe), Texte, Formen, Rahmen,
-          Karten, Verbindungen mit Beschriftung und Bilder. Eingebettete
-          Inhalte, Kommentare und Abstimmungen bleiben in Miro.
+          {uiText("Übernommen werden Notizzettel (mit Farbe), Texte, Formen, Rahmen, Karten, Verbindungen mit Beschriftung und Bilder. Eingebettete Inhalte, Kommentare und Abstimmungen bleiben in Miro.")}
         </p>
         <label>
-          Link zum Miro-Board
+          {uiText("Link zum Miro-Board")}
           <input
             required
             value={board}
@@ -81,7 +80,7 @@ export function MiroImportDialog({
           />
         </label>
         <label>
-          Miro-Zugriffstoken
+          {uiText("Miro-Zugriffstoken")}
           <input
             required
             type="password"
@@ -90,28 +89,22 @@ export function MiroImportDialog({
             onChange={(e) => setToken(e.target.value)}
           />
           <small>
-            In Miro unter Profil → Einstellungen → Ihre Apps eine App anlegen,
-            Berechtigung <code>boards:read</code> wählen, „App installieren und
-            OAuth-Token abrufen“. Das Token wird nur für diesen Import verwendet
-            und nicht gespeichert.
+            {uiText("In Miro unter Profil → Einstellungen → Ihre Apps eine App anlegen, Berechtigung")} <code>boards:read</code> {uiText("wählen, „App installieren und OAuth-Token abrufen“. Das Token wird nur für diesen Import verwendet und nicht gespeichert.")}
           </small>
         </label>
         <label>
-          Titel in WiBo (optional)
+          {uiText("Titel in WiBo (optional)")}
           <input
             value={title}
             maxLength={120}
-            placeholder="Name aus Miro übernehmen"
+            placeholder={uiText("Name aus Miro übernehmen")}
             onChange={(e) => setTitle(e.target.value)}
           />
         </label>
         <details>
-          <summary>Aus Mural übernehmen</summary>
+          <summary>{uiText("Aus Mural übernehmen")}</summary>
           <p className="muted">
-            In Mural die Notizen als CSV exportieren und im Board über „+ →
-            Notizen aus Text / Tabelle“ (CSV) einfügen. Das ganze Mural lässt
-            sich zusätzlich als PDF exportieren und über „+ → PDF einfügen“ als
-            Hintergrund übernehmen.
+            {uiText("In Mural die Notizen als CSV exportieren und im Board über „+ → Notizen aus Text / Tabelle“ (CSV) einfügen. Das ganze Mural lässt sich zusätzlich als PDF exportieren und über „+ → PDF einfügen“ als Hintergrund übernehmen.")}
           </p>
         </details>
         {error && (
@@ -121,10 +114,10 @@ export function MiroImportDialog({
         )}
         <div className="actions">
           <button type="button" disabled={busy} onClick={onClose}>
-            Abbrechen
+            {uiText("Abbrechen")}
           </button>
           <button className="primary" disabled={busy}>
-            {busy ? "Wird importiert …" : "Importieren"}
+            {busy ? uiText("Wird importiert …") : uiText("Importieren")}
           </button>
         </div>
       </form>

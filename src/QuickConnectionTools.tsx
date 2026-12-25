@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { ArrowLeftRight, Unlink, Minus, CornerDownRight } from "lucide-react";
 import type { Item } from "./model";
@@ -9,12 +10,12 @@ import {
 import type { ConnectionPatch } from "./connection-format";
 import type { ConnectionAction } from "./connection-edit";
 
-const markers = [
-  ["auto", "Automatisch"],
-  ["none", "Ohne"],
-  ["arrow", "Pfeil"],
-  ["circle", "Kreis"],
-  ["diamond", "Raute"],
+const markers = () => [
+  ["auto", uiText("Automatisch")],
+  ["none", uiText("Ohne")],
+  ["arrow", uiText("Pfeil")],
+  ["circle", uiText("Kreis")],
+  ["diamond", uiText("Raute")],
 ] as const;
 const common = <T,>(values: T[]) =>
   values.every((value) => value === values[0]) ? values[0] : undefined;
@@ -93,19 +94,19 @@ export function QuickConnectionTools({
       <fieldset className="settings-fields" disabled={locked}>
         {(["startMarker", "endMarker"] as const).map((key) => {
           const value = common(styles.map((s) => s[key])),
-            label = key === "startMarker" ? "Start" : "Ende";
+            label = key === "startMarker" ? "Start" : uiText("Ende");
           return (
             <div key={key}>
               <span className="quick-section-label">
                 {label}
-                {value === undefined ? " · Gemischt" : ""}
+                {value === undefined ? uiText(" · Gemischt") : ""}
               </span>
               <div
                 className="marker-options"
                 role="group"
-                aria-label={`Symbol am ${label}`}
+                aria-label={uiText("Symbol am {0}", label)}
               >
-                {markers.map(([marker, name]) => (
+                {markers().map(([marker, name]) => (
                   <button
                     key={marker}
                     type="button"
@@ -122,13 +123,13 @@ export function QuickConnectionTools({
           );
         })}
         <span className="quick-section-label">
-          Linienführung{routing === undefined ? " · Gemischt" : ""}
+          {uiText("Linienführung")}{routing === undefined ? uiText(" · Gemischt") : ""}
         </span>
-        <div className="quick-text-row" role="group" aria-label="Linienführung">
+        <div className="quick-text-row" role="group" aria-label={uiText("Linienführung")}>
           <button
             type="button"
-            title="Gerade"
-            aria-label="Gerade"
+            title={uiText("Gerade")}
+            aria-label={uiText("Gerade")}
             aria-pressed={routing === "straight"}
             onClick={() => apply(() => onAction("straight"))}
           >
@@ -136,8 +137,8 @@ export function QuickConnectionTools({
           </button>
           <button
             type="button"
-            title="Rechtwinklig"
-            aria-label="Rechtwinklig"
+            title={uiText("Rechtwinklig")}
+            aria-label={uiText("Rechtwinklig")}
             aria-pressed={routing === "orthogonal"}
             onClick={() => apply(() => onAction("orthogonal"))}
           >
@@ -147,16 +148,16 @@ export function QuickConnectionTools({
         <div className="quick-text-row selection-text-actions">
           <button
             type="button"
-            title="Richtung umkehren"
-            aria-label="Richtung umkehren"
+            title={uiText("Richtung umkehren")}
+            aria-label={uiText("Richtung umkehren")}
             onClick={() => apply(() => onAction("reverse"))}
           >
             <ArrowLeftRight size={19} />
           </button>
           <button
             type="button"
-            title="Verankerungen lösen"
-            aria-label="Verankerungen lösen"
+            title={uiText("Verankerungen lösen")}
+            aria-label={uiText("Verankerungen lösen")}
             disabled={!items.some((i) => i.startBinding || i.endBinding)}
             onClick={() => apply(() => onAction("detach"))}
           >
@@ -165,11 +166,11 @@ export function QuickConnectionTools({
         </div>
       </fieldset>
       <small className="arrange-hint">
-        A: automatisch. Startkreis bei Verankerung; Endspitze bei Pfeilen.
+        {uiText("A: automatisch. Startkreis bei Verankerung; Endspitze bei Pfeilen.")}
       </small>
       {locked && (
         <small className="arrange-hint">
-          Auswahl enthält gesperrte Verbindungen.
+          {uiText("Auswahl enthält gesperrte Verbindungen.")}
         </small>
       )}
       {error && (

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { BoardFile } from "./file-library.ts";
 import { fileKind } from "./file-library.ts";
 import { requestWithDeadline } from "./save-status.ts";
@@ -19,11 +20,11 @@ export async function openSavedPdf(
     options.signal.throwIfAborted();
     if (!options.canOpen())
       throw new Error(
-        "PDF-Seiten können derzeit nicht eingefügt werden. Bitte Berechtigungen und laufende Bearbeitungen prüfen.",
+        uiText("PDF-Seiten können derzeit nicht eingefügt werden. Bitte Berechtigungen und laufende Bearbeitungen prüfen."),
       );
   };
   check();
-  if (!id) throw new Error("Bitte eine vorhandene PDF-Datei auswählen.");
+  if (!id) throw new Error(uiText("Bitte eine vorhandene PDF-Datei auswählen."));
   const files = await requestWithDeadline(
     options.list,
     options.signal,
@@ -31,11 +32,11 @@ export async function openSavedPdf(
   );
   check();
   if (!Array.isArray(files))
-    throw new Error("Die Dateiliste konnte nicht geprüft werden.");
+    throw new Error(uiText("Die Dateiliste konnte nicht geprüft werden."));
   const matches = files.filter((file) => file?.id === id);
   if (!matches.length)
     throw new Error(
-      "Die PDF-Datei ist nicht mehr vorhanden. Bitte die Dateiliste aktualisieren.",
+      uiText("Die PDF-Datei ist nicht mehr vorhanden. Bitte die Dateiliste aktualisieren."),
     );
   const file = matches[0];
   if (
@@ -47,7 +48,7 @@ export async function openSavedPdf(
     Number(file.size) > 5 * 1024 * 1024
   )
     throw new Error(
-      "Bitte eine gültige PDF-Datei mit höchstens 5 MB auswählen.",
+      uiText("Bitte eine gültige PDF-Datei mit höchstens 5 MB auswählen."),
     );
   const name = file.name,
     size = Number(file.size);
@@ -59,10 +60,10 @@ export async function openSavedPdf(
   check();
   if (blob.size !== size)
     throw new Error(
-      "Die PDF-Datei wurde nicht vollständig geladen. Bitte die Dateiliste aktualisieren und erneut versuchen.",
+      uiText("Die PDF-Datei wurde nicht vollständig geladen. Bitte die Dateiliste aktualisieren und erneut versuchen."),
     );
   if (!options.open(new File([blob], name, { type: "application/pdf" }), id))
     throw new Error(
-      "Die PDF-Seitenauswahl konnte noch nicht geöffnet werden. Bitte die laufende Bearbeitung abschließen und erneut versuchen.",
+      uiText("Die PDF-Seitenauswahl konnte noch nicht geöffnet werden. Bitte die laufende Bearbeitung abschließen und erneut versuchen."),
     );
 }

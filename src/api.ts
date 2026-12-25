@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 export const guestToken =
   new URLSearchParams(location.hash.slice(1)).get("guest") || "";
 export async function api<T = any>(
@@ -9,6 +10,7 @@ export async function api<T = any>(
   const response = await fetch("/api" + path, {
     method,
     headers: {
+      "Accept-Language": document.documentElement.lang,
       "Content-Type": "application/json",
       ...(guestToken ? { "X-Guest-Token": guestToken } : {}),
     },
@@ -17,7 +19,7 @@ export async function api<T = any>(
   });
   if (!response.ok) {
     const error = await response.json().catch(() => ({
-      error: "Anfrage fehlgeschlagen (" + response.status + ").",
+      error: uiText("Anfrage fehlgeschlagen (") + response.status + ").",
     }));
     throw Object.assign(new Error(error.error), {
       status: response.status,
@@ -31,10 +33,10 @@ export async function download(path: string, name: string) {
 }
 export async function loadBlob(path: string, signal?: AbortSignal) {
   const res = await fetch("/api" + path, {
-    headers: guestToken ? { "X-Guest-Token": guestToken } : {},
+    headers: { "Accept-Language": document.documentElement.lang, ...(guestToken ? { "X-Guest-Token": guestToken } : {}) },
     signal,
   });
-  if (!res.ok) throw new Error("Download nicht möglich.");
+  if (!res.ok) throw new Error(uiText("Download nicht möglich."));
   return res.blob();
 }
 export function saveBlob(blob: Blob, name: string) {

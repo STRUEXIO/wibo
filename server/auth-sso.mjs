@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomUUID } from "node:crypto";
 import { parseCookie, stringifySetCookie } from "cookie";
 import * as client from "openid-client";
@@ -13,7 +14,7 @@ const flowCookie = "wibo_oidc";
 export const oidcDefaults = {
   enabled: false,
   provider: "other",
-  label: "Mit Single Sign-on anmelden",
+  get label() { return uiText("Mit Single Sign-on anmelden"); },
   issuer: "",
   clientId: "",
   scopes: "openid email profile",
@@ -33,7 +34,7 @@ const settingsInput = z
       .trim()
       .max(300)
       .refine((v) => v === "" || /^https?:\/\/[^\s?#]+$/.test(v), {
-        message: "Issuer als Adresse wie https://login.example.org/… angeben.",
+        error: () => uiText("Issuer als Adresse wie https://login.example.org/… angeben."),
       }),
     clientId: z.string().trim().max(300),
     scopes: z
@@ -41,7 +42,7 @@ const settingsInput = z
       .trim()
       .max(300)
       .refine((v) => v.split(/\s+/).includes("openid"), {
-        message: "Die Scopes müssen „openid“ enthalten.",
+        error: () => uiText("Die Scopes müssen „openid“ enthalten."),
       }),
     autoCreate: z.boolean(),
     allowedDomains: z
@@ -52,7 +53,7 @@ const settingsInput = z
           .toLowerCase()
           .regex(
             /^[a-z0-9.-]+\.[a-z]{2,}$/,
-            "Domain wie „verband.de“ angeben.",
+            { error: () => uiText("Domain wie „verband.de“ angeben.") },
           ),
       )
       .max(20),
@@ -82,7 +83,7 @@ export async function resolveAccount(
   now = Date.now,
 ) {
   const sub = String(claims.sub || "");
-  if (!sub) fail("Der Anbieter hat keine Benutzerkennung geliefert.", 401);
+  if (!sub) fail(uiText("Der Anbieter hat keine Benutzerkennung geliefert."), 401);
   const linked = (
     await c.query(
       "SELECT u.* FROM user_identities i JOIN users u ON u.id=i.user_id WHERE i.issuer=$1 AND i.subject=$2",
@@ -181,7 +182,7 @@ export function registerSso(
   const admin = async (req, res, next) =>
     (await identity(req))?.admin
       ? next()
-      : res.status(403).json({ error: "Nur die Administration." });
+      : res.status(403).json({ error: uiText("Nur die Administration.") });
   const view = async () => {
     const { oidc, secret, revision } = await load();
     return { oidc, hasSecret: !!secret, revision, redirectUri };
@@ -218,19 +219,19 @@ export function registerSso(
       await c.query("SELECT id FROM account_guard WHERE id=1 FOR UPDATE");
       const actor = await identity(req, c);
       if (!actor?.admin)
-        fail("Administrationszugriff nicht mehr verfügbar.", 403);
+        fail(uiText("Administrationszugriff nicht mehr verfügbar."), 403);
       const current = (
         await c.query("SELECT * FROM auth_settings WHERE id=1 FOR UPDATE")
       ).rows[0];
       if (current.revision !== revision)
-        fail("Einstellungen wurden inzwischen geändert. Bitte neu laden.", 409);
+        fail(uiText("Einstellungen wurden inzwischen geändert. Bitte neu laden."), 409);
       const secret = clearSecret
         ? ""
         : clientSecret
           ? box.seal(clientSecret)
           : current.secret;
       if (input.enabled && (!input.issuer || !input.clientId))
-        fail("Issuer und Client-ID ergänzen.");
+        fail(uiText("Issuer und Client-ID ergänzen."));
       await c.query(
         "UPDATE auth_settings SET oidc=$1,secret=$2,revision=revision+1 WHERE id=1",
         [JSON.stringify(input), secret],
@@ -244,7 +245,7 @@ export function registerSso(
         await recordAudit(c, {
           action: "instance.auth",
           actor,
-          target: { id: "instance", name: "Instanz" },
+          target: { id: "instance", name: uiText("Instanz") },
           fields,
         });
       await c.query("COMMIT");
@@ -280,7 +281,7 @@ export function registerSso(
     } catch (error) {
       res.json({
         ok: false,
-        error: `Anmeldedienst nicht erreichbar oder keine OpenID-Konfiguration unter ${input.issuer}/.well-known/openid-configuration (${error.code || error.message}).`,
+        error: uiText("Anmeldedienst nicht erreichbar oder keine OpenID-Konfiguration unter {0}/.well-known/openid-configuration ({1}).", input.issuer, error.code || error.message),
       });
     }
   });
@@ -368,7 +369,7 @@ export function registerSso(
       issuer = config.serverMetadata().issuer;
     } catch (error) {
       console.error(
-        `SSO-Anmeldung fehlgeschlagen: ${error.code || error.message}`,
+        uiText("SSO-Anmeldung fehlgeschlagen: {0}", error.code || error.message),
       );
       return back(res, "provider");
     }

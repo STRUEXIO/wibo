@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useMemo, useState } from "react";
 import {
   Crosshair,
@@ -87,27 +88,27 @@ export function Layers({
       }}
     >
       <label className="layer-search">
-        Objekte suchen
+        {uiText("Objekte suchen")}
         <input
           type="search"
           value={filter.query}
-          placeholder="Text, Typ oder Gruppe …"
+          placeholder={uiText("Text, Typ oder Gruppe …")}
           onChange={(e) => change({ query: e.target.value })}
         />
       </label>
       <details className="layer-filter-section">
-        <summary>Filter{activeFilter ? " · aktiv" : ""}</summary>
+        <summary>Filter{activeFilter ? uiText(" · aktiv") : ""}</summary>
         <div className="layer-filters">
           <div className="layer-filter-pair">
             <label>
-              Objekttyp
+              {uiText("Objekttyp")}
               <select
                 value={filter.type}
                 onChange={(e) =>
                   change({ type: e.target.value as LayerFilter["type"] })
                 }
               >
-                <option value="">Alle Typen</option>
+                <option value="">{uiText("Alle Typen")}</option>
                 {Object.entries(labels).map(([type, label]) => (
                   <option key={type} value={type}>
                     {label}
@@ -116,15 +117,15 @@ export function Layers({
               </select>
             </label>
             <label>
-              Sperrstatus
+              {uiText("Sperrstatus")}
               <select
                 value={filter.lock}
                 onChange={(e) =>
                   change({ lock: e.target.value as LayerFilter["lock"] })
                 }
               >
-                <option value="">Alle Sperrmodi</option>
-                <option value="locked">Beide Sperrmodi</option>
+                <option value="">{uiText("Alle Sperrmodi")}</option>
+                <option value="locked">{uiText("Beide Sperrmodi")}</option>
                 {Object.entries(lockLabels).map(([lock, label]) => (
                   <option key={lock} value={lock}>
                     {label}
@@ -134,15 +135,15 @@ export function Layers({
             </label>
           </div>
           <label>
-            Gruppe
+            {uiText("Gruppe")}
             <select
               value={filter.group}
               onChange={(e) => change({ group: e.target.value })}
             >
-              <option value="">Alle Gruppen und Einzelelemente</option>
+              <option value="">{uiText("Alle Gruppen und Einzelelemente")}</option>
               {filter.group && !group && (
                 <option value={filter.group}>
-                  Gruppe nicht mehr vorhanden
+                  {uiText("Gruppe nicht mehr vorhanden")}
                 </option>
               )}
               {[...index.groups].map(([id, value]) => (
@@ -158,33 +159,33 @@ export function Layers({
               checked={filter.selectedOnly}
               onChange={(e) => change({ selectedOnly: e.target.checked })}
             />
-            Nur ausgewählte Objekte
+            {uiText("Nur ausgewählte Objekte")}
           </label>
           {activeFilter && (
             <button onClick={() => change(emptyLayerFilter)}>
-              Filter zurücksetzen
+              {uiText("Filter zurücksetzen")}
             </button>
           )}
         </div>
       </details>
       <p className="layer-result-count" role="status">
-        {matches.length} von {index.ordered.length} Objekten · {totalSelected}{" "}
-        ausgewählt
+        {matches.length} {uiText("von")} {index.ordered.length} {uiText("Objekten ·")} {totalSelected}{" "}
+        {uiText("ausgewählt")}
         {totalSelected > visibleSelected
-          ? ` (${totalSelected - visibleSelected} außerhalb des Filters)`
+          ? uiText(" ({0} außerhalb des Filters)", totalSelected - visibleSelected)
           : ""}
       </p>
       <div className="layer-selection-tools">
         <button
           aria-pressed={multiple}
-          title="Mehrere Objekte ohne Umschalttaste auswählen"
+          title={uiText("Mehrere Objekte ohne Umschalttaste auswählen")}
           onClick={() => onMultipleChange(!multiple)}
         >
-          <ListChecks size={18} /> Mehrfachauswahl
+          <ListChecks size={18} /> {uiText("Mehrfachauswahl")}
         </button>
         <button
-          aria-label="Auswahl aufheben"
-          title="Auswahl aufheben"
+          aria-label={uiText("Auswahl aufheben")}
+          title={uiText("Auswahl aufheben")}
           disabled={!totalSelected}
           onClick={() => onSelect([], false)}
         >
@@ -195,8 +196,8 @@ export function Layers({
         <div className="layer-order">
           <span>
             {totalSelected === 1
-              ? "Ausgewähltes Objekt anordnen"
-              : `Alle ${totalSelected} ausgewählten Objekte anordnen`}
+              ? uiText("Ausgewähltes Objekt anordnen")
+              : uiText("Alle {0} ausgewählten Objekte anordnen", totalSelected)}
           </span>
           <StackOrder
             disabled={
@@ -219,21 +220,20 @@ export function Layers({
             )
           }
         >
-          Gesamte {group.name} auswählen ({group.items.length})
+          {uiText("Gesamte")} {group.name} {uiText("auswählen (")}{group.items.length})
         </button>
       )}
       <small>
-        Oben liegt vorne. Gruppenbestandteile einzeln auswählen; Umschalt oder
-        Strg/⌘ ergänzt die Auswahl.
+        {uiText("Oben liegt vorne. Gruppenbestandteile einzeln auswählen; Umschalt oder Strg/⌘ ergänzt die Auswahl.")}
       </small>
       {!matches.length && (
         <p>
           {index.ordered.length
-            ? "Keine passenden Objekte. Passe die Filter an."
-            : "Noch keine Objekte auf diesem Board."}
+            ? uiText("Keine passenden Objekte. Passe die Filter an.")
+            : uiText("Noch keine Objekte auf diesem Board.")}
         </p>
       )}
-      <ul className="layer-list" aria-label="Objekte von vorne nach hinten">
+      <ul className="layer-list" aria-label={uiText("Objekte von vorne nach hinten")}>
         {matches.slice(0, limit).map((item) => {
           const title = layerTitle(item);
           return (
@@ -293,14 +293,14 @@ export function Layers({
                 </button>
                 <button
                   className="layer-focus"
-                  aria-label={"Auf Board zeigen: " + title}
-                  title="Auf Board zeigen"
+                  aria-label={uiText("Auf Board zeigen: ") + title}
+                  title={uiText("Auf Board zeigen")}
                   onClick={() => onFocus(item)}
                 >
                   <Crosshair size={18} />
                 </button>
                 <ActionMenu
-                  label={"Objektaktionen: " + title}
+                  label={uiText("Objektaktionen: ") + title}
                   icon={
                     item.lock === "all" ? (
                       <LockKeyhole size={18} />
@@ -322,12 +322,12 @@ export function Layers({
                     />
                   )}
                   <button onClick={() => onLink(item)}>
-                    <Link2 size={18} /> Link zu diesem Element
+                    <Link2 size={18} /> {uiText("Link zu diesem Element")}
                   </button>
                 </ActionMenu>
               </div>
               {!!item.groupPath?.length && (
-                <div className="layer-group-path" aria-label="Gruppenpfad">
+                <div className="layer-group-path" aria-label={uiText("Gruppenpfad")}>
                   {item.groupPath.map((id) => (
                     <button
                       key={id}
@@ -348,8 +348,8 @@ export function Layers({
           className="layer-load-more"
           onClick={() => setLimit((current) => current + 100)}
         >
-          Weitere {Math.min(100, matches.length - limit)} anzeigen (
-          {Math.min(limit, matches.length)} von {matches.length})
+          {uiText("Weitere")} {Math.min(100, matches.length - limit)} {uiText("anzeigen (")}
+          {Math.min(limit, matches.length)} {uiText("von")} {matches.length})
         </button>
       )}
     </div>

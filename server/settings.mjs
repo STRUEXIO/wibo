@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { z } from "zod";
 import {
   createHash,
@@ -117,7 +118,7 @@ export function registerSettings(
       ? next()
       : res
           .status(403)
-          .json({ error: "Nur die Administration darf Einstellungen ändern." });
+          .json({ error: uiText("Nur die Administration darf Einstellungen ändern.") });
   app.get("/api/appearance", async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.json((await read()).appearance);
@@ -133,12 +134,12 @@ export function registerSettings(
       await c.query("SELECT id FROM account_guard WHERE id=1 FOR UPDATE");
       const actor = await identity(req, c);
       if (!actor?.admin)
-        fail("Administrationszugriff nicht mehr verfügbar.", 403);
+        fail(uiText("Administrationszugriff nicht mehr verfügbar."), 403);
       const current = (
         await c.query("SELECT * FROM instance_settings WHERE id=1 FOR UPDATE")
       ).rows[0];
       if (current.revision !== expected)
-        fail("Einstellungen wurden inzwischen geändert. Bitte neu laden.", 409);
+        fail(uiText("Einstellungen wurden inzwischen geändert. Bitte neu laden."), 409);
       if (field === "smtp") {
         if (values.password === undefined)
           values.password = current.smtp.password || "";
@@ -146,7 +147,7 @@ export function registerSettings(
           values.enabled &&
           (!values.host || !values.from || (values.user && !values.password))
         )
-          fail("SMTP-Server, Absender und gegebenenfalls Passwort ergänzen.");
+          fail(uiText("SMTP-Server, Absender und gegebenenfalls Passwort ergänzen."));
       }
       await c.query(
         `UPDATE instance_settings SET ${field}=$1,revision=revision+1 WHERE id=1`,
@@ -163,7 +164,7 @@ export function registerSettings(
         await recordAudit(c, {
           action: `instance.${field}`,
           actor,
-          target: { id: "instance", name: "Instanz" },
+          target: { id: "instance", name: uiText("Instanz") },
           fields,
         });
       const result = safe(await read(c));
@@ -182,10 +183,10 @@ export function registerSettings(
       if (
         !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(input.logo)
       )
-        fail("Logo als PNG, JPEG oder WebP hochladen.");
+        fail(uiText("Logo als PNG, JPEG oder WebP hochladen."));
       const bytes = Buffer.from(input.logo.split(",")[1], "base64");
       if (bytes.length > 512000)
-        fail("Das Logo darf höchstens 500 KB groß sein.");
+        fail(uiText("Das Logo darf höchstens 500 KB groß sein."));
       const normalized = await prepareImage(bytes);
       input.logo =
         "data:image/webp;base64," +
@@ -204,7 +205,7 @@ export function registerSettings(
     res.json(await update(req, "appearance", input, revision));
   });
   app.put("/api/admin/smtp", needUser, admin, async (req, res) => {
-    if (demoMode) fail("In der Demo ist der Mailversand gesperrt.", 403);
+    if (demoMode) fail(uiText("In der Demo ist der Mailversand gesperrt."), 403);
     const { revision, password, clearPassword, ...input } = smtpInput.parse(
       req.body,
     );
@@ -216,9 +217,9 @@ export function registerSettings(
     res.json(await update(req, "smtp", input, revision));
   });
   async function send(to, subject, text, messageId) {
-    if (demoMode) fail("In der Demo ist der Mailversand gesperrt.", 403);
+    if (demoMode) fail(uiText("In der Demo ist der Mailversand gesperrt."), 403);
     const { smtp } = await read();
-    if (!smtp.enabled) fail("Mailversand ist noch nicht eingerichtet.");
+    if (!smtp.enabled) fail(uiText("Mailversand ist noch nicht eingerichtet."));
     let transporter,
       deadline,
       socket,
@@ -282,7 +283,7 @@ export function registerSettings(
     } catch (error) {
       throw Object.assign(
         new Error(
-          "Mail konnte nicht versendet werden. SMTP-Einstellungen und Erreichbarkeit prüfen.",
+          uiText("Mail konnte nicht versendet werden. SMTP-Einstellungen und Erreichbarkeit prüfen."),
         ),
         {
           status: 422,
@@ -310,8 +311,8 @@ export function registerSettings(
         .parse(req.body);
       await send(
         to,
-        "WiBo · SMTP-Test",
-        "Der Mailversand deiner WiBo-Instanz funktioniert.",
+        uiText("WiBo · SMTP-Test"),
+        uiText("Der Mailversand deiner WiBo-Instanz funktioniert."),
       );
       res.json({ ok: true });
     },

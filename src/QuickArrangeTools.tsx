@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useMemo, useState } from "react";
 import {
   AlignStartVertical,
@@ -84,17 +85,17 @@ export function QuickArrangeTools({
     <div className="quick-arrange-tools">
       {selected.length > 1 && (
         <>
-          <span className="quick-section-label">Ausrichten</span>
-          <div className="arrange-grid" role="group" aria-label="Ausrichten">
+          <span className="quick-section-label">{uiText("Ausrichten")}</span>
+          <div className="arrange-grid" role="group" aria-label={uiText("Ausrichten")}>
             {(
               ["left", "center", "right", "top", "middle", "bottom"] as const
             ).map(layoutButton)}
           </div>
-          <span className="quick-section-label">Abstände</span>
+          <span className="quick-section-label">{uiText("Abstände")}</span>
           <div
             className="quick-text-row"
             role="group"
-            aria-label="Abstände verteilen"
+            aria-label={uiText("Abstände verteilen")}
           >
             {layoutButton("horizontal")}
             {layoutButton("vertical")}
@@ -102,16 +103,16 @@ export function QuickArrangeTools({
           {(availability.alignReason || availability.distributeReason) && (
             <small className="arrange-hint">
               {availability.alignReason ||
-                "Gleiche Abstände benötigen mindestens drei unabhängige Objekte oder Gruppen."}
+                uiText("Gleiche Abstände benötigen mindestens drei unabhängige Objekte oder Gruppen.")}
             </small>
           )}
         </>
       )}
-      <span className="quick-section-label">Ebenen</span>
+      <span className="quick-section-label">{uiText("Ebenen")}</span>
       <div
         className="quick-text-row"
         role="group"
-        aria-label="Ebenenreihenfolge"
+        aria-label={uiText("Ebenenreihenfolge")}
       >
         {(Object.keys(stackActions) as StackAction[]).map((action) => {
           const Icon = orderIcons[action];

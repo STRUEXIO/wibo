@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   Activity,
@@ -42,7 +43,7 @@ function duration(seconds: number) {
   const d = Math.floor(seconds / 86400),
     h = Math.floor((seconds % 86400) / 3600),
     m = Math.floor((seconds % 3600) / 60);
-  return d ? `${d} Tg. ${h} Std.` : h ? `${h} Std. ${m} Min.` : `${m} Min.`;
+  return d ? uiText("{0} Tg. {1} Std.", d, h) : h ? uiText("{0} Std. {1} Min.", h, m) : uiText("{0} Min.", m);
 }
 type Cleanup = {
   checkedAt: number;
@@ -74,7 +75,7 @@ function StorageCard({
   if (!storage) return null;
   const quota = storage.teamQuotaBytes;
   async function run(dryRun: boolean) {
-    setBusy(dryRun ? "Prüfe …" : "Räume auf …");
+    setBusy(dryRun ? uiText("Prüfe …") : uiText("Räume auf …"));
     setError("");
     try {
       const value = await api<Cleanup>("/admin/storage/cleanup", "POST", {
@@ -92,14 +93,14 @@ function StorageCard({
   return (
     <article className="settings-card">
       <h2>
-        <HardDrive size={20} aria-hidden="true" /> Speicher der Teams
+        <HardDrive size={20} aria-hidden="true" /> {uiText("Speicher der Teams")}
       </h2>
       <p>
         {quota
-          ? `Kontingent je Team: ${size(quota)}. Uploads darüber werden mit einem Hinweis abgelehnt.`
-          : "Kein Kontingent je Team gesetzt (WIBO_TEAM_STORAGE_MB)."}{" "}
+          ? uiText("Kontingent je Team: {0}. Uploads darüber werden mit einem Hinweis abgelehnt.", size(quota))
+          : uiText("Kein Kontingent je Team gesetzt (WIBO_TEAM_STORAGE_MB).")}{" "}
         {storage.reserveBytes
-          ? `Uploads stoppen, wenn weniger als ${size(storage.reserveBytes)} frei wären.`
+          ? uiText("Uploads stoppen, wenn weniger als {0} frei wären.", size(storage.reserveBytes))
           : ""}
       </p>
       {storage.teams.length > 0 && (
@@ -109,38 +110,35 @@ function StorageCard({
             return (
               <div key={team.id}>
                 <dt>
-                  {near && <AlertTriangle size={14} aria-label="Fast voll" />}{" "}
+                  {near && <AlertTriangle size={14} aria-label={uiText("Fast voll")} />}{" "}
                   {team.name}
                 </dt>
                 <dd>
                   {size(team.bytes)}
-                  {quota ? ` von ${size(quota)}` : ""}
+                  {quota ? uiText(" von {0}", size(quota)) : ""}
                 </dd>
               </div>
             );
           })}
         </dl>
       )}
-      <h3>Nicht mehr benötigte Dateien</h3>
+      <h3>{uiText("Nicht mehr benötigte Dateien")}</h3>
       <p>
-        Dateien, die kein Board, keine Vorlage und kein gespeicherter Stand mehr
-        verwendet, werden täglich um 04:15 Uhr entfernt – frühestens zwei Tage
-        nachdem sie frei geworden sind, damit laufende Sicherungen vollständig
-        bleiben.
+        {uiText("Dateien, die kein Board, keine Vorlage und kein gespeicherter Stand mehr verwendet, werden täglich um 04:15 Uhr entfernt – frühestens zwei Tage nachdem sie frei geworden sind, damit laufende Sicherungen vollständig bleiben.")}
       </p>
       {shown && (
         <p role="status">
-          {shown.dryRun ? "Prüfung" : "Letzter Lauf"}{" "}
-          {new Date(shown.checkedAt).toLocaleString("de-DE")}: {shown.orphans}{" "}
-          ungenutzt ({size(shown.orphanBytes)}),{" "}
+          {shown.dryRun ? uiText("Prüfung") : uiText("Letzter Lauf")}{" "}
+          {new Date(shown.checkedAt).toLocaleString(uiLocale())}: {shown.orphans}{" "}
+          {uiText("ungenutzt (")}{size(shown.orphanBytes)}),{" "}
           {shown.dryRun
-            ? `davon ${shown.waiting} noch in der Wartezeit`
-            : `${shown.removed} entfernt (${size(shown.removedBytes)}), ${shown.waiting} warten noch`}
+            ? uiText("davon {0} noch in der Wartezeit", shown.waiting)
+            : uiText("{0} entfernt ({1}), {2} warten noch", shown.removed, size(shown.removedBytes), shown.waiting)}
           .
         </p>
       )}
       {storage.cleanup.error && (
-        <p className="error">Letzter Fehler: {storage.cleanup.error}</p>
+        <p className="error">{uiText("Letzter Fehler:")} {storage.cleanup.error}</p>
       )}
       {error && (
         <p className="error" role="alert">
@@ -149,10 +147,10 @@ function StorageCard({
       )}
       <div className="system-actions">
         <button disabled={!!busy} onClick={() => void run(true)}>
-          Prüfen
+          {uiText("Prüfen")}
         </button>
         <button disabled={!!busy} onClick={() => void run(false)}>
-          Jetzt aufräumen
+          {uiText("Jetzt aufräumen")}
         </button>
         {busy && <span role="status">{busy}</span>}
       </div>
@@ -178,30 +176,30 @@ type Backup = {
   };
 };
 const when = (iso: string) =>
-  new Date(iso).toLocaleString("de-DE", {
+  new Date(iso).toLocaleString(uiLocale(), {
     dateStyle: "medium",
     timeStyle: "short",
   });
 function BackupCard({ backup }: { backup?: Backup }) {
   let headline: string, detail: string;
   if (!backup?.configured) {
-    headline = "Nicht eingerichtet";
+    headline = uiText("Nicht eingerichtet");
     detail =
-      "Diese Instanz hat keinen automatischen Sicherungsdienst. Die Compose-Vorlage ab WiBo 0.4 enthält ihn; alternativ manuell sichern (siehe Betriebsanleitung).";
+      uiText("Diese Instanz hat keinen automatischen Sicherungsdienst. Die Compose-Vorlage ab WiBo 0.4 enthält ihn; alternativ manuell sichern (siehe Betriebsanleitung).");
   } else if (backup.pending) {
-    headline = "Erste Sicherung läuft";
+    headline = uiText("Erste Sicherung läuft");
     detail =
-      "Der Sicherungsdienst ist eingerichtet, hat aber noch keine Sicherung abgeschlossen.";
+      uiText("Der Sicherungsdienst ist eingerichtet, hat aber noch keine Sicherung abgeschlossen.");
   } else if (backup.ok) {
-    headline = "Aktuell";
-    detail = `Täglich um ${backup.schedule} Uhr, Aufbewahrung ${backup.keepDays} Tage, ${backup.count} Sicherung(en) vorhanden.`;
+    headline = uiText("Aktuell");
+    detail = uiText("Täglich um {0} Uhr, Aufbewahrung {1} Tage, {2} Sicherung(en) vorhanden.", backup.schedule, backup.keepDays, backup.count);
   } else if (backup.error) {
-    headline = "Letzte Sicherung fehlgeschlagen";
-    detail = `${backup.error} Details stehen im Log des Containers „backup“.`;
+    headline = uiText("Letzte Sicherung fehlgeschlagen");
+    detail = uiText("{0} Details stehen im Log des Containers „backup“.", backup.error);
   } else {
-    headline = "Überfällig";
+    headline = uiText("Überfällig");
     detail =
-      "Seit über 26 Stunden wurde keine Sicherung abgeschlossen. Läuft der Container „backup“?";
+      uiText("Seit über 26 Stunden wurde keine Sicherung abgeschlossen. Läuft der Container „backup“?");
   }
   const healthy =
     backup?.configured &&
@@ -210,7 +208,7 @@ function BackupCard({ backup }: { backup?: Backup }) {
   return (
     <article className="settings-card" data-state={healthy ? "ok" : "warning"}>
       <h2>
-        <Archive size={20} aria-hidden="true" /> Automatische Sicherung
+        <Archive size={20} aria-hidden="true" /> {uiText("Automatische Sicherung")}
       </h2>
       <strong>
         {healthy ? null : <AlertTriangle size={16} aria-hidden="true" />}{" "}
@@ -219,7 +217,7 @@ function BackupCard({ backup }: { backup?: Backup }) {
       <p>{detail}</p>
       {backup?.lastSuccess && (
         <p>
-          Letzte erfolgreiche Sicherung: {when(backup.lastSuccess.time)} ·{" "}
+          {uiText("Letzte erfolgreiche Sicherung:")} {when(backup.lastSuccess.time)} ·{" "}
           {size(backup.lastSuccess.bytes)}
         </p>
       )}
@@ -228,17 +226,15 @@ function BackupCard({ backup }: { backup?: Backup }) {
           {backup.offsite.problem && (
             <AlertTriangle size={16} aria-hidden="true" />
           )}{" "}
-          Externe Sicherung:{" "}
+          {uiText("Externe Sicherung:")}{" "}
           {backup.offsite.problem
-            ? backup.offsite.error || "Übertragung überfällig"
-            : `zuletzt übertragen ${backup.offsite.lastSuccess ? new Date(backup.offsite.lastSuccess).toLocaleString("de-DE") : "noch nie"}`}
+            ? backup.offsite.error || uiText("Übertragung überfällig")
+            : uiText("zuletzt übertragen {0}", backup.offsite.lastSuccess ? new Date(backup.offsite.lastSuccess).toLocaleString(uiLocale()) : uiText("noch nie"))}
         </p>
       ) : (
         backup?.configured && (
           <p className="muted">
-            Sicherungen liegen im Volume „wibo-backups“ auf demselben Server.
-            Für echte Ausfallsicherheit unter „Externe Sicherung“ einen
-            S3-Speicher einrichten.
+            {uiText("Sicherungen liegen im Volume „wibo-backups“ auf demselben Server. Für echte Ausfallsicherheit unter „Externe Sicherung“ einen S3-Speicher einrichten.")}
           </p>
         )
       )}
@@ -252,12 +248,12 @@ function size(bytes: number) {
     bytes /= 1024;
     unit++;
   }
-  return `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: unit ? 1 : 0 }).format(bytes)} ${units[unit]}`;
+  return `${new Intl.NumberFormat(uiLocale(), { maximumFractionDigits: unit ? 1 : 0 }).format(bytes)} ${units[unit]}`;
 }
 const labels = {
-  attachments: "Boarddateien",
-  templates: "Vorlagenbilder",
-  versions: "Bilder gespeicherter Stände",
+  get attachments() { return uiText("Boarddateien"); },
+  get templates() { return uiText("Vorlagenbilder"); },
+  get versions() { return uiText("Bilder gespeicherter Stände"); },
 };
 
 export function SystemStatus() {
@@ -311,7 +307,7 @@ export function SystemStatus() {
     >
       <div className="system-heading">
         <h1 id="system-title">
-          <Activity aria-hidden="true" /> Systemstatus
+          <Activity aria-hidden="true" /> {uiText("Systemstatus")}
         </h1>
         <button
           ref={refreshButton}
@@ -320,25 +316,25 @@ export function SystemStatus() {
             void refresh();
           }}
           disabled={loading}
-          aria-label="Systemstatus aktualisieren"
+          aria-label={uiText("Systemstatus aktualisieren")}
         >
-          <RefreshCw size={18} aria-hidden="true" /> Aktualisieren
+          <RefreshCw size={18} aria-hidden="true" /> {uiText("Aktualisieren")}
         </button>
       </div>
-      <p>Version und Betriebsbereitschaft dieser WiBo-Instanz.</p>
+      <p>{uiText("Version und Betriebsbereitschaft dieser WiBo-Instanz.")}</p>
       <div role="status" aria-live="polite">
         {loading
-          ? "Status wird geprüft …"
+          ? uiText("Status wird geprüft …")
           : snapshot
-            ? `Zuletzt geprüft: ${new Date(snapshot.checkedAt).toLocaleString("de-DE")}`
-            : "Noch kein Prüfstand verfügbar."}
+            ? uiText("Zuletzt geprüft: {0}", new Date(snapshot.checkedAt).toLocaleString(uiLocale()))
+            : uiText("Noch kein Prüfstand verfügbar.")}
       </div>
       {error && (
         <p className="error" role="alert">
           {error}{" "}
           {snapshot
-            ? "Der angezeigte Stand stammt aus der letzten erfolgreichen Abfrage."
-            : "Bitte erneut aktualisieren."}
+            ? uiText("Der angezeigte Stand stammt aus der letzten erfolgreichen Abfrage.")
+            : uiText("Bitte erneut aktualisieren.")}
         </p>
       )}
       {snapshot && (
@@ -351,42 +347,42 @@ export function SystemStatus() {
             )}
             <div>
               <strong>
-                {snapshot.ready ? "Betriebsbereit" : "Betrieb eingeschränkt"}
+                {snapshot.ready ? uiText("Betriebsbereit") : uiText("Betrieb eingeschränkt")}
               </strong>
               <p>
                 WiBo {snapshot.version}
                 {snapshot.schema &&
-                  ` · Datenbankschema ${snapshot.schema.version}`}
+                  uiText(" · Datenbankschema {0}", snapshot.schema.version)}
               </p>
             </div>
           </div>
           <div className="system-checks">
             <article className="settings-card">
               <h2>
-                <Database size={20} aria-hidden="true" /> Datenbank
+                <Database size={20} aria-hidden="true" /> {uiText("Datenbank")}
               </h2>
               <strong>
-                {snapshot.database.ok ? "Erreichbar" : "Nicht erreichbar"}
+                {snapshot.database.ok ? uiText("Erreichbar") : uiText("Nicht erreichbar")}
               </strong>
-              <p>Verbindung zur Datenbank geprüft.</p>
+              <p>{uiText("Verbindung zur Datenbank geprüft.")}</p>
             </article>
             <article className="settings-card">
               <h2>
-                <HardDrive size={20} aria-hidden="true" /> Dateiablage
+                <HardDrive size={20} aria-hidden="true" /> {uiText("Dateiablage")}
               </h2>
               <strong>
                 {!snapshot.files.configured
-                  ? "Datenbankablage"
+                  ? uiText("Datenbankablage")
                   : snapshot.files.ok
-                    ? "Lesen und Schreiben möglich"
-                    : "Lesen oder Schreiben fehlgeschlagen"}
+                    ? uiText("Lesen und Schreiben möglich")
+                    : uiText("Lesen oder Schreiben fehlgeschlagen")}
               </strong>
               <p>
                 {!snapshot.files.configured
-                  ? "Diese Instanz verwendet kein separates Dateivolume."
+                  ? uiText("Diese Instanz verwendet kein separates Dateivolume.")
                   : snapshot.files.ok
-                    ? "Eine temporäre Prüfdatei wurde geschrieben, gelesen und entfernt."
-                    : "Volume-Einbindung, Dateirechte und freien Speicherplatz prüfen. Weitere Hinweise stehen in den Container-Logs."}
+                    ? uiText("Eine temporäre Prüfdatei wurde geschrieben, gelesen und entfernt.")
+                    : uiText("Volume-Einbindung, Dateirechte und freien Speicherplatz prüfen. Weitere Hinweise stehen in den Container-Logs.")}
               </p>
             </article>
           </div>
@@ -399,23 +395,19 @@ export function SystemStatus() {
                 {snapshot.disk?.low && (
                   <AlertTriangle size={20} aria-hidden="true" />
                 )}{" "}
-                Freier Speicherplatz
+                {uiText("Freier Speicherplatz")}
               </h2>
               {snapshot.disk?.low && (
                 <p className="error">
-                  Speicherplatz wird knapp (Warnschwelle{" "}
-                  {size(snapshot.disk.thresholdBytes || 0)}). Alle Admins
-                  erhalten eine Mail.
+                  {uiText("Speicherplatz wird knapp (Warnschwelle")}{" "}
+                  {size(snapshot.disk.thresholdBytes || 0)}{uiText("). Alle Admins erhalten eine Mail.")}
                 </p>
               )}
               <p>
-                <strong>{size(snapshot.files.capacity.freeBytes)}</strong> frei
-                von {size(snapshot.files.capacity.totalBytes)}
+                <strong>{size(snapshot.files.capacity.freeBytes)}</strong> {uiText("frei von")} {size(snapshot.files.capacity.totalBytes)}
               </p>
               <p>
-                Werte des Datenträgers hinter der Dateiablage. Andere
-                Anwendungen können denselben Speicher nutzen; dies ist keine
-                WiBo-Speicherquote.
+                {uiText("Werte des Datenträgers hinter der Dateiablage. Andere Anwendungen können denselben Speicher nutzen; dies ist keine WiBo-Speicherquote.")}
               </p>
             </article>
           )}
@@ -425,35 +417,34 @@ export function SystemStatus() {
               data-state={snapshot.mail?.failed ? "warning" : "ok"}
             >
               <h2>
-                <Activity size={20} aria-hidden="true" /> Betrieb
+                <Activity size={20} aria-hidden="true" /> {uiText("Betrieb")}
               </h2>
               <dl className="system-usage">
                 <div>
-                  <dt>Läuft seit</dt>
+                  <dt>{uiText("Läuft seit")}</dt>
                   <dd>{duration(snapshot.process.uptimeSeconds)}</dd>
                 </div>
                 <div>
-                  <dt>Arbeitsspeicher der App</dt>
+                  <dt>{uiText("Arbeitsspeicher der App")}</dt>
                   <dd>{size(snapshot.process.rssBytes)}</dd>
                 </div>
                 <div>
-                  <dt>Live-Verbindungen</dt>
+                  <dt>{uiText("Live-Verbindungen")}</dt>
                   <dd>{snapshot.process.liveConnections}</dd>
                 </div>
                 {snapshot.mail && (
                   <div>
-                    <dt>Mails (7 Tage)</dt>
+                    <dt>{uiText("Mails (7 Tage)")}</dt>
                     <dd>
-                      {snapshot.mail.sent} gesendet · {snapshot.mail.queued}{" "}
-                      wartend · {snapshot.mail.failed} fehlgeschlagen
+                      {snapshot.mail.sent} {uiText("gesendet ·")} {snapshot.mail.queued}{" "}
+                      {uiText("wartend ·")} {snapshot.mail.failed} {uiText("fehlgeschlagen")}
                     </dd>
                   </div>
                 )}
               </dl>
               {!!snapshot.mail?.failed && (
                 <p className="error">
-                  Es gibt fehlgeschlagene Mails. Unter Mailausgang Ursache
-                  prüfen und Mailversand testen.
+                  {uiText("Es gibt fehlgeschlagene Mails. Unter Mailausgang Ursache prüfen und Mailversand testen.")}
                 </p>
               )}
             </article>
@@ -464,27 +455,23 @@ export function SystemStatus() {
             onChanged={() => void refresh()}
           />
           <article className="settings-card">
-            <h2>Gespeicherte Dateiverweise</h2>
+            <h2>{uiText("Gespeicherte Dateiverweise")}</h2>
             <dl className="system-usage">
               {snapshot.usage.map((item) => (
                 <div key={item.kind}>
                   <dt>{labels[item.kind]}</dt>
                   <dd>
-                    {item.count.toLocaleString("de-DE")} · {size(item.bytes)}
+                    {item.count.toLocaleString(uiLocale())} · {size(item.bytes)}
                   </dd>
                 </div>
               ))}
             </dl>
             <p>
-              Mehrfach verwendete Inhalte zählen hier pro Verweis. Gleiche
-              Inhalte können sich eine Datei teilen; nicht mehr referenzierte
-              Dateien sind nicht mitgezählt.
+              {uiText("Mehrfach verwendete Inhalte zählen hier pro Verweis. Gleiche Inhalte können sich eine Datei teilen; nicht mehr referenzierte Dateien sind nicht mitgezählt.")}
             </p>
           </article>
           <p className="muted">
-            Betriebsprüfungen werden höchstens alle zehn Sekunden wiederholt.
-            Sie ersetzen weder eine vollständige Dateiprüfung noch eine
-            Sicherung.
+            {uiText("Betriebsprüfungen werden höchstens alle zehn Sekunden wiederholt. Sie ersetzen weder eine vollständige Dateiprüfung noch eine Sicherung.")}
           </p>
         </>
       )}

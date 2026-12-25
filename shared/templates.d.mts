@@ -38,3 +38,4 @@ export const builtinTemplates: (Omit<
   "objectCount" | "imageCount" | "revision"
 > & { scene: Scene })[];
 export const templateCategories: Record<string, string>;
+export function createBuiltinTemplates(): typeof builtinTemplates;

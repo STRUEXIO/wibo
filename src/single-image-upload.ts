@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { confirmedImage, validateImageBatch } from "./image-import.ts";
 import { uploadFailure } from "./file-upload.ts";
 import { requestWithDeadline } from "./save-status.ts";
@@ -20,11 +21,11 @@ export async function singleImageUpload<
     const asset = await requestWithDeadline(
       async (signal) => {
         if (!options.canUpload())
-          throw new Error("Die Rechte zum Bildimport fehlen.");
+          throw new Error(uiText("Die Rechte zum Bildimport fehlen."));
         const data = await options.read(file, signal);
         signal.throwIfAborted();
         if (!options.canUpload())
-          throw new Error("Die Rechte zum Bildimport haben sich geändert.");
+          throw new Error(uiText("Die Rechte zum Bildimport haben sich geändert."));
         sent = true;
         return confirmedImage(await options.send(file, data, signal));
       },
@@ -66,12 +67,12 @@ export function readImageData(
         !result.startsWith("data:") ||
         !result.includes(",")
       )
-        reject(new Error("Datei konnte nicht gelesen werden."));
+        reject(new Error(uiText("Datei konnte nicht gelesen werden.")));
       else resolve(result.slice(result.indexOf(",") + 1));
     };
     reader.onerror = reader.onabort = () => {
       cleanup();
-      reject(new Error("Datei konnte nicht gelesen werden."));
+      reject(new Error(uiText("Datei konnte nicht gelesen werden.")));
     };
     signal.addEventListener("abort", cancel, { once: true });
     try {

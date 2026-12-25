@@ -1,3 +1,4 @@
+import { uiLocale } from "../shared/i18n.mjs";
 import type { BoardSummary, Project } from "../shared/organization.mjs";
 export type LibraryView = {
   query: string;
@@ -16,7 +17,7 @@ export const defaultLibraryView: LibraryView = {
   limit: 20,
 };
 const normalize = (s: string) =>
-  s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("de-DE");
+  s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(uiLocale());
 export function filterBoards(
   boards: BoardSummary[],
   projects: Project[],
@@ -24,7 +25,7 @@ export function filterBoards(
 ) {
   const terms = normalize(view.query).trim().split(/\s+/).filter(Boolean),
     names = new Map(projects.map((p) => [p.id, p.title]));
-  const collator = new Intl.Collator("de", {
+  const collator = new Intl.Collator(uiLocale(), {
     numeric: true,
     sensitivity: "base",
   });

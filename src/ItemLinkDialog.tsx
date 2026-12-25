@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import type { Item } from "./model";
@@ -33,7 +34,7 @@ export default function ItemLinkDialog({
       onPaste={(e) => e.stopPropagation()}
     >
       <Dialog
-        title={readOnly ? "Link am Element" : "Element verlinken"}
+        title={readOnly ? uiText("Link am Element") : uiText("Element verlinken")}
         busy={false}
         onClose={onClose}
       >
@@ -65,20 +66,19 @@ export default function ItemLinkDialog({
                 rel="noopener noreferrer"
                 referrerPolicy="no-referrer"
               >
-                Gespeicherten Link öffnen ↗
+                {uiText("Gespeicherten Link öffnen ↗")}
               </a>
-              <small>Öffnet die Adresse in einem neuen Tab.</small>
+              <small>{uiText("Öffnet die Adresse in einem neuen Tab.")}</small>
             </div>
           )}
           {readOnly ? (
             <p>
-              Der Link kann mit deinem aktuellen Zugriff oder bei diesem
-              Sperrmodus nicht geändert werden.
+              {uiText("Der Link kann mit deinem aktuellen Zugriff oder bei diesem Sperrmodus nicht geändert werden.")}
             </p>
           ) : (
             <>
               <label>
-                Webadresse
+                {uiText("Webadresse")}
                 <input
                   type="url"
                   maxLength={2048}
@@ -93,9 +93,7 @@ export default function ItemLinkDialog({
                 />
               </label>
               <small>
-                Vollständige HTTP-/HTTPS-Adresse. Der Link wird mit dem Board
-                geteilt; Zugriffsrechte der Zielseite gelten weiterhin. Text und
-                Position des Elements bleiben erhalten.
+                {uiText("Vollständige HTTP-/HTTPS-Adresse. Der Link wird mit dem Board geteilt; Zugriffsrechte der Zielseite gelten weiterhin. Text und Position des Elements bleiben erhalten.")}
               </small>
               {stored && (
                 <button
@@ -105,14 +103,14 @@ export default function ItemLinkDialog({
                     setError("");
                   }}
                 >
-                  Link entfernen
+                  {uiText("Link entfernen")}
                 </button>
               )}
               {!issue && value !== (item.link ?? "") && (
                 <p className="item-link-change">
                   {link
-                    ? `Neues Ziel: ${link}`
-                    : "Der Link wird beim Speichern entfernt."}
+                    ? uiText("Neues Ziel: {0}", link)
+                    : uiText("Der Link wird beim Speichern entfernt.")}
                 </p>
               )}
             </>
@@ -124,7 +122,7 @@ export default function ItemLinkDialog({
           )}
           <div className="actions">
             <button type="button" onClick={onClose}>
-              {readOnly ? "Schließen" : "Abbrechen"}
+              {readOnly ? uiText("Schließen") : uiText("Abbrechen")}
             </button>
             {!readOnly && (
               <button
@@ -132,7 +130,7 @@ export default function ItemLinkDialog({
                 className="primary"
                 disabled={!!issue || link === item.link}
               >
-                Speichern
+                {uiText("Speichern")}
               </button>
             )}
           </div>

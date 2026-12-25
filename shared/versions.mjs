@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 import { sceneSchema } from "./scene-schema.mjs";
 const fail = (message, status = 422) => {
   throw Object.assign(new Error(message), { status });
@@ -6,15 +7,15 @@ export function versionScene(input) {
   const scene = sceneSchema.parse(input),
     elements = scene.elements.filter((i) => !i.isDeleted);
   if (new Set(elements.map((i) => i.id)).size !== elements.length)
-    fail("Der Stand enthält doppelte Objektkennungen.");
+    fail(uiText("Der Stand enthält doppelte Objektkennungen."));
   if (
     new Set(elements.filter((i) => i.assetId).map((i) => i.assetId)).size > 40
   )
     fail(
-      "Ein gespeicherter Stand darf höchstens 40 unterschiedliche Dateien enthalten.",
+      uiText("Ein gespeicherter Stand darf höchstens 40 unterschiedliche Dateien enthalten."),
     );
   if (new TextEncoder().encode(JSON.stringify(elements)).length > 12000000)
-    fail("Die Objekte dieses Stands überschreiten 12 MB.");
+    fail(uiText("Die Objekte dieses Stands überschreiten 12 MB."));
   const ids = new Set(elements.map((i) => i.id));
   return {
     elements: elements.map((i) => ({
@@ -36,7 +37,7 @@ export function copyVersionScene(input, assets, makeId) {
   return sceneSchema.parse({
     elements: source.elements.map((i) => {
       if (i.assetId && !assets.has(i.assetId))
-        fail("Eine Datei des gespeicherten Stands fehlt.", 409);
+        fail(uiText("Eine Datei des gespeicherten Stands fehlt."), 409);
       return {
         ...i,
         id: ids.get(i.id),

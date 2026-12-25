@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { validateImageBatch } from "./image-import.ts";
 import { validateUploadBatch } from "./file-upload.ts";
 type DropFile = { name: string; size: number; type?: string };
@@ -20,15 +21,15 @@ export function boardFileDrop<T extends DropFile>(transfer: {
       entry = item.webkitGetAsEntry?.();
     } catch {
       throw new Error(
-        "Die Dateiauswahl konnte nicht gelesen werden. Bitte „Bild einfügen“ verwenden.",
+        uiText("Die Dateiauswahl konnte nicht gelesen werden. Bitte „Bild einfügen“ verwenden."),
       );
     }
     if (entry?.isDirectory)
-      throw new Error("Bitte einzelne Dateien ziehen, keine Ordner.");
+      throw new Error(uiText("Bitte einzelne Dateien ziehen, keine Ordner."));
   }
   if (entries.length && entries.length !== files.length)
     throw new Error(
-      "Nicht alle Dateien konnten gelesen werden. Bitte die Auswahl erneut über „Bild einfügen“ öffnen.",
+      uiText("Nicht alle Dateien konnten gelesen werden. Bitte die Auswahl erneut über „Bild einfügen“ öffnen."),
     );
   validateUploadBatch(files);
   const pdf = files.filter(
@@ -37,9 +38,9 @@ export function boardFileDrop<T extends DropFile>(transfer: {
   if (pdf.length) {
     if (files.length !== 1)
       throw new Error(
-        "Eine PDF bitte einzeln ziehen. Mehrere Bilder können gemeinsam importiert werden.",
+        uiText("Eine PDF bitte einzeln ziehen. Mehrere Bilder können gemeinsam importiert werden."),
       );
-    if (!files[0].size) throw new Error("Die PDF-Datei ist leer.");
+    if (!files[0].size) throw new Error(uiText("Die PDF-Datei ist leer."));
     return { kind: "pdf" as const, file: files[0] };
   }
   validateImageBatch(files);

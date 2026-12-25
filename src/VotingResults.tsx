@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import type { Item } from "./model";
 import type { VotingResult } from "../shared/voting.mjs";
@@ -26,12 +27,10 @@ export function VotingResults({
   return (
     <div className="voting-result-view">
       <p>
-        {total} {total === 1 ? "Punkt" : "Punkte"} insgesamt · Gleichstände
-        haben denselben Rang. Rang und Punktanteil beziehen sich immer auf die
-        ganze Runde.
+        {total} {total === 1 ? uiText("Punkt") : uiText("Punkte")} {uiText("insgesamt · Gleichstände haben denselben Rang. Rang und Punktanteil beziehen sich immer auf die ganze Runde.")}
       </p>
       <label>
-        Ergebnisse durchsuchen
+        {uiText("Ergebnisse durchsuchen")}
         <input
           type="search"
           maxLength={200}
@@ -40,24 +39,24 @@ export function VotingResults({
         />
       </label>
       <label>
-        Ergebnisfilter
+        {uiText("Ergebnisfilter")}
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value as ResultFilter)}
         >
-          <option value="all">Alle Vorschläge ({round.results.length})</option>
+          <option value="all">{uiText("Alle Vorschläge (")}{round.results.length})</option>
           <option value="points">
-            Mit Punkten ({round.results.filter((row) => row.count > 0).length})
+            {uiText("Mit Punkten (")}{round.results.filter((row) => row.count > 0).length})
           </option>
           <option value="zero">
-            Ohne Punkte ({round.results.filter((row) => row.count === 0).length}
+            {uiText("Ohne Punkte (")}{round.results.filter((row) => row.count === 0).length}
             )
           </option>
         </select>
       </label>
       <p role="status">
-        Angezeigt: {Math.min(limit, results.length)} / {results.length} ·{" "}
-        {round.results.length} Vorschläge insgesamt
+        {uiText("Angezeigt:")} {Math.min(limit, results.length)} / {results.length} ·{" "}
+        {round.results.length} {uiText("Vorschläge insgesamt")}
       </p>
       {(query || filter !== "all") && (
         <button
@@ -66,10 +65,10 @@ export function VotingResults({
             setFilter("all");
           }}
         >
-          Ergebnisfilter zurücksetzen
+          {uiText("Ergebnisfilter zurücksetzen")}
         </button>
       )}
-      <ol className="voting-results" aria-label="Abstimmungsergebnisse">
+      <ol className="voting-results" aria-label={uiText("Abstimmungsergebnisse")}>
         {results.slice(0, limit).map((row) => {
           const item = items.find(
             (item) => item.id === row.id && !item.isDeleted,
@@ -81,34 +80,34 @@ export function VotingResults({
                   {row.rank}. {row.label}
                 </strong>
                 <b>
-                  {row.count} {row.count === 1 ? "Punkt" : "Punkte"}
+                  {row.count} {row.count === 1 ? uiText("Punkt") : uiText("Punkte")}
                 </b>
               </div>
               <small>
-                {row.share.toLocaleString("de-DE", {
+                {row.share.toLocaleString(uiLocale(), {
                   maximumFractionDigits: 1,
                 })}{" "}
-                % aller vergebenen Punkte
+                {uiText("% aller vergebenen Punkte")}
               </small>
               <meter
                 min={0}
                 max={max}
                 value={row.count}
-                aria-label={`Punkte für ${row.label}`}
+                aria-label={uiText("Punkte für {0}", row.label)}
               />
               <button disabled={!item} onClick={() => item && onLocate(item)}>
-                {item ? "Objekt anzeigen" : "Objekt entfernt"}
+                {item ? uiText("Objekt anzeigen") : uiText("Objekt entfernt")}
               </button>
             </li>
           );
         })}
       </ol>
       {!results.length && (
-        <p>Keine passenden Ergebnisse. Suche oder Filter ändern.</p>
+        <p>{uiText("Keine passenden Ergebnisse. Suche oder Filter ändern.")}</p>
       )}
       {results.length > limit && (
         <button onClick={() => setLimit((value) => value + 20)}>
-          Weitere Ergebnisse anzeigen
+          {uiText("Weitere Ergebnisse anzeigen")}
         </button>
       )}
       <button
@@ -120,21 +119,18 @@ export function VotingResults({
               new Blob([file.text], { type: "text/csv;charset=utf-8" }),
               file.name,
             );
-            setNotice(`Download gestartet: ${file.name}`);
+            setNotice(uiText("Download gestartet: {0}", file.name));
           } catch {
             setNotice(
-              "Das Ergebnis konnte nicht heruntergeladen werden. Bitte erneut versuchen.",
+              uiText("Das Ergebnis konnte nicht heruntergeladen werden. Bitte erneut versuchen."),
             );
           }
         }}
       >
-        Gesamtes Ergebnis als CSV
+        {uiText("Gesamtes Ergebnis als CSV")}
       </button>
       <small>
-        Alle {round.results.length} Vorschläge einschließlich Nullwerten und der
-        beim Start gespeicherten Beschriftungen. UTF-8, Semikolon, eine Zeile
-        pro Vorschlag; Formelzeichen werden als Text geschützt. Keine
-        Einzelstimmen oder Namen der Abstimmenden.
+        {uiText("Alle")} {round.results.length} {uiText("Vorschläge einschließlich Nullwerten und der beim Start gespeicherten Beschriftungen. UTF-8, Semikolon, eine Zeile pro Vorschlag; Formelzeichen werden als Text geschützt. Keine Einzelstimmen oder Namen der Abstimmenden.")}
       </small>
       {notice && <p role="status">{notice}</p>}
     </div>

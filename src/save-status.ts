@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 export type ConnectionState = "connecting" | "online" | "offline";
 export type SaveFeedback = {
   phase: "idle" | "pending" | "saving" | "failed";
@@ -7,15 +8,15 @@ export type SaveFeedback = {
   retryDelay?: number;
 };
 export function saveLabel(state: SaveFeedback, connection: ConnectionState) {
-  if (state.phase === "saving") return "Speichert …";
-  if (state.phase === "failed") return "Nicht gespeichert";
-  if (state.phase === "pending") return "Änderungen noch nicht gespeichert";
+  if (state.phase === "saving") return uiText("Speichert …");
+  if (state.phase === "failed") return uiText("Nicht gespeichert");
+  if (state.phase === "pending") return uiText("Änderungen noch nicht gespeichert");
   if (connection === "offline")
     return state.lastSavedAt
-      ? "Gespeichert · Live-Verbindung unterbrochen"
-      : "Live-Verbindung unterbrochen";
-  if (connection === "connecting") return "Verbinden …";
-  return state.lastSavedAt ? "Gespeichert" : "Verbunden";
+      ? uiText("Gespeichert · Live-Verbindung unterbrochen")
+      : uiText("Live-Verbindung unterbrochen");
+  if (connection === "connecting") return uiText("Verbinden …");
+  return state.lastSavedAt ? uiText("Gespeichert") : uiText("Verbunden");
 }
 export function saveFailure(error: unknown, attempt: number) {
   const status = (error as { status?: number } | null)?.status;
@@ -34,10 +35,10 @@ export function saveFailure(error: unknown, attempt: number) {
     retryDelay: blocked ? undefined : delay,
     issue:
       error instanceof TypeError
-        ? "Der Server ist momentan nicht erreichbar."
+        ? uiText("Der Server ist momentan nicht erreichbar.")
         : error instanceof Error
           ? error.message
-          : "Die Speicherung ist fehlgeschlagen.",
+          : uiText("Die Speicherung ist fehlgeschlagen."),
   };
 }
 
@@ -60,7 +61,7 @@ export async function requestWithDeadline<T>(
         onAbort = () =>
           abort(
             signal?.reason ??
-              new DOMException("Anfrage abgebrochen.", "AbortError"),
+              new DOMException(uiText("Anfrage abgebrochen."), "AbortError"),
           );
         if (signal?.aborted) {
           onAbort();
@@ -71,7 +72,7 @@ export async function requestWithDeadline<T>(
           () =>
             abort(
               new Error(
-                "Die Anfrage hat zu lange gedauert. Bitte die Verbindung prüfen.",
+                uiText("Die Anfrage hat zu lange gedauert. Bitte die Verbindung prüfen."),
               ),
             ),
           timeoutMs,

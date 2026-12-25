@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import {
@@ -68,12 +69,12 @@ export function CreateResourceDialog({
     <Dialog
       title={
         discard
-          ? "Eingaben verwerfen?"
+          ? uiText("Eingaben verwerfen?")
           : kind === "user"
-            ? "Konto anlegen"
+            ? uiText("Konto anlegen")
             : kind === "team"
-              ? "Neues Team"
-              : "Neues Board"
+              ? uiText("Neues Team")
+              : uiText("Neues Board")
       }
       busy={busy}
       onClose={discard ? () => setDiscard(false) : close}
@@ -81,8 +82,7 @@ export function CreateResourceDialog({
       {discard ? (
         <>
           <p>
-            Die Eingaben in diesem Dialog gehen verloren. Andere offene
-            Einstellungsentwürfe bleiben erhalten.
+            {uiText("Die Eingaben in diesem Dialog gehen verloren. Andere offene Einstellungsentwürfe bleiben erhalten.")}
           </p>
           <div className="actions">
             <button
@@ -90,10 +90,10 @@ export function CreateResourceDialog({
               disabled={busy}
               onClick={() => setDiscard(false)}
             >
-              Weiter bearbeiten
+              {uiText("Weiter bearbeiten")}
             </button>
             <button disabled={busy} onClick={onClose}>
-              Verwerfen und schließen
+              {uiText("Verwerfen und schließen")}
             </button>
           </div>
         </>
@@ -114,7 +114,7 @@ export function CreateResourceDialog({
                 setUncertain(unknown);
                 setError(
                   unknown
-                    ? "Die Anlage konnte nicht bestätigt werden. Bitte schließe den Dialog und prüfe die Liste, bevor du erneut anlegst."
+                    ? uiText("Die Anlage konnte nicht bestätigt werden. Bitte schließe den Dialog und prüfe die Liste, bevor du erneut anlegst.")
                     : (e as Error).message,
                 );
               }
@@ -126,10 +126,10 @@ export function CreateResourceDialog({
         >
           <p>
             {kind === "user"
-              ? "Das neue Konto erhält die Instanzrolle Mitglied. Teamzugriff wird anschließend über die Teammitglieder vergeben. Es wird keine Einladungsmail versendet."
+              ? uiText("Das neue Konto erhält die Instanzrolle Mitglied. Teamzugriff wird anschließend über die Teammitglieder vergeben. Es wird keine Einladungsmail versendet.")
               : kind === "team"
-                ? "Du wirst Besitzer des neuen Teams und kannst anschließend Mitglieder hinzufügen."
-                : "Alle Teammitglieder erhalten entsprechend ihrer Teamrolle Zugriff auf dieses Board."}
+                ? uiText("Du wirst Besitzer des neuen Teams und kannst anschließend Mitglieder hinzufügen.")
+                : uiText("Alle Teammitglieder erhalten entsprechend ihrer Teamrolle Zugriff auf dieses Board.")}
           </p>
           {error && (
             <p className="error" role="alert">
@@ -138,7 +138,7 @@ export function CreateResourceDialog({
           )}
           <fieldset className="settings-fields" disabled={busy || uncertain}>
             <label>
-              {kind === "board" ? "Board-Titel" : "Name"}
+              {kind === "board" ? uiText("Board-Titel") : uiText("Name")}
               <input
                 ref={field}
                 value={draft.name}
@@ -147,7 +147,7 @@ export function CreateResourceDialog({
                 autoComplete={kind === "user" ? "off" : undefined}
                 placeholder={
                   kind === "board"
-                    ? "z. B. Ideen für unser Sommerfest"
+                    ? uiText("z. B. Ideen für unser Sommerfest")
                     : undefined
                 }
                 onChange={(e) => setDraft({ ...draft, name: e.target.value })}
@@ -155,14 +155,14 @@ export function CreateResourceDialog({
             </label>
             {kind === "board" && (
               <label>
-                Projekt
+                {uiText("Projekt")}
                 <select
                   value={draft.projectId}
                   onChange={(e) =>
                     setDraft({ ...draft, projectId: e.target.value })
                   }
                 >
-                  <option value="">Ohne Projekt</option>
+                  <option value="">{uiText("Ohne Projekt")}</option>
                   {projects.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.title}
@@ -170,14 +170,14 @@ export function CreateResourceDialog({
                   ))}
                 </select>
                 <small>
-                  Projekte ordnen Boards und ändern keine Zugriffsrechte.
+                  {uiText("Projekte ordnen Boards und ändern keine Zugriffsrechte.")}
                 </small>
               </label>
             )}
             {kind === "user" && (
               <>
                 <label>
-                  E-Mail
+                  {uiText("E-Mail")}
                   <input
                     type="email"
                     required
@@ -190,7 +190,7 @@ export function CreateResourceDialog({
                   />
                 </label>
                 <label>
-                  Startpasswort
+                  {uiText("Startpasswort")}
                   <input
                     type="password"
                     required
@@ -203,8 +203,7 @@ export function CreateResourceDialog({
                     }
                   />
                   <small>
-                    12 bis 128 Zeichen. Das Konto kann das Passwort unter „Mein
-                    Konto“ ändern.
+                    {uiText("12 bis 128 Zeichen. Das Konto kann das Passwort unter „Mein Konto“ ändern.")}
                   </small>
                 </label>
               </>
@@ -216,19 +215,19 @@ export function CreateResourceDialog({
               disabled={busy}
               onClick={uncertain ? onClose : close}
             >
-              {uncertain ? "Schließen und Liste prüfen" : "Abbrechen"}
+              {uncertain ? uiText("Schließen und Liste prüfen") : uiText("Abbrechen")}
             </button>
             <button
               className="primary"
               disabled={busy || uncertain || !draft.name.trim()}
             >
               {busy
-                ? "Wird angelegt …"
+                ? uiText("Wird angelegt …")
                 : kind === "user"
-                  ? "Konto anlegen"
+                  ? uiText("Konto anlegen")
                   : kind === "team"
-                    ? "Team anlegen"
-                    : "Board anlegen"}
+                    ? uiText("Team anlegen")
+                    : uiText("Board anlegen")}
             </button>
           </div>
         </form>

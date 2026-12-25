@@ -1,6 +1,7 @@
+import { uiText } from "../shared/i18n.mjs";
 export class FeatureLoadError extends Error {
   constructor(cause: unknown) {
-    super("Die Funktion konnte nicht geladen werden.", { cause });
+    super(uiText("Die Funktion konnte nicht geladen werden."), { cause });
     this.name = "FeatureLoadError";
   }
 }
@@ -30,11 +31,11 @@ export type RecoveryState = {
 };
 export function reloadBlocker(state: RecoveryState, failedFeature: string) {
   if (state.busy || state.saving)
-    return "Eine Bearbeitung, Übertragung oder Speicherung läuft noch. Bitte zuerst abschließen und danach erneut wählen.";
+    return uiText("Eine Bearbeitung, Übertragung oder Speicherung läuft noch. Bitte zuerst abschließen und danach erneut wählen.");
   if (state.commentDrafts)
-    return "Es gibt ungesendete Kommentarentwürfe. Bitte zum Board zurückkehren und diese zuerst senden oder leeren.";
+    return uiText("Es gibt ungesendete Kommentarentwürfe. Bitte zum Board zurückkehren und diese zuerst senden oder leeren.");
   if (state.drafts.some((id) => id !== failedFeature))
-    return "Eine andere Bearbeitung ist noch offen. Bitte zuerst zum Board zurückkehren und sie abschließen.";
+    return uiText("Eine andere Bearbeitung ist noch offen. Bitte zuerst zum Board zurückkehren und sie abschließen.");
   return undefined;
 }
 
@@ -51,7 +52,7 @@ export async function prepareFeatureReload(
     const saved = await flush();
     if (saved !== true)
       throw new Error(
-        "Die Boardänderungen konnten noch nicht bestätigt werden. Das Board bleibt geöffnet; bitte Verbindung prüfen und später erneut versuchen.",
+        uiText("Die Boardänderungen konnten noch nicht bestätigt werden. Das Board bleibt geöffnet; bitte Verbindung prüfen und später erneut versuchen."),
       );
   }
   const latest = read(),
@@ -59,6 +60,6 @@ export async function prepareFeatureReload(
   if (lateBlocker) throw new Error(lateBlocker);
   if (latest.dirty)
     throw new Error(
-      "Es gibt noch ungespeicherte Boardänderungen. Bitte kurz warten und erneut versuchen.",
+      uiText("Es gibt noch ungespeicherte Boardänderungen. Bitte kurz warten und erneut versuchen."),
     );
 }

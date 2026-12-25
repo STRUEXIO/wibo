@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 import { z } from "zod";
 import { richTextSchema, plainText, canRichText } from "./rich-text.mjs";
 import { canRotate } from "./rotation.mjs";
@@ -65,7 +66,7 @@ const element = z
     link: z
       .string()
       .max(2048)
-      .refine(validItemLink, "Ungültiger Weblink.")
+      .refine(validItemLink, { error: () => uiText("Ungültiger Weblink.") })
       .optional(),
     frameOrder: z.number().int().min(0).max(1000000000).optional(),
     frameMinutes: z.number().int().min(1).max(120).optional(),
@@ -75,12 +76,12 @@ const element = z
       .max(50)
       .refine(
         (rows) => rows.every((row) => row.length === rows[0].length),
-        "Alle Tabellenzeilen brauchen gleich viele Spalten.",
+        { error: () => uiText("Alle Tabellenzeilen brauchen gleich viele Spalten.") },
       )
       .refine(
         (rows) =>
           rows.flat().reduce((sum, cell) => sum + cell.length, 0) <= 20000,
-        "Eine Tabelle darf höchstens 20.000 Zeichen enthalten.",
+        { error: () => uiText("Eine Tabelle darf höchstens 20.000 Zeichen enthalten.") },
       )
       .optional(),
     tableHeader: z.boolean().optional(),
@@ -129,14 +130,14 @@ const element = z
       .max(12)
       .refine(
         (columns) => new Set(columns.map((c) => c.id)).size === columns.length,
-        "Spalten-IDs müssen eindeutig sein.",
+        { error: () => uiText("Spalten-IDs müssen eindeutig sein.") },
       )
       .optional(),
     frameDescription: z
       .string()
       .min(1)
       .max(2000)
-      .refine((value) => !!value.trim(), "Leere Anleitung bitte entfernen.")
+      .refine((value) => !!value.trim(), { error: () => uiText("Leere Anleitung bitte entfernen.") })
       .optional(),
     x: z.number().min(-1000000).max(1000000),
     y: z.number().min(-1000000).max(1000000),
@@ -160,12 +161,12 @@ const element = z
       ctx.addIssue({
         code: "custom",
         message:
-          "Text und Teilformatierung müssen übereinstimmen und zu einem Textelement gehören.",
+          uiText("Text und Teilformatierung müssen übereinstimmen und zu einem Textelement gehören."),
       });
     if (item.rotation !== undefined && !canRotate(item))
       ctx.addIssue({
         code: "custom",
-        message: "Dieser Objekttyp unterstützt keine Rotation.",
+        message: uiText("Dieser Objekttyp unterstützt keine Rotation."),
       });
     if (
       item.playerMode !== undefined &&
@@ -173,12 +174,12 @@ const element = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Nur Medienobjekte haben eine Playerdarstellung.",
+        message: uiText("Nur Medienobjekte haben eine Playerdarstellung."),
       });
     if (item.crop !== undefined && item.type !== "image")
       ctx.addIssue({
         code: "custom",
-        message: "Nur Bilder haben einen Bildausschnitt.",
+        message: uiText("Nur Bilder haben einen Bildausschnitt."),
       });
     if (
       !canStyleConnection(item) &&
@@ -186,7 +187,7 @@ const element = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Liniengestaltung ist nur für Linien und Pfeile verfügbar.",
+        message: uiText("Liniengestaltung ist nur für Linien und Pfeile verfügbar."),
       });
     if (
       !canStyleStroke(item) &&
@@ -195,12 +196,12 @@ const element = z
       ctx.addIssue({
         code: "custom",
         message:
-          "Konturgestaltung ist nur für Formen, Freihand und Verbindungen verfügbar.",
+          uiText("Konturgestaltung ist nur für Formen, Freihand und Verbindungen verfügbar."),
       });
     if (!canFillShape(item) && item.fillStyle !== undefined)
       ctx.addIssue({
         code: "custom",
-        message: "Nur geometrische Formen haben eine optionale Füllung.",
+        message: uiText("Nur geometrische Formen haben eine optionale Füllung."),
       });
     if (
       !canStyleText(item) &&
@@ -209,12 +210,12 @@ const element = z
       ctx.addIssue({
         code: "custom",
         message:
-          "Textgestaltung ist nur für Notizen, Texte und Formen verfügbar.",
+          uiText("Textgestaltung ist nur für Notizen, Texte und Formen verfügbar."),
       });
     if ((item.type === "table") !== (item.tableCells !== undefined))
       ctx.addIssue({
         code: "custom",
-        message: "Tabellen benötigen Zellen; andere Objekte haben keine.",
+        message: uiText("Tabellen benötigen Zellen; andere Objekte haben keine."),
       });
     if (
       (item.mindmapRoot ||
@@ -225,22 +226,22 @@ const element = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Nur Notizen, Texte und Formen können Mindmap-Themen sein.",
+        message: uiText("Nur Notizen, Texte und Formen können Mindmap-Themen sein."),
       });
     if (item.mindmapRoot && item.mindmapParent)
       ctx.addIssue({
         code: "custom",
-        message: "Ein zentrales Thema hat kein übergeordnetes Thema.",
+        message: uiText("Ein zentrales Thema hat kein übergeordnetes Thema."),
       });
     if (item.mindmapParent === item.id)
       ctx.addIssue({
         code: "custom",
-        message: "Selbstreferenz nicht erlaubt.",
+        message: uiText("Selbstreferenz nicht erlaubt."),
       });
     if (item.mindmapEdge && !["line", "arrow"].includes(item.type))
       ctx.addIssue({
         code: "custom",
-        message: "Nur Linien verbinden Mindmap-Themen.",
+        message: uiText("Nur Linien verbinden Mindmap-Themen."),
       });
     if (
       item.tableColumnWidths &&
@@ -248,7 +249,7 @@ const element = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Spaltenbreiten passen nicht zur Tabelle.",
+        message: uiText("Spaltenbreiten passen nicht zur Tabelle."),
       });
     if (
       item.tableCellColors &&
@@ -259,32 +260,32 @@ const element = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Zellfarben passen nicht zur Tabelle.",
+        message: uiText("Zellfarben passen nicht zur Tabelle."),
       });
     if (item.tableHeader !== undefined && item.type !== "table")
       ctx.addIssue({
         code: "custom",
-        message: "Nur Tabellen haben eine Kopfzeile.",
+        message: uiText("Nur Tabellen haben eine Kopfzeile."),
       });
     if (item.timeline !== undefined && item.type !== "frame")
       ctx.addIssue({
         code: "custom",
-        message: "Nur Rahmen können eine Zeitleiste sein.",
+        message: uiText("Nur Rahmen können eine Zeitleiste sein."),
       });
     if (item.timeline !== undefined && item.kanbanColumns !== undefined)
       ctx.addIssue({
         code: "custom",
-        message: "Ein Rahmen ist entweder Kanban oder Zeitleiste.",
+        message: uiText("Ein Rahmen ist entweder Kanban oder Zeitleiste."),
       });
     if (item.kanbanColumns !== undefined && item.type !== "frame")
       ctx.addIssue({
         code: "custom",
-        message: "Nur Rahmen können Kanban-Spalten haben.",
+        message: uiText("Nur Rahmen können Kanban-Spalten haben."),
       });
     if (item.frameOrder !== undefined && item.type !== "frame")
       ctx.addIssue({
         code: "custom",
-        message: "Nur Rahmen haben eine Präsentationsreihenfolge.",
+        message: uiText("Nur Rahmen haben eine Präsentationsreihenfolge."),
       });
     if (
       item.type !== "frame" &&
@@ -292,21 +293,21 @@ const element = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Nur Rahmen haben eine Workshopplanung.",
+        message: uiText("Nur Rahmen haben eine Workshopplanung."),
       });
     if (["image", "audio", "video"].includes(item.type) !== !!item.assetId)
       ctx.addIssue({
         code: "custom",
         message:
-          "Bild- und Medienobjekte benötigen eine Datei; andere Objekte dürfen keine referenzieren.",
+          uiText("Bild- und Medienobjekte benötigen eine Datei; andere Objekte dürfen keine referenzieren."),
       });
     if (item.routing && !["arrow", "line"].includes(item.type))
       ctx.addIssue({
         code: "custom",
-        message: "Nur Verbindungen haben eine Linienführung.",
+        message: uiText("Nur Verbindungen haben eine Linienführung."),
       });
     if (item.type === "pen" && !item.points)
-      ctx.addIssue({ code: "custom", message: "Freihand benötigt Punkte." });
+      ctx.addIssue({ code: "custom", message: uiText("Freihand benötigt Punkte.") });
     if (
       (item.type === "arrow" || item.type === "line") &&
       item.points &&
@@ -314,7 +315,7 @@ const element = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Verbindungen benötigen zwei Punkte.",
+        message: uiText("Verbindungen benötigen zwei Punkte."),
       });
     if (
       (item.startBinding || item.endBinding) &&
@@ -322,12 +323,12 @@ const element = z
     )
       ctx.addIssue({
         code: "custom",
-        message: "Nur Linien können verbunden werden.",
+        message: uiText("Nur Linien können verbunden werden."),
       });
     if (item.startBinding?.id === item.id || item.endBinding?.id === item.id)
       ctx.addIssue({
         code: "custom",
-        message: "Selbstreferenz nicht erlaubt.",
+        message: uiText("Selbstreferenz nicht erlaubt."),
       });
   });
 export const sceneSchema = z.object({

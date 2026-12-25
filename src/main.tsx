@@ -1,3 +1,5 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
+import { useLanguage, LanguageChoice } from "./language";
 import { NotificationButton } from "./Notifications";
 import { canEdit as canEditRole } from "../shared/permissions.mjs";
 import { AppearanceProvider, Brand, ThemeChoice } from "./Appearance";
@@ -67,15 +69,15 @@ const OffsiteBackup = lazyNamed(
 type User = { id: string; name: string; email: string; admin: boolean };
 type Team = { id: string; name: string; role: string };
 const adminSections = [
-  { id: "system", label: "Systemstatus", icon: Activity },
-  { id: "appearance", label: "Gestaltung", icon: Palette },
-  { id: "smtp", label: "Mailversand", icon: Mail },
-  { id: "outbox", label: "Mailausgang", icon: Send },
-  { id: "offsite", label: "Externe Sicherung", icon: CloudUpload },
-  { id: "auth", label: "Anmeldung", icon: LogIn },
-  { id: "users", label: "Benutzerverwaltung", icon: Users },
-  { id: "guests", label: "Gastlinks", icon: Link2 },
-  { id: "audit", label: "Aktivitätsprotokoll", icon: History },
+  { id: "system", get label() { return uiText("Systemstatus"); }, icon: Activity },
+  { id: "appearance", get label() { return uiText("Gestaltung"); }, icon: Palette },
+  { id: "smtp", get label() { return uiText("Mailversand"); }, icon: Mail },
+  { id: "outbox", get label() { return uiText("Mailausgang"); }, icon: Send },
+  { id: "offsite", get label() { return uiText("Externe Sicherung"); }, icon: CloudUpload },
+  { id: "auth", get label() { return uiText("Anmeldung"); }, icon: LogIn },
+  { id: "users", get label() { return uiText("Benutzerverwaltung"); }, icon: Users },
+  { id: "guests", get label() { return uiText("Gastlinks"); }, icon: Link2 },
+  { id: "audit", get label() { return uiText("Aktivitätsprotokoll"); }, icon: History },
 ] as const;
 type AdminSection = (typeof adminSections)[number]["id"];
 function rememberedTeam(userId: string) {
@@ -86,6 +88,7 @@ function rememberedTeam(userId: string) {
   }
 }
 function App() {
+  const { t, message } = useLanguage();
   const [settingsGuard, setSettingsGuard] = useState(cleanSettingsGuard);
   const authMethods = useAuthMethods();
   const [accountGuard, setAccountGuard] = useState(cleanAccountGuard);
@@ -237,6 +240,7 @@ function App() {
       <main className="login reset-page">
         <section className="login-form">
           <Brand />
+          <LanguageChoice />
           <PasswordReset
             token={resetMode}
             onBack={() => {
@@ -268,7 +272,7 @@ function App() {
         />
       </PageSuspense>
     );
-  if (!ready) return <div className="loading">WiBo wird geladen …</div>;
+  if (!ready) return <div className="loading">{t("WiBo wird geladen …")}</div>;
   const passwordHidden = !setup && !!authMethods?.hidePassword && !showPassword;
   if (!user)
     return (
@@ -276,31 +280,30 @@ function App() {
         <section className="login-story">
           <Brand />
           <div>
-            <span className="eyebrow">GEMEINSAM WEITERDENKEN</span>
+            <span className="eyebrow">{t("GEMEINSAM WEITERDENKEN")}</span>
             <h1>
-              Große Ideen.
+              {t("Große Ideen.")}
               <br />
-              Ein gemeinsamer Raum.
+              {t("Ein gemeinsamer Raum.")}
             </h1>
             <p>
-              Euer Whiteboard für Workshops, neue Perspektiven und die nächsten
-              guten Schritte.
+              {t("Euer Whiteboard für Workshops, neue Perspektiven und die nächsten guten Schritte.")}
             </p>
             <div className="note-art" aria-hidden="true">
               <span>
-                Was wäre,
+                {t("Was wäre,")}
                 <br />
-                wenn …?
+                {t("wenn …?")}
               </span>
               <span>
-                Zusammen
+                {t("Zusammen")}
                 <br />
-                wird mehr draus.
+                {t("wird mehr draus.")}
               </span>
               <ArrowUpRight size={70} />
             </div>
           </div>
-          <small>Auf eurem Server. In euren Händen.</small>
+          <small>{t("Auf eurem Server. In euren Händen.")}</small>
         </section>
         <section className="login-form">
           <form
@@ -314,21 +317,21 @@ function App() {
               });
             }}
           >
-            <span className="eyebrow">WILLKOMMEN BEI WIBO</span>
+            <span className="eyebrow">{t("WILLKOMMEN BEI WIBO")}</span>
             {sessionMessage && (
               <p role="status" className="library-notice">
-                {sessionMessage}
+                {message(sessionMessage)}
               </p>
             )}
             <h2>
               {setup
-                ? "Euer Raum für Zusammenarbeit."
-                : "Schön, dass du da bist."}
+                ? t("Euer Raum für Zusammenarbeit.")
+                : t("Schön, dass du da bist.")}
             </h2>
             <p>
               {setup
-                ? "Lege das erste Administratorkonto an."
-                : "Melde dich an und denke mit deinem Team weiter."}
+                ? t("Lege das erste Administratorkonto an.")
+                : t("Melde dich an und denke mit deinem Team weiter.")}
             </p>
             {!setup && (
               <LoginMethods
@@ -347,12 +350,12 @@ function App() {
                 className="quiet-button"
                 onClick={() => setShowPassword(true)}
               >
-                Mit E-Mail und Passwort anmelden
+                {t("Mit E-Mail und Passwort anmelden")}
               </button>
             )}
             {setup && (
               <label>
-                Dein Name
+                {t("Dein Name")}
                 <input
                   name="name"
                   autoComplete="name"
@@ -364,7 +367,7 @@ function App() {
             {!passwordHidden && (
               <>
                 <label>
-                  E-Mail
+                  {t("E-Mail")}
                   <input
                     name="email"
                     type="email"
@@ -373,7 +376,7 @@ function App() {
                   />
                 </label>
                 <label>
-                  Passwort
+                  {t("Passwort")}
                   <input
                     name="password"
                     type="password"
@@ -386,21 +389,21 @@ function App() {
             )}
             {setup && (
               <label>
-                Einrichtungsschlüssel
+                {t("Einrichtungsschlüssel")}
                 <input name="key" type="password" required minLength={16} />
                 <small>
-                  Aus der WIBO_SETUP_KEY-Konfiguration eurer Instanz.
+                  {t("Aus der WIBO_SETUP_KEY-Konfiguration eurer Instanz.")}
                 </small>
               </label>
             )}
             {error && (
               <p role="alert" className="error">
-                {error}
+                {message(error)}
               </p>
             )}
             {!passwordHidden && (
               <button className="primary" disabled={busy}>
-                {setup ? "WiBo einrichten" : "Anmelden"}
+                {setup ? t("WiBo einrichten") : t("Anmelden")}
                 <ArrowRight size={18} />
               </button>
             )}
@@ -410,11 +413,12 @@ function App() {
                 className="quiet-button"
                 onClick={() => setResetMode("")}
               >
-                Passwort vergessen?
+                {t("Passwort vergessen?")}
               </button>
             )}
+            <LanguageChoice />
             <ThemeChoice />
-            <small className="login-foot">WiBo · Entwicklungsvorschau · <a href="/wibo-source.tar.gz" download>Quellcode (AGPL)</a></small>
+            <small className="login-foot">{t("WiBo · Entwicklungsvorschau")} · <a href="/wibo-source.tar.gz" download>{uiLocale() === "en-GB" ? "Source code (AGPL)" : "Quellcode (AGPL)"}</a></small>
           </form>
         </section>
       </main>
@@ -445,7 +449,7 @@ function App() {
                     settingsGuard[id] && (
                       <span
                         className="settings-dirty-dot"
-                        aria-label="Ungespeicherte Änderungen"
+                        aria-label={uiText("Ungespeicherte Änderungen")}
                       >
                         •
                       </span>
@@ -457,15 +461,15 @@ function App() {
               className="workspace-return"
               onClick={() => leave(() => setPage("boards"))}
             >
-              <ArrowLeft size={18} /> Zum Arbeitsbereich
+              <ArrowLeft size={18} /> {uiText("Zum Arbeitsbereich")}
             </button>
           </>
         ) : (
           <>
             <label className="team-select">
-              ARBEITSBEREICH
+              {t("ARBEITSBEREICH")}
               <select
-                aria-label="Team auswählen"
+                aria-label={uiText("Team auswählen")}
                 value={team}
                 onChange={(e) => {
                   chooseTeam(e.target.value);
@@ -481,47 +485,47 @@ function App() {
                 ))}
               </select>
             </label>
-            <nav aria-label="Arbeitsbereich">
+            <nav aria-label={uiText("Arbeitsbereich")}>
               <button
                 className={page === "boards" ? "selected" : ""}
                 onClick={() => setPage("boards")}
               >
                 <LayoutDashboard size={19} />
-                Alle Boards<span>{boards.length}</span>
+                {t("Alle Boards")}<span>{boards.length}</span>
               </button>
               <button
                 className={page === "search" ? "selected" : ""}
                 onClick={() => setPage("search")}
               >
                 <Search size={19} />
-                Suche
+                {t("Suche")}
               </button>
               <button
                 className={page === "templates" ? "selected" : ""}
                 onClick={() => setPage("templates")}
               >
                 <PanelsTopLeft size={19} />
-                Vorlagen
+                {t("Vorlagen")}
               </button>
               <button
                 className={page === "team" ? "selected" : ""}
                 onClick={() => setPage("team")}
               >
                 <Users size={19} />
-                Teammitglieder
+                {t("Teammitglieder")}
               </button>
             </nav>
             <button className="new-team" onClick={() => setModal("team")}>
               <Plus size={17} />
-              Neues Team
+              {t("Neues Team")}
             </button>
           </>
         )}
         <div className="sidebar-bottom">
           <p>
-            Platz für den nächsten
+            {t("Platz für den nächsten")}
             <br />
-            <strong>guten Gedanken.</strong>
+            <strong>{t("guten Gedanken.")}</strong>
           </p>
           <div className="profile">
             <ActionMenu
@@ -534,13 +538,14 @@ function App() {
               className="profile-trigger"
             >
               <button onClick={() => leave(() => setPage("profile"))}>
-                <UserRound size={18} /> Mein Konto
+                <UserRound size={18} /> {t("Mein Konto")}
               </button>
               {user.admin && (
                 <button onClick={() => setPage("admin")}>
-                  <Shield size={18} /> Admin-Bereich
+                  <Shield size={18} /> {t("Admin-Bereich")}
                 </button>
               )}
+              <LanguageChoice />
               <ThemeChoice />
               <button
                 onClick={() =>
@@ -555,7 +560,7 @@ function App() {
                   )
                 }
               >
-                <LogOut size={18} /> Abmelden
+                <LogOut size={18} /> {t("Abmelden")}
               </button>
             </ActionMenu>
           </div>
@@ -567,7 +572,7 @@ function App() {
           <span>
             {inAdmin
               ? "Administration"
-              : current?.name || "Dein Arbeitsbereich"}
+              : current?.name || uiText("Dein Arbeitsbereich")}
             <span className="breadcrumb">
               {" "}
               /{" "}
@@ -577,20 +582,20 @@ function App() {
                 : page === "boards"
                   ? "Boards"
                   : page === "search"
-                    ? "Suche"
+                    ? t("Suche")
                     : page === "templates"
-                      ? "Vorlagen"
+                      ? t("Vorlagen")
                       : page === "team"
                         ? "Team"
                         : page === "profile"
-                          ? "Mein Konto"
+                          ? t("Mein Konto")
                           : "Administration"}
             </span>
           </span>
         </header>
         {error && (
           <p className="error" role="alert">
-            {error}
+            {message(error)}
           </p>
         )}
         {page === "boards" ? (
@@ -615,12 +620,11 @@ function App() {
           ) : (
             <section className="welcome">
               <div>
-                <h1>Ein Team für eure Ideen.</h1>
+                <h1>{uiText("Ein Team für eure Ideen.")}</h1>
                 <p>
-                  Lege zuerst ein Team an oder lass dich in ein bestehendes Team
-                  einladen.
+                  {uiText("Lege zuerst ein Team an oder lass dich in ein bestehendes Team einladen.")}
                 </p>
-                <button onClick={() => setModal("team")}>Neues Team</button>
+                <button onClick={() => setModal("team")}>{t("Neues Team")}</button>
               </div>
             </section>
           )
@@ -644,7 +648,7 @@ function App() {
               />
             </PageSuspense>
           ) : (
-            <p>Lege zuerst ein Team an, um mit Vorlagen zu arbeiten.</p>
+            <p>{uiText("Lege zuerst ein Team an, um mit Vorlagen zu arbeiten.")}</p>
           )
         ) : page === "profile" ? (
           <PageSuspense>
@@ -652,7 +656,7 @@ function App() {
               onChanged={boot}
               onPasswordChanged={() => {
                 setSessionMessage(
-                  "Passwort geändert. Bitte mit dem neuen Passwort anmelden.",
+                  uiText("Passwort geändert. Bitte mit dem neuen Passwort anmelden."),
                 );
                 setUser(null);
                 setTeam("");
@@ -714,7 +718,7 @@ function App() {
             />
           </PageSuspense>
         )}
-        <footer>WiBo · Ideen verbinden. Gemeinsam gestalten. · <a href="/wibo-source.tar.gz" download>Quellcode (AGPL)</a></footer>
+        <footer>{uiText("WiBo · Ideen verbinden. Gemeinsam gestalten.")} · <a href="/wibo-source.tar.gz" download>{uiLocale() === "en-GB" ? "Source code (AGPL)" : "Quellcode (AGPL)"}</a></footer>
       </main>
       {modal && (
         <CreateResourceDialog
@@ -755,22 +759,22 @@ function App() {
         <Dialog
           title={
             page === "admin"
-              ? "Administration verlassen?"
-              : "Bereich verlassen?"
+              ? uiText("Administration verlassen?")
+              : uiText("Bereich verlassen?")
           }
           busy={adminBusy}
           onClose={() => setLeaving(null)}
         >
           <p>
             {adminBusy
-              ? "Ein Vorgang läuft noch. Bitte warte, bis er abgeschlossen ist."
+              ? uiText("Ein Vorgang läuft noch. Bitte warte, bis er abgeschlossen ist.")
               : adminDirty
-                ? `Ungespeicherte Änderungen (${[settingsGuard.appearance && "Gestaltung", settingsGuard.smtp && "Mailversand", accountGuard.dirty && "Konto", creationGuard.dirty && "Neuanlage"].filter(Boolean).join(" und ")}) gehen dabei verloren.`
-                : "Der Vorgang ist abgeschlossen. Du kannst jetzt weitergehen."}
+                ? uiText("Ungespeicherte Änderungen ({0}) gehen dabei verloren.", [settingsGuard.appearance && uiText("Gestaltung"), settingsGuard.smtp && uiText("Mailversand"), accountGuard.dirty && uiText("Konto"), creationGuard.dirty && uiText("Neuanlage")].filter(Boolean).join(uiText(" und ")))
+                : uiText("Der Vorgang ist abgeschlossen. Du kannst jetzt weitergehen.")}
           </p>
           <div className="settings-actions">
             <button disabled={adminBusy} onClick={() => setLeaving(null)}>
-              Hier bleiben
+              {uiText("Hier bleiben")}
             </button>
             <button
               disabled={adminBusy}
@@ -781,7 +785,7 @@ function App() {
                 next();
               }}
             >
-              {adminDirty ? "Verwerfen und weiter" : "Weiter"}
+              {adminDirty ? uiText("Verwerfen und weiter") : uiText("Weiter")}
             </button>
           </div>
         </Dialog>

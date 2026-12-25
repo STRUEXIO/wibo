@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import {
   Suspense,
   useEffect,
@@ -23,7 +24,7 @@ const VersionComparison = recoverableLazy<
       default: module.VersionComparison,
     })),
   "VersionComparison",
-  "Boardstände vergleichen",
+  () => uiText("Boardstände vergleichen"),
   true,
 );
 type Detail = SavedVersion & { scene: Scene };
@@ -37,7 +38,7 @@ function VersionPreview({
   const marker = "saved-version-" + useId().replaceAll(":", "");
   if (!version.scene.elements.length)
     return (
-      <p className="version-empty">Dieser Stand enthält ein leeres Board.</p>
+      <p className="version-empty">{uiText("Dieser Stand enthält ein leeres Board.")}</p>
     );
   const box = bounds(
     version.scene.elements.map((i) => renderBox(i, version.scene.elements)),
@@ -47,7 +48,7 @@ function VersionPreview({
       className="version-preview"
       viewBox={`${box.x - 30} ${box.y - 30} ${box.width + 60} ${box.height + 60}`}
       role="img"
-      aria-label={`Vorschau: ${version.title}`}
+      aria-label={uiText("Vorschau: {0}", version.title)}
     >
       <defs>
         <marker
@@ -162,8 +163,7 @@ export function BoardVersions({
       onPaste={(e) => e.stopPropagation()}
     >
       <p>
-        Sichere einen benannten Zwischenstand. Später kannst du ihn ansehen und
-        als eigenes Board weiterverwenden.
+        {uiText("Sichere einen benannten Zwischenstand. Später kannst du ihn ansehen und als eigenes Board weiterverwenden.")}
       </p>
       {writable && (
         <form
@@ -175,40 +175,38 @@ export function BoardVersions({
               requestId.current = crypto.randomUUID();
               if (!alive.current) return;
               setTitle("");
-              setNotice("Boardstand gespeichert.");
+              setNotice(uiText("Boardstand gespeichert."));
               await refresh();
             });
           }}
         >
           <label>
-            Name des Stands
+            {uiText("Name des Stands")}
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="z. B. Vor dem Workshop"
+              placeholder={uiText("z. B. Vor dem Workshop")}
               maxLength={120}
               required
               disabled={busy}
             />
           </label>
           <button className="primary" disabled={busy || rows.length >= 30}>
-            <Save size={17} /> Stand sichern
+            <Save size={17} /> {uiText("Stand sichern")}
           </button>
         </form>
       )}
       <p className="version-scope">
-        Enthalten sind Boardobjekte und platzierte Bilder, Audio und Video.
-        Kommentare, Abstimmungen, Timer, Gastlinks und sonstige Anhänge werden
-        nicht übernommen.
+        {uiText("Enthalten sind Boardobjekte und platzierte Bilder, Audio und Video. Kommentare, Abstimmungen, Timer, Gastlinks und sonstige Anhänge werden nicht übernommen.")}
       </p>
       <div className="version-list-heading">
         <span role="status">
           {loading
-            ? "Stände werden geladen …"
-            : `${rows.length} von 30 Ständen`}
+            ? uiText("Stände werden geladen …")
+            : uiText("{0} von 30 Ständen", rows.length)}
         </span>
         <button disabled={busy || loading} onClick={() => void act(refresh)}>
-          Aktualisieren
+          {uiText("Aktualisieren")}
         </button>
       </div>
       {!selected && error && (
@@ -223,8 +221,7 @@ export function BoardVersions({
       )}
       {rows.length >= 30 && (
         <p>
-          Das Board hat 30 gespeicherte Stände. Ein Team-Besitzer kann nicht
-          mehr benötigte Stände löschen.
+          {uiText("Das Board hat 30 gespeicherte Stände. Ein Team-Besitzer kann nicht mehr benötigte Stände löschen.")}
         </p>
       )}
       <div className="version-list">
@@ -250,23 +247,21 @@ export function BoardVersions({
               {v.title}
             </strong>
             <small>
-              {new Date(v.created).toLocaleString("de-DE")} · {v.author}
+              {new Date(v.created).toLocaleString(uiLocale())} · {v.author}
             </small>
             <small>
-              {v.objectCount} Objekte · {v.imageCount} Dateien
+              {v.objectCount} {uiText("Objekte ·")} {v.imageCount} {uiText("Dateien")}
             </small>
           </button>
         ))}
       </div>
       {!loading && !rows.length && (
         <p>
-          Noch kein Stand gesichert. Nach dem Sichern bleibt er unabhängig von
-          späteren Boardänderungen erhalten.
+          {uiText("Noch kein Stand gesichert. Nach dem Sichern bleibt er unabhängig von späteren Boardänderungen erhalten.")}
         </p>
       )}
       <small>
-        Manuelle Zwischenstände, keine automatische Aufzeichnung jeder Änderung.
-        Bis zu 40 platzierte Dateien und 1 GB Dateidaten pro Stand.
+        {uiText("Manuelle Zwischenstände, keine automatische Aufzeichnung jeder Änderung. Bis zu 40 platzierte Dateien und 1 GB Dateidaten pro Stand.")}
       </small>
       {selected && (
         <div className="version-dialog">
@@ -284,13 +279,13 @@ export function BoardVersions({
               </p>
             )}
             <p>
-              {new Date(selected.created).toLocaleString("de-DE")} ·{" "}
-              {selected.author} · {selected.objectCount} Objekte ·{" "}
-              {selected.imageCount} Dateien
+              {new Date(selected.created).toLocaleString(uiLocale())} ·{" "}
+              {selected.author} · {selected.objectCount} {uiText("Objekte ·")}{" "}
+              {selected.imageCount} {uiText("Dateien")}
             </p>
             {comparing ? (
               <Suspense
-                fallback={<p role="status">Vergleich wird geladen …</p>}
+                fallback={<p role="status">{uiText("Vergleich wird geladen …")}</p>}
               >
                 <VersionComparison
                   boardId={boardId}
@@ -313,23 +308,21 @@ export function BoardVersions({
                     disabled={busy}
                     onClick={() => setComparing(true)}
                   >
-                    Mit aktuellem Board vergleichen
+                    {uiText("Mit aktuellem Board vergleichen")}
                   </button>
                 )}
                 {confirmDelete ? (
                   <div className="version-delete">
-                    <h3>Diesen Stand endgültig löschen?</h3>
+                    <h3>{uiText("Diesen Stand endgültig löschen?")}</h3>
                     <p>
-                      „{selected.title}“ und seine gespeicherten Bildkopien
-                      werden entfernt. Das aktuelle Board und bereits daraus
-                      erstellte Boards bleiben bestehen.
+                      {uiText("„{0}“ und seine gespeicherten Bildkopien werden entfernt. Das aktuelle Board und bereits daraus erstellte Boards bleiben bestehen.", selected.title)}
                     </p>
                     <div className="actions">
                       <button
                         disabled={busy}
                         onClick={() => setConfirmDelete(false)}
                       >
-                        Behalten
+                        {uiText("Behalten")}
                       </button>
                       <button
                         disabled={busy}
@@ -337,12 +330,12 @@ export function BoardVersions({
                           void act(async () => {
                             await api(`${base}/${selected.id}`, "DELETE");
                             setSelected(undefined);
-                            setNotice("Gespeicherter Stand gelöscht.");
+                            setNotice(uiText("Gespeicherter Stand gelöscht."));
                             await refresh();
                           })
                         }
                       >
-                        Stand endgültig löschen
+                        {uiText("Stand endgültig löschen")}
                       </button>
                     </div>
                   </div>
@@ -351,15 +344,14 @@ export function BoardVersions({
                     {copy ? (
                       <div className="library-notice" role="status">
                         <p>
-                          „{copy.title}“ wurde als eigenständiges Board
-                          erstellt.
+                          {uiText("„{0}“ wurde als eigenständiges Board erstellt.", copy.title)}
                         </p>
                         <button
                           className="primary"
                           disabled={busy}
                           onClick={() => void act(() => onOpen(copy.id))}
                         >
-                          Kopie öffnen
+                          {uiText("Kopie öffnen")}
                         </button>
                       </div>
                     ) : (
@@ -383,7 +375,7 @@ export function BoardVersions({
                           }}
                         >
                           <label>
-                            Name des neuen Boards
+                            {uiText("Name des neuen Boards")}
                             <input
                               name="title"
                               defaultValue={`${boardTitle} · ${selected.title}`.slice(
@@ -396,12 +388,11 @@ export function BoardVersions({
                             />
                           </label>
                           <small>
-                            Die Kopie erhält eigene Objekte und Dateien im
-                            selben Team und der aktuellen Projektzuordnung.
+                            {uiText("Die Kopie erhält eigene Objekte und Dateien im selben Team und der aktuellen Projektzuordnung.")}
                           </small>
                           <div className="actions">
                             <button className="primary" disabled={busy}>
-                              <Copy size={17} /> Als neues Board erstellen
+                              <Copy size={17} /> {uiText("Als neues Board erstellen")}
                             </button>
                           </div>
                         </form>
@@ -413,7 +404,7 @@ export function BoardVersions({
                         disabled={busy}
                         onClick={() => setConfirmDelete(true)}
                       >
-                        <Trash2 size={16} /> Gespeicherten Stand löschen …
+                        <Trash2 size={16} /> {uiText("Gespeicherten Stand löschen …")}
                       </button>
                     )}
                   </>

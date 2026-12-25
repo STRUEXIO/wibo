@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { validateImageBatch } from "./image-import.ts";
 
 type ClipboardFile = { name: string; size: number; type?: string };
@@ -22,14 +23,14 @@ export function clipboardImages<T extends ClipboardFile>(
   if (!files.length && !entries.length) return [];
   try {
     if (entries.some((item) => item.webkitGetAsEntry?.()?.isDirectory))
-      throw new Error("Bitte einzelne Bilder einfügen, keine Ordner.");
+      throw new Error(uiText("Bitte einzelne Bilder einfügen, keine Ordner."));
     // Some browsers only expose pasted files through items; never concatenate both lists.
     if (!files.length) {
       for (const item of entries) {
         const file = item.getAsFile();
         if (!file)
           throw new Error(
-            "Nicht alle Bilder der Zwischenablage konnten gelesen werden.",
+            uiText("Nicht alle Bilder der Zwischenablage konnten gelesen werden."),
           );
         files.push(file);
       }
@@ -38,12 +39,12 @@ export function clipboardImages<T extends ClipboardFile>(
     throw new Error(
       error instanceof Error
         ? error.message
-        : "Die Bilder der Zwischenablage konnten nicht gelesen werden.",
+        : uiText("Die Bilder der Zwischenablage konnten nicht gelesen werden."),
     );
   }
   if (entries.length && entries.length !== files.length)
     throw new Error(
-      "Nicht alle Bilder der Zwischenablage konnten gelesen werden. Bitte die Dateien über „Bild einfügen“ auswählen.",
+      uiText("Nicht alle Bilder der Zwischenablage konnten gelesen werden. Bitte die Dateien über „Bild einfügen“ auswählen."),
     );
   validateImageBatch(files);
   return files;

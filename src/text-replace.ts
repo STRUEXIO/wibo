@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { update, type Item } from "./model.ts";
 import { editable } from "./editor.ts";
 import { sceneSchema } from "../shared/scene-schema.mjs";
@@ -47,7 +48,7 @@ export function replacePreview(
     typeof options.caseSensitive !== "boolean"
   )
     throw new Error(
-      "Bitte einen Suchtext und höchstens 5.000 Zeichen je Feld eingeben.",
+      uiText("Bitte einen Suchtext und höchstens 5.000 Zeichen je Feld eingeben."),
     );
   // Escape literal input; replacement callbacks keep $&, $1 etc. literal too.
   const expression = new RegExp(
@@ -76,9 +77,9 @@ export function replacePreview(
       : original.text.replace(expression, () => options.replacement);
     const changed = tooLong || after !== original.text;
     const issue = tooLong
-      ? "Der neue Text überschreitet 5.000 Zeichen."
+      ? uiText("Der neue Text überschreitet 5.000 Zeichen.")
       : changed && original.lock && original.lock !== "none"
-        ? "Element ist gesperrt. Bitte zuerst entsperren."
+        ? uiText("Element ist gesperrt. Bitte zuerst entsperren.")
         : undefined;
     occurrences += count;
     if (changed) changes++;
@@ -95,9 +96,9 @@ export function replacePreview(
     blocked,
     issue:
       changes > 200
-        ? "Höchstens 200 Elemente pro Aktion. Bitte die Auswahl oder den Suchtext eingrenzen."
+        ? uiText("Höchstens 200 Elemente pro Aktion. Bitte die Auswahl oder den Suchtext eingrenzen.")
         : blocked
-          ? "Nicht alle Änderungen sind möglich. Bitte die markierten Elemente prüfen oder den Bereich eingrenzen."
+          ? uiText("Nicht alle Änderungen sind möglich. Bitte die markierten Elemente prüfen oder den Bereich eingrenzen.")
           : undefined,
   };
 }
@@ -118,17 +119,17 @@ export function replaceTexts(
     const item = current.get(source.id);
     if (!item || item.isDeleted || item.type !== source.type || !editable(item))
       throw new Error(
-        "Ein betroffenes Element wurde entfernt, geändert oder gesperrt. Bitte den Dialog erneut öffnen.",
+        uiText("Ein betroffenes Element wurde entfernt, geändert oder gesperrt. Bitte den Dialog erneut öffnen."),
       );
     if (item.text !== source.text)
       throw new Error(
-        "Ein betroffener Text wurde inzwischen geändert. Bitte den Entwurf prüfen und den Dialog erneut öffnen.",
+        uiText("Ein betroffener Text wurde inzwischen geändert. Bitte den Entwurf prüfen und den Dialog erneut öffnen."),
       );
     patches.push({ item, text: row.after });
   }
   // Validate the whole action before returning any changes; preserve live geometry/style.
   const changes = patches.map(({ item, text }) => update(item, { text }));
   if (!sceneSchema.safeParse({ elements: changes, files: {} }).success)
-    throw new Error("Die neuen Texte konnten nicht übernommen werden.");
+    throw new Error(uiText("Die neuen Texte konnten nicht übernommen werden."));
   return changes;
 }

@@ -1,10 +1,11 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from "lucide-react";
 import { Dialog } from "./Dialog";
 import type { Item } from "./model";
 import { KANBAN_MAX_COLUMNS, type KanbanColumn } from "./kanban";
 
-const suggestions = ["Offen", "In Arbeit", "Erledigt"];
+const suggestions = () => [uiText("Offen"), uiText("In Arbeit"), uiText("Erledigt")];
 
 /** Edit (or create) the columns of a kanban frame. */
 export default function KanbanDialog({
@@ -26,7 +27,7 @@ export default function KanbanDialog({
             ...c,
             count: cardCounts[i] ?? 0,
           }))
-        : suggestions.map((title) => ({
+        : suggestions().map((title) => ({
             id: crypto.randomUUID(),
             title,
             count: 0,
@@ -41,7 +42,7 @@ export default function KanbanDialog({
   };
   return (
     <Dialog
-      title={existing ? "Kanban-Spalten" : "Rahmen als Kanban nutzen"}
+      title={existing ? uiText("Kanban-Spalten") : uiText("Rahmen als Kanban nutzen")}
       busy={false}
       onClose={onClose}
     >
@@ -51,7 +52,7 @@ export default function KanbanDialog({
           e.preventDefault();
           try {
             if (columns.some((c) => !c.title.trim()))
-              throw new Error("Bitte jeder Spalte einen Namen geben.");
+              throw new Error(uiText("Bitte jeder Spalte einen Namen geben."));
             onApply(
               columns.map(({ id, title, limit }) => ({ id, title, limit })),
             );
@@ -61,17 +62,13 @@ export default function KanbanDialog({
         }}
       >
         <p className="muted">
-          Notizen und Formen, die in eine Spalte gezogen werden, ordnen sich
-          automatisch untereinander an. Die Reihenfolge ergibt sich aus der
-          Ablagehöhe. Karten gelöschter Spalten wandern in die Spalte links
-          daneben. Ein Limit (WIP) markiert eine Spalte rot, sobald mehr Karten
-          darin liegen.
+          {uiText("Notizen und Formen, die in eine Spalte gezogen werden, ordnen sich automatisch untereinander an. Die Reihenfolge ergibt sich aus der Ablagehöhe. Karten gelöschter Spalten wandern in die Spalte links daneben. Ein Limit (WIP) markiert eine Spalte rot, sobald mehr Karten darin liegen.")}
         </p>
         <ol className="kanban-columns">
           {columns.map((column, index) => (
             <li key={column.id}>
               <input
-                aria-label={`Name der Spalte ${index + 1}`}
+                aria-label={uiText("Name der Spalte {0}", index + 1)}
                 value={column.title}
                 maxLength={80}
                 onChange={(e) =>
@@ -87,9 +84,9 @@ export default function KanbanDialog({
                 type="number"
                 min={1}
                 max={999}
-                placeholder="Limit"
-                title="Höchstzahl Karten (WIP-Limit), leer = ohne"
-                aria-label={`Höchstzahl Karten in Spalte ${index + 1}`}
+                placeholder={uiText("Limit")}
+                title={uiText("Höchstzahl Karten (WIP-Limit), leer = ohne")}
+                aria-label={uiText("Höchstzahl Karten in Spalte {0}", index + 1)}
                 value={column.limit ?? ""}
                 onChange={(e) =>
                   setColumns(
@@ -119,12 +116,12 @@ export default function KanbanDialog({
                     : "muted"
                 }
               >
-                {column.count === 1 ? "1 Karte" : `${column.count} Karten`}
+                {column.count === 1 ? uiText("1 Karte") : uiText("{0} Karten", column.count)}
               </small>
               <button
                 type="button"
-                aria-label={`Spalte ${index + 1} nach links`}
-                title="Nach links"
+                aria-label={uiText("Spalte {0} nach links", index + 1)}
+                title={uiText("Nach links")}
                 disabled={index === 0}
                 onClick={() => move(index, -1)}
               >
@@ -132,8 +129,8 @@ export default function KanbanDialog({
               </button>
               <button
                 type="button"
-                aria-label={`Spalte ${index + 1} nach rechts`}
-                title="Nach rechts"
+                aria-label={uiText("Spalte {0} nach rechts", index + 1)}
+                title={uiText("Nach rechts")}
                 disabled={index === columns.length - 1}
                 onClick={() => move(index, 1)}
               >
@@ -141,8 +138,8 @@ export default function KanbanDialog({
               </button>
               <button
                 type="button"
-                aria-label={`Spalte ${index + 1} entfernen`}
-                title="Entfernen"
+                aria-label={uiText("Spalte {0} entfernen", index + 1)}
+                title={uiText("Entfernen")}
                 disabled={columns.length === 1}
                 onClick={() =>
                   setColumns(columns.filter((c) => c.id !== column.id))
@@ -159,11 +156,11 @@ export default function KanbanDialog({
           onClick={() =>
             setColumns([
               ...columns,
-              { id: crypto.randomUUID(), title: "Neue Spalte", count: 0 },
+              { id: crypto.randomUUID(), title: uiText("Neue Spalte"), count: 0 },
             ])
           }
         >
-          <Plus size={16} /> Spalte hinzufügen
+          <Plus size={16} /> {uiText("Spalte hinzufügen")}
         </button>
         {error && (
           <p className="error" role="alert">
@@ -175,16 +172,16 @@ export default function KanbanDialog({
             <button
               type="button"
               onClick={() => onApply(null)}
-              title="Spalten entfernen, Karten bleiben liegen"
+              title={uiText("Spalten entfernen, Karten bleiben liegen")}
             >
-              Kanban aufheben
+              {uiText("Kanban aufheben")}
             </button>
           )}
           <button type="button" onClick={onClose}>
-            Abbrechen
+            {uiText("Abbrechen")}
           </button>
           <button type="submit" className="primary">
-            Übernehmen
+            {uiText("Übernehmen")}
           </button>
         </div>
       </form>

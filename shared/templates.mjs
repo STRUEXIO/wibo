@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 import { sceneSchema } from "./scene-schema.mjs";
 import { categories } from "./template-kit.mjs";
 import { libraryTemplates } from "./template-library.mjs";
@@ -8,15 +9,15 @@ export function templateScene(input) {
   const scene = sceneSchema.parse(input);
   const elements = scene.elements.filter((i) => !i.isDeleted);
   if (new Set(elements.map((i) => i.id)).size !== elements.length)
-    fail("Die Vorlage enthält doppelte Objektkennungen.");
+    fail(uiText("Die Vorlage enthält doppelte Objektkennungen."));
   if (!elements.length || elements.length > 1000)
-    fail("Eine Vorlage braucht 1 bis 1.000 sichtbare Objekte.");
+    fail(uiText("Eine Vorlage braucht 1 bis 1.000 sichtbare Objekte."));
   if (
     new Set(elements.filter((i) => i.assetId).map((i) => i.assetId)).size > 20
   )
-    fail("Maximal 20 unterschiedliche Dateien pro Vorlage.");
+    fail(uiText("Maximal 20 unterschiedliche Dateien pro Vorlage."));
   if (new TextEncoder().encode(JSON.stringify(elements)).length > 2000000)
-    fail("Die Vorlagenobjekte dürfen insgesamt höchstens 2 MB groß sein.");
+    fail(uiText("Die Vorlagenobjekte dürfen insgesamt höchstens 2 MB groß sein."));
   const ids = new Set(elements.map((i) => i.id));
   return {
     elements: elements.map((i) => ({
@@ -39,7 +40,7 @@ export function cloneTemplate(input, assets, makeId) {
     elements: source.elements.map((i) => {
       if (i.assetId && !assets.has(i.assetId))
         fail(
-          "Eine Datei der Vorlage fehlt. Bitte die Vorlage erneut speichern.",
+          uiText("Eine Datei der Vorlage fehlt. Bitte die Vorlage erneut speichern."),
           409,
         );
       return {
@@ -80,20 +81,20 @@ export function cloneTemplate(input, assets, makeId) {
 }
 function kanbanTemplate() {
   const base = { version: 1, versionNonce: 1, isDeleted: false };
-  const titles = ["Ideen", "Offen", "In Arbeit", "Erledigt"];
+  const titles = [uiText("Ideen"), uiText("Offen"), uiText("In Arbeit"), uiText("Erledigt")];
   // Matches the client layout: 32 title + 40 column header + 12 padding.
   const cards = [
-    ["Ideen", "Was könnten wir noch tun?"],
-    ["Offen", "Aufgabe beschreiben – wer, bis wann?"],
-    ["Offen", "Nächste Aufgabe"],
-    ["In Arbeit", "Was gerade läuft"],
-    ["Erledigt", "Geschafft! Kurz festhalten, was gelernt wurde."],
+    [uiText("Ideen"), uiText("Was könnten wir noch tun?")],
+    [uiText("Offen"), uiText("Aufgabe beschreiben – wer, bis wann?")],
+    [uiText("Offen"), uiText("Nächste Aufgabe")],
+    [uiText("In Arbeit"), uiText("Was gerade läuft")],
+    [uiText("Erledigt"), uiText("Geschafft! Kurz festhalten, was gelernt wurde.")],
   ];
   const colors = {
-    Ideen: "#d9ccff",
-    Offen: "#fff0ab",
-    "In Arbeit": "#c8eadb",
-    Erledigt: "#e3e9e5",
+    [titles[0]]: "#d9ccff",
+    [titles[1]]: "#fff0ab",
+    [titles[2]]: "#c8eadb",
+    [titles[3]]: "#e3e9e5",
   };
   const rows = {};
   const elements = [
@@ -105,7 +106,7 @@ function kanbanTemplate() {
       y: 40,
       width: 280 * titles.length,
       height: 560,
-      text: "Aufgabenboard",
+      text: uiText("Aufgabenboard"),
       color: "#ffffff",
       index: "0001",
       z: 0,
@@ -132,9 +133,9 @@ function kanbanTemplate() {
   ];
   return {
     id: "builtin:kanban",
-    title: "Aufgabenboard (Kanban)",
+    title: uiText("Aufgabenboard (Kanban)"),
     description:
-      "Aufgaben als Notizen in Spalten ziehen – sie ordnen sich automatisch ein. Spalten lassen sich im Rahmenmenü anpassen.",
+      uiText("Aufgaben als Notizen in Spalten ziehen – sie ordnen sich automatisch ein. Spalten lassen sich im Rahmenmenü anpassen."),
     builtin: true,
     archived: false,
     scene: sceneSchema.parse({ elements, files: {} }),
@@ -160,24 +161,24 @@ function mindmapTemplate() {
     ...extra,
   });
   const nodes = [
-    node("mm-root", "ellipse", -110, -50, 220, 100, "Unser Thema", "#2f7a64", {
+    node("mm-root", "ellipse", -110, -50, 220, 100, uiText("Unser Thema"), "#2f7a64", {
       mindmapRoot: true,
       textColor: "#ffffff",
       fontWeight: 700,
     }),
-    node("mm-goals", "box", 182, -73, 180, 64, "Ziele", "#c8eadb", {
+    node("mm-goals", "box", 182, -73, 180, 64, uiText("Ziele"), "#c8eadb", {
       mindmapParent: "mm-root",
       mindmapSide: "right",
     }),
-    node("mm-ideas", "box", 182, 42, 180, 64, "Ideen", "#fff0ab", {
+    node("mm-ideas", "box", 182, 42, 180, 64, uiText("Ideen"), "#fff0ab", {
       mindmapParent: "mm-root",
       mindmapSide: "right",
     }),
-    node("mm-people", "box", -362, -73, 180, 64, "Beteiligte", "#d9ccff", {
+    node("mm-people", "box", -362, -73, 180, 64, uiText("Beteiligte"), "#d9ccff", {
       mindmapParent: "mm-root",
       mindmapSide: "left",
     }),
-    node("mm-steps", "box", -362, 9, 180, 64, "Nächste Schritte", "#ffd6c2", {
+    node("mm-steps", "box", -362, 9, 180, 64, uiText("Nächste Schritte"), "#ffd6c2", {
       mindmapParent: "mm-root",
       mindmapSide: "left",
     }),
@@ -188,7 +189,7 @@ function mindmapTemplate() {
       -106,
       160,
       56,
-      "Was soll gelingen?",
+      uiText("Was soll gelingen?"),
       "#c8eadb",
       {
         mindmapParent: "mm-goals",
@@ -202,7 +203,7 @@ function mindmapTemplate() {
       -32,
       160,
       56,
-      "Woran erkennen wir es?",
+      uiText("Woran erkennen wir es?"),
       "#c8eadb",
       {
         mindmapParent: "mm-goals",
@@ -255,7 +256,7 @@ function mindmapTemplate() {
     id: "builtin:mindmap",
     title: "Mindmap",
     description:
-      "Ein Thema gemeinsam auffächern. Thema auswählen, mit Tab Unterthemen und mit Umschalt+Enter Nachbarthemen ergänzen.",
+      uiText("Ein Thema gemeinsam auffächern. Thema auswählen, mit Tab Unterthemen und mit Umschalt+Enter Nachbarthemen ergänzen."),
     builtin: true,
     archived: false,
     scene: sceneSchema.parse({ elements: [...edges, ...nodes], files: {} }),
@@ -263,7 +264,7 @@ function mindmapTemplate() {
 }
 const order = Object.keys(categories);
 /** Built-in templates, sorted by category. */
-export const builtinTemplates = [
+export const createBuiltinTemplates = () => [
   ...libraryTemplates().map(({ elements, ...t }) => ({
     ...t,
     builtin: true,
@@ -279,4 +280,5 @@ export const builtinTemplates = [
       order.indexOf(a.t.category) - order.indexOf(b.t.category) || a.i - b.i,
   )
   .map(({ t }) => t);
+export const builtinTemplates = createBuiltinTemplates();
 export { categories as templateCategories };

@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import type { ConnectionState, SaveFeedback } from "./save-status";
 export function SaveNotice({
   state,
@@ -21,23 +22,23 @@ export function SaveNotice({
   return (
     <section
       className="save-notice"
-      aria-label="Verbindung und Speicherung"
+      aria-label={uiText("Verbindung und Speicherung")}
       onKeyDown={(e) => e.stopPropagation()}
     >
       <div role="status">
         <strong>
           {pending
-            ? "Änderungen sind noch nicht vollständig gespeichert."
+            ? uiText("Änderungen sind noch nicht vollständig gespeichert.")
             : connection === "offline"
-              ? "Live-Verbindung unterbrochen."
-              : "Lokale Wiederherstellung eingeschränkt."}
+              ? uiText("Live-Verbindung unterbrochen.")
+              : uiText("Lokale Wiederherstellung eingeschränkt.")}
         </strong>
         <p>
           {pending
-            ? "Bitte diesen Tab geöffnet lassen. Ausstehende Änderungen liegen nur in diesem Tab und können beim Schließen verloren gehen."
+            ? uiText("Bitte diesen Tab geöffnet lassen. Ausstehende Änderungen liegen nur in diesem Tab und können beim Schließen verloren gehen.")
             : connection === "offline"
-              ? "Neue Änderungen anderer Personen sind möglicherweise noch nicht sichtbar. Die Verbindung wird automatisch wiederhergestellt."
-              : "Die Speicherung auf dem Server bleibt unabhängig von der lokalen Kopie."}
+              ? uiText("Neue Änderungen anderer Personen sind möglicherweise noch nicht sichtbar. Die Verbindung wird automatisch wiederhergestellt.")
+              : uiText("Die Speicherung auf dem Server bleibt unabhängig von der lokalen Kopie.")}
         </p>
         {state.issue && <p>{state.issue}</p>}
         {localCopyStatus && <p>{localCopyStatus}</p>}
@@ -45,18 +46,18 @@ export function SaveNotice({
         {pending && (
           <small>
             {state.phase === "saving"
-              ? "Ein Speicherversuch läuft …"
+              ? uiText("Ein Speicherversuch läuft …")
               : state.blocked
-                ? "Automatische Speicherung angehalten. Ursache beheben und danach ausdrücklich erneut versuchen."
+                ? uiText("Automatische Speicherung angehalten. Ursache beheben und danach ausdrücklich erneut versuchen.")
                 : state.retryDelay
-                  ? `Automatische Wiederholung mit bis zu ${state.retryDelay / 1000} Sekunden Abstand.`
-                  : "Die Speicherung wird automatisch erneut versucht."}
+                  ? uiText("Automatische Wiederholung mit bis zu {0} Sekunden Abstand.", state.retryDelay / 1000)
+                  : uiText("Die Speicherung wird automatisch erneut versucht.")}
           </small>
         )}
         {state.lastSavedAt && (
           <small>
-            Letzte Speicherbestätigung:{" "}
-            {new Date(state.lastSavedAt).toLocaleTimeString("de-DE")}.
+            {uiText("Letzte Speicherbestätigung:")}{" "}
+            {new Date(state.lastSavedAt).toLocaleTimeString(uiLocale())}.
           </small>
         )}
       </div>
@@ -67,7 +68,7 @@ export function SaveNotice({
             disabled={state.phase === "saving"}
             onClick={onRetry}
           >
-            Speicherung erneut versuchen
+            {uiText("Speicherung erneut versuchen")}
           </button>
           {onReloadCopy && (
             <button
@@ -75,7 +76,7 @@ export function SaveNotice({
               disabled={state.phase === "saving"}
               onClick={onReloadCopy}
             >
-              Mit lokaler Kopie neu laden
+              {uiText("Mit lokaler Kopie neu laden")}
             </button>
           )}
         </div>

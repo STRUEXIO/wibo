@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useMemo, useState } from "react";
 import {
   bindingSides,
@@ -25,16 +26,16 @@ export function ConnectionTarget({
   return (
     <div className="connection-target">
       <label>
-        {name}: Ziel suchen
+        {uiText(name)}{uiText(": Ziel suchen")}
         <input
           type="search"
           value={query}
-          placeholder="Text oder Objekttyp …"
+          placeholder={uiText("Text oder Objekttyp …")}
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
       <label>
-        {name}: Zielobjekt
+        {uiText(name)}{uiText(": Zielobjekt")}
         <select
           value={binding?.id ?? ""}
           onChange={(event) =>
@@ -45,11 +46,11 @@ export function ConnectionTarget({
           }
         >
           <option value="" disabled>
-            Bitte Objekt auswählen
+            {uiText("Bitte Objekt auswählen")}
           </option>
           {binding?.id && !targets.selected && (
             <option value={binding.id} disabled>
-              Ziel nicht mehr verfügbar
+              {uiText("Ziel nicht mehr verfügbar")}
             </option>
           )}
           {targets.options.map((item) => (
@@ -60,14 +61,14 @@ export function ConnectionTarget({
         </select>
       </label>
       <small>
-        {targets.count} passende Objekte
+        {targets.count} {uiText("passende Objekte")}
         {targets.count > 80
-          ? " · zuerst 80 angezeigt, bitte Suche eingrenzen"
+          ? uiText(" · zuerst 80 angezeigt, bitte Suche eingrenzen")
           : ""}
-        {targets.retained ? " · gewähltes Ziel zusätzlich angezeigt" : ""}
+        {targets.retained ? uiText(" · gewähltes Ziel zusätzlich angezeigt") : ""}
       </small>
       <label>
-        {name}: Zielseite
+        {uiText(name)}{uiText(": Zielseite")}
         <select
           value={binding?.side ?? (name === "Start" ? "right" : "left")}
           disabled={!binding?.id}

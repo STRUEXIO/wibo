@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { MiroImportDialog } from "./MiroImportDialog";
 import { canEdit as canEditRole } from "../shared/permissions.mjs";
 import {
@@ -36,7 +37,7 @@ const BoardPreview = recoverableLazy<
       default: module.BoardPreview,
     })),
   "BoardPreview",
-  "Boardvorschau",
+  () => uiText("Boardvorschau"),
 );
 import { filterBoards, type LibraryView } from "./board-library";
 import type { BoardSummary, Project } from "../shared/organization.mjs";
@@ -84,21 +85,21 @@ export function BoardLibrary({
     pending.current = true;
     setBusy(true);
     setError("");
-    setNotice(`„${file.name}“ wird eingelesen …`);
+    setNotice(uiText("„{0}“ wird eingelesen …", file.name));
     try {
       const response = await fetch(`/api${base}/boards/import`, {
         method: "POST",
         credentials: "same-origin",
-        headers: { "content-type": "application/x-tar" },
+        headers: { "Accept-Language": document.documentElement.lang, "content-type": "application/x-tar" },
         body: file,
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok)
         throw new Error(
-          data.error || "Das Archiv konnte nicht gelesen werden.",
+          data.error || uiText("Das Archiv konnte nicht gelesen werden."),
         );
       setNotice(
-        `„${data.title}“ importiert: ${data.objects} Objekte, ${data.files} Dateien.`,
+        uiText("„{0}“ importiert: {1} Objekte, {2} Dateien.", data.title, data.objects, data.files),
       );
       await refresh().catch(() => {});
       if (alive.current) onOpen(data.id);
@@ -227,14 +228,14 @@ export function BoardLibrary({
     <section className="board-library">
       <div className="welcome">
         <div>
-          <span className="eyebrow">GEMEINSAM WEITERDENKEN</span>
+          <span className="eyebrow">{uiText("GEMEINSAM WEITERDENKEN")}</span>
           <h1>
             {selectedProject?.title ||
-              (view.favorites ? "Deine Favoriten." : "Eure Boards.")}
+              (view.favorites ? uiText("Deine Favoriten.") : uiText("Eure Boards."))}
           </h1>
           <p>
             {selectedProject?.description ||
-              "Boards finden, Projekte ordnen und gemeinsam weiterarbeiten."}
+              uiText("Boards finden, Projekte ordnen und gemeinsam weiterarbeiten.")}
           </p>
         </div>
         <div className="library-create">
@@ -251,22 +252,22 @@ export function BoardLibrary({
           />
           <button
             disabled={!canEdit || loading || busy}
-            title="Board aus Miro übernehmen (Miro-Zugriffstoken nötig)"
+            title={uiText("Board aus Miro übernehmen (Miro-Zugriffstoken nötig)")}
             onClick={() => setMiroImport(true)}
           >
-            Aus Miro
+            {uiText("Aus Miro")}
           </button>
           <button
             disabled={!canEdit || loading || busy}
-            title="Ein Boardarchiv (.wibo.tar) aus WiBo einlesen"
+            title={uiText("Ein Boardarchiv (.wibo.tar) aus WiBo einlesen")}
             onClick={() => archiveInput.current?.click()}
           >
             <Upload size={18} />
-            Board importieren
+            {uiText("Board importieren")}
           </button>
           <button disabled={!canEdit || loading || busy} onClick={onTemplates}>
             <PanelsTopLeft size={18} />
-            Mit Vorlage starten
+            {uiText("Mit Vorlage starten")}
           </button>
           <button
             className="primary"
@@ -274,20 +275,20 @@ export function BoardLibrary({
             onClick={() => onCreate(projectForNew)}
           >
             <Plus size={18} />
-            Neues Board
+            {uiText("Neues Board")}
           </button>
         </div>
       </div>
       <div className="library-toolbar">
         <label>
-          Boards suchen
+          {uiText("Boards suchen")}
           <span className="library-search-field">
             <Search size={18} aria-hidden="true" />
             <input
               ref={search}
               type="search"
-              aria-label="Boards suchen"
-              placeholder="Board- oder Projektname …"
+              aria-label={uiText("Boards suchen")}
+              placeholder={uiText("Board- oder Projektname …")}
               maxLength={200}
               value={view.query}
               onChange={(e) => updateView({ query: e.target.value })}
@@ -295,8 +296,8 @@ export function BoardLibrary({
             {view.query && (
               <button
                 type="button"
-                aria-label="Suchtext löschen"
-                title="Suchtext löschen"
+                aria-label={uiText("Suchtext löschen")}
+                title={uiText("Suchtext löschen")}
                 onClick={() => clearFilter({ query: "" })}
               >
                 <X size={17} />
@@ -305,15 +306,15 @@ export function BoardLibrary({
           </span>
         </label>
         <label>
-          Projekt
+          {uiText("Projekt")}
           <select
             value={view.project}
             onChange={(e) => updateView({ project: e.target.value })}
           >
-            <option value="">Alle Projekte</option>
-            <option value="none">Ohne Projekt</option>
+            <option value="">{uiText("Alle Projekte")}</option>
+            <option value="none">{uiText("Ohne Projekt")}</option>
             {view.project && view.project !== "none" && !selectedProject && (
-              <option value={view.project}>Projekt nicht mehr verfügbar</option>
+              <option value={view.project}>{uiText("Projekt nicht mehr verfügbar")}</option>
             )}
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -327,19 +328,19 @@ export function BoardLibrary({
         <div
           className="library-layout"
           role="group"
-          aria-label="Darstellung der Boards"
+          aria-label={uiText("Darstellung der Boards")}
         >
           <button
-            aria-label="Karten"
-            title="Kartenansicht"
+            aria-label={uiText("Karten")}
+            title={uiText("Kartenansicht")}
             aria-pressed={view.layout === "cards"}
             onClick={() => updateView({ layout: "cards" })}
           >
             <LayoutGrid size={18} />
           </button>
           <button
-            aria-label="Liste"
-            title="Listenansicht"
+            aria-label={uiText("Liste")}
+            title={uiText("Listenansicht")}
             aria-pressed={view.layout === "list"}
             onClick={() => updateView({ layout: "list" })}
           >
@@ -347,7 +348,7 @@ export function BoardLibrary({
           </button>
         </div>
         <ActionMenu
-          label={`Sortierung: ${view.sort === "title" ? "Titel A–Z" : "Zuletzt bearbeitet"}`}
+          label={uiText("Sortierung: {0}", view.sort === "title" ? uiText("Titel A–Z") : uiText("Zuletzt bearbeitet"))}
           icon={<ArrowDownWideNarrow size={18} />}
           iconOnly
         >
@@ -355,13 +356,13 @@ export function BoardLibrary({
             aria-pressed={view.sort === "updated"}
             onClick={() => updateView({ sort: "updated" })}
           >
-            Zuletzt bearbeitet
+            {uiText("Zuletzt bearbeitet")}
           </button>
           <button
             aria-pressed={view.sort === "title"}
             onClick={() => updateView({ sort: "title" })}
           >
-            Titel A–Z
+            {uiText("Titel A–Z")}
           </button>
         </ActionMenu>
         <button
@@ -369,12 +370,12 @@ export function BoardLibrary({
           onClick={() => updateView({ favorites: !view.favorites })}
         >
           <Star size={17} fill={view.favorites ? "currentColor" : "none"} />
-          Nur Favoriten
+          {uiText("Nur Favoriten")}
         </button>
         {canEdit && (
           <button
-            aria-label="Projekte verwalten"
-            title="Projekte verwalten"
+            aria-label={uiText("Projekte verwalten")}
+            title={uiText("Projekte verwalten")}
             disabled={busy || loading}
             onClick={() => openDialog({ kind: "manage" })}
           >
@@ -382,13 +383,13 @@ export function BoardLibrary({
           </button>
         )}
         <button
-          aria-label="Aktualisieren"
-          title="Übersicht aktualisieren"
+          aria-label={uiText("Aktualisieren")}
+          title={uiText("Übersicht aktualisieren")}
           disabled={loading || busy}
           onClick={() =>
             void act(async () => {
               await refresh();
-              setNotice("Übersicht aktualisiert.");
+              setNotice(uiText("Übersicht aktualisiert."));
             })
           }
         >
@@ -399,12 +400,12 @@ export function BoardLibrary({
         <div
           className="library-active-filters"
           role="group"
-          aria-label="Aktive Boardfilter"
+          aria-label={uiText("Aktive Boardfilter")}
         >
           {view.query && (
             <button
               title={view.query}
-              aria-label="Suchfilter entfernen"
+              aria-label={uiText("Suchfilter entfernen")}
               onClick={() => clearFilter({ query: "" })}
             >
               <Search size={14} />
@@ -414,37 +415,37 @@ export function BoardLibrary({
           )}
           {view.project && (
             <button
-              aria-label="Projektfilter entfernen"
+              aria-label={uiText("Projektfilter entfernen")}
               onClick={() => clearFilter({ project: "" })}
             >
               <Folder size={14} />
               <span>
                 {view.project === "none"
-                  ? "Ohne Projekt"
-                  : selectedProject?.title || "Projekt nicht mehr verfügbar"}
+                  ? uiText("Ohne Projekt")
+                  : selectedProject?.title || uiText("Projekt nicht mehr verfügbar")}
               </span>
               <X size={14} />
             </button>
           )}
           {view.favorites && (
             <button
-              aria-label="Favoritenfilter entfernen"
+              aria-label={uiText("Favoritenfilter entfernen")}
               onClick={() => clearFilter({ favorites: false })}
             >
               <Star size={14} />
-              <span>Favoriten</span>
+              <span>{uiText("Favoriten")}</span>
               <X size={14} />
             </button>
           )}
           <button className="library-clear-filters" onClick={clearFilters}>
-            Alle Filter zurücksetzen
+            {uiText("Alle Filter zurücksetzen")}
           </button>
         </div>
       )}
       <p className="library-result-count" role="status">
         {loading
-          ? "Boards werden geladen …"
-          : `${Math.min(view.limit, filtered.length)} von ${filtered.length} Treffern · ${boards.length} Boards insgesamt`}
+          ? uiText("Boards werden geladen …")
+          : uiText("{0} von {1} Treffern · {2} Boards insgesamt", Math.min(view.limit, filtered.length), filtered.length, boards.length)}
       </p>
       {!dialog && error && (
         <p className="error" role="alert">
@@ -460,12 +461,12 @@ export function BoardLibrary({
         <div className="library-empty">
           <Folder size={32} />
           <h2>
-            {boards.length ? "Keine passenden Boards." : "Hier ist noch Platz."}
+            {boards.length ? uiText("Keine passenden Boards.") : uiText("Hier ist noch Platz.")}
           </h2>
           <p>
             {boards.length
-              ? "Für diese Suche und Filter wurden keine Boards gefunden."
-              : "Erstellt euer erstes Board oder startet mit einer Vorlage."}
+              ? uiText("Für diese Suche und Filter wurden keine Boards gefunden.")
+              : uiText("Erstellt euer erstes Board oder startet mit einer Vorlage.")}
           </p>
         </div>
       ) : (
@@ -483,29 +484,29 @@ export function BoardLibrary({
                 <button className="library-open" onClick={() => onOpen(b.id)}>
                   <span className="library-project">
                     <Folder size={16} />
-                    {p?.title || "Ohne Projekt"}
+                    {p?.title || uiText("Ohne Projekt")}
                   </span>
                   <h3>{b.title}</h3>
                   <small>
-                    Bearbeitet am{" "}
-                    {new Date(b.updated).toLocaleDateString("de-DE")}
+                    {uiText("Bearbeitet am")}{" "}
+                    {new Date(b.updated).toLocaleDateString(uiLocale())}
                   </small>
                   <span className="library-open-hint">
-                    Board öffnen <ArrowUpRight size={18} />
+                    {uiText("Board öffnen")} <ArrowUpRight size={18} />
                   </span>
                 </button>
                 <div className="library-card-actions">
                   <button
-                    aria-label={`Vorschau: ${b.title}`}
-                    title="Boardvorschau"
+                    aria-label={uiText("Vorschau: {0}", b.title)}
+                    title={uiText("Boardvorschau")}
                     onClick={() => setPreviewing(b)}
                   >
                     <Eye size={18} />
                   </button>
                   <button
-                    aria-label={`${b.favorite ? "Favorit entfernen" : "Als Favorit merken"}: ${b.title}`}
+                    aria-label={`${b.favorite ? uiText("Favorit entfernen") : uiText("Als Favorit merken")}: ${b.title}`}
                     title={
-                      b.favorite ? "Favorit entfernen" : "Als Favorit merken"
+                      b.favorite ? uiText("Favorit entfernen") : uiText("Als Favorit merken")
                     }
                     aria-pressed={b.favorite}
                     disabled={busy || loading}
@@ -527,8 +528,8 @@ export function BoardLibrary({
                         onBoardsChange(next);
                         setNotice(
                           result.favorite
-                            ? `„${b.title}“ ist jetzt ein Favorit.`
-                            : `„${b.title}“ wurde aus deinen Favoriten entfernt.`,
+                            ? uiText("„{0}“ ist jetzt ein Favorit.", b.title)
+                            : uiText("„{0}“ wurde aus deinen Favoriten entfernt.", b.title),
                         );
                       })
                     }
@@ -540,8 +541,8 @@ export function BoardLibrary({
                   </button>
                   {(b.canEdit ?? (b.role ? canEditRole(b.role) : canEdit)) && (
                     <button
-                      aria-label={`Board verwalten: ${b.title}`}
-                      title="Board verwalten"
+                      aria-label={uiText("Board verwalten: {0}", b.title)}
+                      title={uiText("Board verwalten")}
                       disabled={busy || loading}
                       onClick={() => openDialog({ kind: "board", board: b })}
                     >
@@ -561,23 +562,22 @@ export function BoardLibrary({
           onClick={() => updateView({ limit: view.limit + 20 })}
         >
           {view.limit < filtered.length
-            ? "Weitere Boards anzeigen"
-            : "Alle Treffer angezeigt"}
+            ? uiText("Weitere Boards anzeigen")
+            : uiText("Alle Treffer angezeigt")}
         </button>
       )}
       <small className="library-rights">
-        Projekte ordnen die Boards dieses Teams. Es gelten weiterhin die
-        Teamrechte. Favoriten sind nur für dein Konto sichtbar.
+        {uiText("Projekte ordnen die Boards dieses Teams. Es gelten weiterhin die Teamrechte. Favoriten sind nur für dein Konto sichtbar.")}
       </small>
       {previewing && (
         <Suspense
           fallback={
             <Dialog
-              title="Boardvorschau"
+              title={uiText("Boardvorschau")}
               busy={false}
               onClose={() => setPreviewing(undefined)}
             >
-              <p role="status">Vorschau wird geladen …</p>
+              <p role="status">{uiText("Vorschau wird geladen …")}</p>
             </Dialog>
           }
         >
@@ -605,12 +605,12 @@ export function BoardLibrary({
           }
           title={
             dialog.kind === "manage"
-              ? "Projekte verwalten"
+              ? uiText("Projekte verwalten")
               : dialog.kind === "board"
-                ? "Board verwalten"
+                ? uiText("Board verwalten")
                 : dialog.project
-                  ? "Projekt bearbeiten"
-                  : "Neues Projekt"
+                  ? uiText("Projekt bearbeiten")
+                  : uiText("Neues Projekt")
           }
           busy={busy}
           onClose={() => {
@@ -627,23 +627,22 @@ export function BoardLibrary({
           {conflict && dialog.kind !== "manage" && (
             <div className="library-conflict">
               <p>
-                Deine Eingaben bleiben erhalten. „Aktuellen Stand laden“ ersetzt
-                sie durch den gespeicherten Stand.
+                {uiText("Deine Eingaben bleiben erhalten. „Aktuellen Stand laden“ ersetzt sie durch den gespeicherten Stand.")}
               </p>
               <button disabled={busy} onClick={() => void act(reloadDialog)}>
-                Aktuellen Stand laden
+                {uiText("Aktuellen Stand laden")}
               </button>
             </div>
           )}
           {dialog.kind === "manage" ? (
             <>
-              <p>Alle Teammitglieder sehen die Projekte und ihre Boards.</p>
+              <p>{uiText("Alle Teammitglieder sehen die Projekte und ihre Boards.")}</p>
               <button
                 className="primary"
                 onClick={() => openDialog({ kind: "project", project: null })}
               >
                 <FolderPlus size={18} />
-                Projekt anlegen
+                {uiText("Projekt anlegen")}
               </button>
               <ul className="project-list">
                 {projects.map((p) => (
@@ -661,7 +660,7 @@ export function BoardLibrary({
                         <strong>{p.title}</strong>
                         <small>
                           {counts.get(p.id) || 0} Boards ·{" "}
-                          {p.description || "Keine Beschreibung"}
+                          {p.description || uiText("Keine Beschreibung")}
                         </small>
                       </span>
                       <Pencil size={16} />
@@ -671,8 +670,7 @@ export function BoardLibrary({
               </ul>
               {!projects.length && (
                 <p>
-                  Noch keine Projekte. Mit einem Projekt behaltet ihr
-                  zusammengehörige Boards im Blick.
+                  {uiText("Noch keine Projekte. Mit einem Projekt behaltet ihr zusammengehörige Boards im Blick.")}
                 </p>
               )}
             </>
@@ -694,7 +692,7 @@ export function BoardLibrary({
                     },
                   );
                   setDialog(undefined);
-                  setNotice(`Projekt „${saved.title}“ gespeichert.`);
+                  setNotice(uiText("Projekt „{0}“ gespeichert.", saved.title));
                   await refresh();
                   if (!project)
                     updateView({
@@ -706,7 +704,7 @@ export function BoardLibrary({
               }}
             >
               <label>
-                Projektname
+                {uiText("Projektname")}
                 <input
                   name="title"
                   defaultValue={dialog.project?.title || ""}
@@ -716,7 +714,7 @@ export function BoardLibrary({
                 />
               </label>
               <label>
-                Beschreibung
+                {uiText("Beschreibung")}
                 <textarea
                   name="description"
                   defaultValue={dialog.project?.description || ""}
@@ -726,7 +724,7 @@ export function BoardLibrary({
                 />
               </label>
               <label>
-                Projektfarbe
+                {uiText("Projektfarbe")}
                 <select
                   name="color"
                   defaultValue={dialog.project?.color || projectColors[0]}
@@ -735,7 +733,7 @@ export function BoardLibrary({
                   {projectColors.map((c, i) => (
                     <option key={c} value={c}>
                       {
-                        ["Grün", "Blau", "Gelb", "Violett", "Apricot", "Grau"][
+                        [uiText("Grün"), uiText("Blau"), uiText("Gelb"), uiText("Violett"), uiText("Apricot"), uiText("Grau")][
                           i
                         ]
                       }
@@ -749,10 +747,10 @@ export function BoardLibrary({
                   disabled={busy}
                   onClick={() => openDialog({ kind: "manage" })}
                 >
-                  Zur Projektliste
+                  {uiText("Zur Projektliste")}
                 </button>
                 <button className="primary" disabled={busy || conflict}>
-                  {busy ? "Wird gespeichert …" : "Projekt speichern"}
+                  {busy ? uiText("Wird gespeichert …") : uiText("Projekt speichern")}
                 </button>
               </div>
             </form>
@@ -771,13 +769,13 @@ export function BoardLibrary({
                     revision: b.metadata_version,
                   });
                   setDialog(undefined);
-                  setNotice("Board-Titel und Projekt gespeichert.");
+                  setNotice(uiText("Board-Titel und Projekt gespeichert."));
                   await refresh();
                 });
               }}
             >
               <label>
-                Board-Titel
+                {uiText("Board-Titel")}
                 <input
                   name="title"
                   defaultValue={dialog.board.title}
@@ -787,13 +785,13 @@ export function BoardLibrary({
                 />
               </label>
               <label>
-                Zugehöriges Projekt
+                {uiText("Zugehöriges Projekt")}
                 <select
                   name="projectId"
                   defaultValue={dialog.board.project_id || ""}
                   disabled={busy}
                 >
-                  <option value="">Ohne Projekt</option>
+                  <option value="">{uiText("Ohne Projekt")}</option>
                   {projects.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.title}
@@ -802,8 +800,7 @@ export function BoardLibrary({
                 </select>
               </label>
               <p>
-                Die Zuordnung ändert keine Inhalte, Gastlinks oder
-                Zugriffsrechte. „Ohne Projekt“ hebt die Zuordnung auf.
+                {uiText("Die Zuordnung ändert keine Inhalte, Gastlinks oder Zugriffsrechte. „Ohne Projekt“ hebt die Zuordnung auf.")}
               </p>
               <div className="actions">
                 <button
@@ -814,10 +811,10 @@ export function BoardLibrary({
                     setError("");
                   }}
                 >
-                  Abbrechen
+                  {uiText("Abbrechen")}
                 </button>
                 <button className="primary" disabled={busy || conflict}>
-                  {busy ? "Wird gespeichert …" : "Änderungen speichern"}
+                  {busy ? uiText("Wird gespeichert …") : uiText("Änderungen speichern")}
                 </button>
               </div>
             </form>

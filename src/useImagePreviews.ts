@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import { loadBlob } from "./api";
 import { requestWithDeadline } from "./save-status";
@@ -38,7 +39,7 @@ export function useImagePreviews(
               ),
             signal,
           );
-          if (signal.aborted) throw new Error("Abgebrochen");
+          if (signal.aborted) throw new Error(uiText("Abgebrochen"));
           // Resize during decoding to avoid holding full-sized board images for a tiny preview.
           const bitmap = await createImageBitmap(blob, {
             resizeWidth: size.width,
@@ -46,20 +47,20 @@ export function useImagePreviews(
             resizeQuality: "low",
           });
           try {
-            if (signal.aborted) throw new Error("Abgebrochen");
+            if (signal.aborted) throw new Error(uiText("Abgebrochen"));
             const scale = Math.min(1, 160 / bitmap.height),
               canvas = document.createElement("canvas");
             canvas.width = Math.max(1, Math.round(bitmap.width * scale));
             canvas.height = Math.max(1, Math.round(bitmap.height * scale));
             const context = canvas.getContext("2d");
-            if (!context) throw new Error("Vorschau nicht verfügbar");
+            if (!context) throw new Error(uiText("Vorschau nicht verfügbar"));
             context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
             return await new Promise<Blob>((resolve, reject) =>
               canvas.toBlob(
                 (value) =>
                   value
                     ? resolve(value)
-                    : reject(new Error("Vorschau nicht verfügbar")),
+                    : reject(new Error(uiText("Vorschau nicht verfügbar"))),
                 "image/webp",
                 0.7,
               ),

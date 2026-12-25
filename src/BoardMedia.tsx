@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import {
   useEffect,
   useLayoutEffect,
@@ -212,7 +213,7 @@ function MediaCard({
         { signal: AbortSignal.timeout(15000) },
       ).catch(() => {
         player.current?.pause();
-        setError("Medienzugang abgelaufen. Bitte erneut laden.");
+        setError(uiText("Medienzugang abgelaufen. Bitte erneut laden."));
         setLoaded(false);
       });
     }, 30 * 60000);
@@ -236,7 +237,7 @@ function MediaCard({
       setModal(expand || mode === "modal");
     } catch {
       if (!abort.signal.aborted)
-        setError("Medienzugang nicht verfügbar. Bitte erneut laden.");
+        setError(uiText("Medienzugang nicht verfügbar. Bitte erneut laden."));
     } finally {
       if (!abort.signal.aborted) setBusy(false);
     }
@@ -244,7 +245,7 @@ function MediaCard({
   const src = `/api${path}/${encodeURIComponent(item.assetId!)}`;
   const failure = () =>
     setError(
-      "Wiedergabe nicht möglich. Der Browser unterstützt das Format möglicherweise nicht, oder der Zugriff ist abgelaufen.",
+      uiText("Wiedergabe nicht möglich. Der Browser unterstützt das Format möglicherweise nicht, oder der Zugriff ist abgelaufen."),
     );
   const controls = (large: boolean) =>
     video && large ? (
@@ -269,7 +270,7 @@ function MediaCard({
         src={src}
         controls
         preload="metadata"
-        aria-label={item.text || "Audio"}
+        aria-label={item.text || uiText("Audio")}
         onError={failure}
       />
     );
@@ -289,17 +290,17 @@ function MediaCard({
           onClick={() => void activate(large && mode === "modal")}
         >
           <Play size={24} />
-          {busy ? "Wird geladen …" : "Player laden"}
+          {busy ? uiText("Wird geladen …") : uiText("Player laden")}
         </button>
       )}
       {!!error && (
         <div className="media-error" role="alert">
           <p>{error}</p>
           <button disabled={!interactive} onClick={() => void activate(modal)}>
-            <RotateCw size={16} /> Erneut laden
+            <RotateCw size={16} /> {uiText("Erneut laden")}
           </button>{" "}
           <a href={src + "?download=1"} download={item.text}>
-            Herunterladen
+            {uiText("Herunterladen")}
           </a>
         </div>
       )}
@@ -320,7 +321,7 @@ function MediaCard({
       <div className="media-heading">
         {video ? <Film size={18} /> : <Music2 size={18} />}
         <span title={item.text}>
-          {item.text || (video ? "Video" : "Audio")}
+          {item.text || (video ? "Video" : uiText("Audio"))}
         </span>
       </div>
       <div
@@ -342,7 +343,7 @@ function MediaCard({
             disabled={busy || !interactive}
             onClick={() => void activate(true)}
           >
-            <Play size={20} /> {busy ? "Wird geladen …" : "Player öffnen"}
+            <Play size={20} /> {busy ? uiText("Wird geladen …") : uiText("Player öffnen")}
           </button>
         ) : (
           !modal && content(mode === "window")
@@ -355,8 +356,8 @@ function MediaCard({
         {mode !== "modal" && (
           <button
             className="media-expand"
-            title="Großen Player öffnen"
-            aria-label="Großen Player öffnen"
+            title={uiText("Großen Player öffnen")}
+            aria-label={uiText("Großen Player öffnen")}
             disabled={busy || !interactive}
             onClick={() => {
               player.current?.pause();
@@ -391,7 +392,7 @@ function MediaCard({
               }}
             >
               {content(true)}
-              <p className="hint">Die Wiedergabe läuft nur bei dir.</p>
+              <p className="hint">{uiText("Die Wiedergabe läuft nur bei dir.")}</p>
             </Dialog>
           </div>,
           document.body,

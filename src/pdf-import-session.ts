@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { ImageAsset } from "./images.ts";
 import { confirmedImage } from "./image-import.ts";
 import { uploadFailure } from "./file-upload.ts";
@@ -18,7 +19,7 @@ export function confirmedPdfPages(pages: number[], session: PdfImportSession) {
     new Set(pages).size !== pages.length ||
     pages.some((n) => !Number.isInteger(n) || n < 1 || n > 200)
   )
-    throw new Error("Bitte bis zu zehn verschiedene PDF-Seiten auswählen.");
+    throw new Error(uiText("Bitte bis zu zehn verschiedene PDF-Seiten auswählen."));
   return [...pages]
     .sort((a, b) => a - b)
     .filter((page) => session.assets.has(page));
@@ -30,10 +31,10 @@ export async function placeConfirmedPdfPages(
   session: PdfImportSession,
   options: Parameters<typeof placeSavedImages>[1],
 ) {
-  if (session.running) throw new Error("Der PDF-Import läuft bereits.");
+  if (session.running) throw new Error(uiText("Der PDF-Import läuft bereits."));
   const selected = confirmedPdfPages(pages, session);
   if (!selected.length)
-    throw new Error("In dieser Auswahl ist noch keine Seite bestätigt.");
+    throw new Error(uiText("In dieser Auswahl ist noch keine Seite bestätigt."));
   const ids = selected.map(
     (page) => confirmedImage(session.assets.get(page)).id,
   );
@@ -63,7 +64,7 @@ export async function importPdfPages(
     timeoutMs?: number;
   },
 ) {
-  if (session.running) throw new Error("Der PDF-Import läuft bereits.");
+  if (session.running) throw new Error(uiText("Der PDF-Import läuft bereits."));
   if (session.uncertain) throw new Error(session.uncertain);
   const selected = [...pages];
   if (
@@ -72,12 +73,12 @@ export async function importPdfPages(
     new Set(selected).size !== selected.length ||
     selected.some((n) => !Number.isInteger(n) || n < 1 || n > 200)
   )
-    throw new Error("Bitte 1 bis 10 verschiedene PDF-Seiten auswählen.");
+    throw new Error(uiText("Bitte 1 bis 10 verschiedene PDF-Seiten auswählen."));
   const check = (signal = options.signal) => {
     signal.throwIfAborted();
     if (!options.canImport())
       throw new Error(
-        "Die Rechte zum PDF-Import fehlen oder haben sich geändert.",
+        uiText("Die Rechte zum PDF-Import fehlen oder haben sich geändert."),
       );
   };
   async function transfer<T>(
@@ -104,7 +105,7 @@ export async function importPdfPages(
       );
     } catch (error) {
       if (uploadFailure(error, sent).state === "unknown")
-        session.uncertain = `Die Speicherbestätigung ${label.startsWith("Original") ? "der Originaldatei" : "für " + label.split(" wird")[0]} ist unklar. Bitte zuerst die Dateien prüfen; dieser Import wird nicht erneut gesendet.`;
+        session.uncertain = uiText("Die Speicherbestätigung {0} ist unklar. Bitte zuerst die Dateien prüfen; dieser Import wird nicht erneut gesendet.", label.startsWith("Original") ? uiText("der Originaldatei") : uiText("für ") + label.split(" wird")[0]);
       throw error;
     }
   }
@@ -113,7 +114,7 @@ export async function importPdfPages(
     check();
     if (!session.originalId)
       session.originalId = await transfer(
-        "Originaldatei wird gespeichert …",
+        uiText("Originaldatei wird gespeichert …"),
         options.readOriginal,
         options.sendOriginal,
         (value) => {
@@ -125,7 +126,7 @@ export async function importPdfPages(
             )
           )
             throw new Error(
-              "Die Bestätigung der Originaldatei ist unvollständig.",
+              uiText("Die Bestätigung der Originaldatei ist unvollständig."),
             );
           return id;
         },
@@ -136,7 +137,7 @@ export async function importPdfPages(
         session.assets.set(
           page,
           await transfer(
-            `Seite ${page} wird vorbereitet (${index + 1}/${selected.length}) …`,
+            uiText("Seite {0} wird vorbereitet ({1}/{2}) …", page, index + 1, selected.length),
             (signal) => options.renderPage(page, signal),
             (data, signal) => options.sendPage(page, data, signal),
             confirmedImage,
@@ -150,7 +151,7 @@ export async function importPdfPages(
       )
     )
       throw new Error(
-        "Platzieren derzeit nicht möglich. Bitte erneut versuchen; vorbereitete Seiten bleiben erhalten.",
+        uiText("Platzieren derzeit nicht möglich. Bitte erneut versuchen; vorbereitete Seiten bleiben erhalten."),
       );
   } finally {
     session.running = false;

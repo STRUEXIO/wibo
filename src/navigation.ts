@@ -1,3 +1,4 @@
+import { uiLocale } from "../shared/i18n.mjs";
 import { tableText } from "./table.ts";
 import type { Item } from "./model.ts";
 import { labels, renderBox } from "./geometry.ts";
@@ -5,7 +6,7 @@ export type Camera = { x: number; y: number; z: number };
 export type Rectangle = { x: number; y: number; width: number; height: number };
 export type SearchKind = "all" | Item["type"];
 export const normalizeSearch = (value: string) =>
-  value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("de-DE");
+  value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(uiLocale());
 
 /** Search is read-only: locked objects stay discoverable, tombstones do not. */
 export function findBoardItems(items: Item[], query: string, kind: SearchKind) {

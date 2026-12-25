@@ -1,12 +1,13 @@
+import { uiText } from "../shared/i18n.mjs";
 import { imageItem, type ImageAsset } from "./images.ts";
 export function parsePages(input: string, count: number): number[] {
   const pages = new Set<number>();
   if (!input.trim())
-    throw new Error("Bitte Seiten angeben, zum Beispiel 1-3, 5.");
+    throw new Error(uiText("Bitte Seiten angeben, zum Beispiel 1-3, 5."));
   for (const part of input.split(",")) {
     const match = /^(\d+)\s*(?:-\s*(\d+))?$/.exec(part.trim());
     if (!match)
-      throw new Error("Seiten als Zahlen oder Bereiche angeben: 1-3, 5.");
+      throw new Error(uiText("Seiten als Zahlen oder Bereiche angeben: 1-3, 5."));
     const start = Number(match[1]),
       end = Number(match[2] ?? match[1]);
     if (
@@ -16,10 +17,10 @@ export function parsePages(input: string, count: number): number[] {
       end > count ||
       end < start
     )
-      throw new Error(`Bitte Seiten zwischen 1 und ${count} auswählen.`);
-    if (end - start >= 10) throw new Error("Maximal zehn Seiten je Import.");
+      throw new Error(uiText("Bitte Seiten zwischen 1 und {0} auswählen.", count));
+    if (end - start >= 10) throw new Error(uiText("Maximal zehn Seiten je Import."));
     for (let p = start; p <= end; p++) pages.add(p);
-    if (pages.size > 10) throw new Error("Maximal zehn Seiten je Import.");
+    if (pages.size > 10) throw new Error(uiText("Maximal zehn Seiten je Import."));
   }
   return [...pages].sort((a, b) => a - b);
 }
@@ -53,6 +54,6 @@ export function pdfScale(width: number, height: number, maxEdge: number) {
     width <= 0 ||
     height <= 0
   )
-    throw new Error("Ungültige PDF-Seitengröße.");
+    throw new Error(uiText("Ungültige PDF-Seitengröße."));
   return Math.min(2, maxEdge / Math.max(width, height));
 }

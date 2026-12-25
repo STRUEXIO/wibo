@@ -1,8 +1,9 @@
+import { uiText } from "./i18n.mjs";
 /** Canonical absolute web URL, or undefined to remove a link. Never resolves or fetches it. */
 export function normalizeItemLink(input) {
   if (typeof input !== "string" || /[\u0000-\u001f\u007f]/.test(input))
     throw new Error(
-      "Bitte eine gültige Webadresse ohne Steuerzeichen eingeben.",
+      uiText("Bitte eine gültige Webadresse ohne Steuerzeichen eingeben."),
     );
   const value = input.trim();
   if (!value) return undefined;
@@ -12,13 +13,13 @@ export function normalizeItemLink(input) {
     !/^https?:\/\//i.test(value)
   )
     throw new Error(
-      "Bitte eine vollständige Adresse mit https:// oder http:// eingeben (höchstens 2.048 Zeichen).",
+      uiText("Bitte eine vollständige Adresse mit https:// oder http:// eingeben (höchstens 2.048 Zeichen)."),
     );
   let url;
   try {
     url = new URL(value);
   } catch {
-    throw new Error("Die Webadresse ist ungültig.");
+    throw new Error(uiText("Die Webadresse ist ungültig."));
   }
   if (
     !url.hostname ||
@@ -27,10 +28,10 @@ export function normalizeItemLink(input) {
     !["https:", "http:"].includes(url.protocol)
   )
     throw new Error(
-      "Bitte eine Webadresse ohne eingebettete Zugangsdaten verwenden.",
+      uiText("Bitte eine Webadresse ohne eingebettete Zugangsdaten verwenden."),
     );
   if (url.href.length > 2048)
-    throw new Error("Die Webadresse ist zu lang (höchstens 2.048 Zeichen).");
+    throw new Error(uiText("Die Webadresse ist zu lang (höchstens 2.048 Zeichen)."));
   return url.href;
 }
 export function validItemLink(value) {

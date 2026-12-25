@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Smile } from "lucide-react";
 import {
@@ -10,11 +11,11 @@ import type { usePresence } from "./usePresence";
 import { reactionSummary } from "./reaction-summary";
 
 const labels: Record<ReactionKind, { icon: string; label: string }> = {
-  agree: { icon: "👍", label: "Zustimmung" },
-  applause: { icon: "👏", label: "Applaus" },
-  idea: { icon: "💡", label: "Gute Idee" },
-  question: { icon: "❓", label: "Frage" },
-  break: { icon: "☕", label: "Pausenwunsch" },
+  agree: { icon: "👍", get label() { return uiText("Zustimmung"); } },
+  applause: { icon: "👏", get label() { return uiText("Applaus"); } },
+  idea: { icon: "💡", get label() { return uiText("Gute Idee"); } },
+  question: { icon: "❓", get label() { return uiText("Frage"); } },
+  break: { icon: "☕", get label() { return uiText("Pausenwunsch"); } },
 };
 export function LiveReactions({
   presence,
@@ -55,7 +56,7 @@ export function LiveReactions({
         <ul
           className={`reaction-feed${presence.compactReactions ? " reaction-summary" : ""}`}
           role="log"
-          aria-label="Live-Reaktionen"
+          aria-label={uiText("Live-Reaktionen")}
           aria-live="polite"
           aria-relevant="additions text"
         >
@@ -65,10 +66,10 @@ export function LiveReactions({
                   <span aria-hidden="true">{labels[group.kind].icon}</span>
                   <span>
                     {labels[group.kind].label}
-                    {group.own && <small>inkl. dir</small>}
+                    {group.own && <small>{uiText("inkl. dir")}</small>}
                   </span>
                   <strong
-                    aria-label={`${group.count} ${group.count === 1 ? "Reaktion" : "Reaktionen"}`}
+                    aria-label={`${group.count} ${group.count === 1 ? uiText("Reaktion") : uiText("Reaktionen")}`}
                   >
                     {group.count}
                   </strong>
@@ -90,13 +91,13 @@ export function LiveReactions({
               ))}
         </ul>
         {!presence.compactReactions && active.length > 6 && (
-          <small>{active.length - 6} weitere aktive Reaktionen</small>
+          <small>{active.length - 6} {uiText("weitere aktive Reaktionen")}</small>
         )}
         {open && (
           <div
             className="reaction-picker"
             role="group"
-            aria-label="Reaktion auswählen"
+            aria-label={uiText("Reaktion auswählen")}
           >
             <div className="reaction-buttons">
               {reactionKinds.map((kind) => (
@@ -105,7 +106,7 @@ export function LiveReactions({
                   disabled={!connected}
                   aria-disabled={cooling || !connected}
                   title={labels[kind].label}
-                  aria-label={`${labels[kind].label} senden`}
+                  aria-label={uiText("{0} senden", labels[kind].label)}
                   onClick={() => {
                     if (!cooling) presence.react(kind);
                   }}
@@ -116,10 +117,10 @@ export function LiveReactions({
             </div>
             <small>
               {!connected
-                ? "Offline – Reaktionen nach Wiederverbindung."
+                ? uiText("Offline – Reaktionen nach Wiederverbindung.")
                 : cooling
-                  ? "Kurz warten …"
-                  : "Für alle im Board 6 Sekunden sichtbar. Auch Gäste können reagieren."}
+                  ? uiText("Kurz warten …")
+                  : uiText("Für alle im Board 6 Sekunden sichtbar. Auch Gäste können reagieren.")}
             </small>
             <button
               aria-pressed={presence.compactReactions}
@@ -128,13 +129,12 @@ export function LiveReactions({
               }
             >
               {presence.compactReactions
-                ? "Reaktionen einzeln anzeigen"
-                : "Reaktionen bündeln"}
+                ? uiText("Reaktionen einzeln anzeigen")
+                : uiText("Reaktionen bündeln")}
             </button>
             {presence.compactReactions && (
               <small>
-                Aktuell sichtbare Reaktionen pro Verbindung, keine Abstimmung.
-                Diese Ansicht gilt nur für dich.
+                {uiText("Aktuell sichtbare Reaktionen pro Verbindung, keine Abstimmung. Diese Ansicht gilt nur für dich.")}
               </small>
             )}
             <button
@@ -142,20 +142,20 @@ export function LiveReactions({
               onClick={() => presence.setHideReactions(!presence.hideReactions)}
             >
               {presence.hideReactions
-                ? "Reaktionen wieder anzeigen"
-                : "Anzeige für mich ausblenden"}
+                ? uiText("Reaktionen wieder anzeigen")
+                : uiText("Anzeige für mich ausblenden")}
             </button>
           </div>
         )}
       </div>
       <button
         ref={toggle}
-        aria-label="Reaktionen"
+        aria-label={uiText("Reaktionen")}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
         <Smile size={18} />
-        <span>Reaktionen</span>
+        <span>{uiText("Reaktionen")}</span>
       </button>
     </div>
   );

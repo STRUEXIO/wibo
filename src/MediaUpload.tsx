@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { guestToken } from "./api";
@@ -50,7 +51,7 @@ export function MediaUpload({
       file.size > mediaLimit ||
       file.name.length > 180
     ) {
-      setError("Bitte eine unterstützte Datei bis 250 MB auswählen.");
+      setError(uiText("Bitte eine unterstützte Datei bis 250 MB auswählen."));
       return;
     }
     const request = new XMLHttpRequest();
@@ -82,7 +83,7 @@ export function MediaUpload({
       finish();
       if (alive.current)
         setError(
-          "Upload abgebrochen oder Verbindung unterbrochen. Falls die Datei bereits gespeichert wurde, findest du sie unter Dateien und kannst sie dort platzieren.",
+          uiText("Upload abgebrochen oder Verbindung unterbrochen. Falls die Datei bereits gespeichert wurde, findest du sie unter Dateien und kannst sie dort platzieren."),
         );
     };
     request.onerror = uncertain;
@@ -95,11 +96,11 @@ export function MediaUpload({
       try {
         result = JSON.parse(request.responseText);
       } catch {
-        setError("Upload nicht bestätigt. Bitte unter Dateien nachsehen.");
+        setError(uiText("Upload nicht bestätigt. Bitte unter Dateien nachsehen."));
         return;
       }
       if (request.status !== 201) {
-        setError(result.error || "Upload fehlgeschlagen.");
+        setError(result.error || uiText("Upload fehlgeschlagen."));
         return;
       }
       if (
@@ -110,14 +111,14 @@ export function MediaUpload({
         result.name !== file.name.trim()
       ) {
         setError(
-          "Upload nicht eindeutig bestätigt. Bitte unter Dateien nachsehen, bevor du erneut hochlädst.",
+          uiText("Upload nicht eindeutig bestätigt. Bitte unter Dateien nachsehen, bevor du erneut hochlädst."),
         );
         return;
       }
       setFile(undefined);
       if (!rights.current || !place.current(result, mode)) {
         setError(
-          "Die Datei wurde gespeichert. Du kannst sie später unter Dateien platzieren.",
+          uiText("Die Datei wurde gespeichert. Du kannst sie später unter Dateien platzieren."),
         );
         return;
       }
@@ -131,12 +132,12 @@ export function MediaUpload({
   }
   return (
     <Dialog
-      title={kind === "audio" ? "Audio einfügen" : "Video einfügen"}
+      title={kind === "audio" ? uiText("Audio einfügen") : uiText("Video einfügen")}
       busy={busy}
       onClose={onClose}
     >
       <label>
-        Datei
+        {uiText("Datei")}
         <input
           type="file"
           disabled={busy}
@@ -151,17 +152,16 @@ export function MediaUpload({
         />
       </label>
       <p className="hint">
-        {kind === "audio" ? "MP3, WAV, Ogg, M4A oder WebM" : "MP4 oder WebM"} ·
-        maximal 250 MB. Die Wiedergabe hängt vom Codec und Browser ab.
+        {kind === "audio" ? uiText("MP3, WAV, Ogg, M4A oder WebM") : uiText("MP4 oder WebM")} {uiText("· maximal 250 MB. Die Wiedergabe hängt vom Codec und Browser ab.")}
       </p>
       <label>
-        Darstellung
+        {uiText("Darstellung")}
         <select
           value={mode}
           disabled={busy}
           onChange={(e) => setMode(e.target.value as PlayerMode)}
         >
-          {playerModes.map(([value, label]) => (
+          {playerModes().map(([value, label]) => (
             <option key={value} value={value}>
               {label}
             </option>
@@ -169,14 +169,12 @@ export function MediaUpload({
         </select>
       </label>
       <p className="hint">
-        Du kannst die Darstellung später in der Auswahlleiste ändern. Bei Videos
-        spielt die schmale Leiste den Ton ab; das Bild öffnest du im großen
-        Player.
+        {uiText("Du kannst die Darstellung später in der Auswahlleiste ändern. Bei Videos spielt die schmale Leiste den Ton ab; das Bild öffnest du im großen Player.")}
       </p>
       {busy && (
         <div role="status">
           <progress max={100} value={progress} /> {progress}%
-          {progress === 100 ? " · Datei wird geprüft …" : ""}
+          {progress === 100 ? uiText(" · Datei wird geprüft …") : ""}
         </div>
       )}
       {error && (
@@ -186,10 +184,10 @@ export function MediaUpload({
       )}
       <div className="dialog-actions">
         <button disabled={busy || !file || !allowed} onClick={upload}>
-          Hochladen und platzieren
+          {uiText("Hochladen und platzieren")}
         </button>
         {busy && (
-          <button onClick={() => xhr.current?.abort()}>Upload abbrechen</button>
+          <button onClick={() => xhr.current?.abort()}>{uiText("Upload abbrechen")}</button>
         )}
       </div>
     </Dialog>

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import type { Item } from "./model";
@@ -34,7 +35,7 @@ export default function AgendaDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Workshopabschnitt planen" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Workshopabschnitt planen")} busy={false} onClose={onClose}>
         <form
           className="agenda-form"
           onSubmit={(e) => {
@@ -48,17 +49,17 @@ export default function AgendaDialog({
           }}
         >
           <p>
-            <strong>{frame.text || "Rahmen"}</strong>
+            <strong>{frame.text || uiText("Rahmen")}</strong>
           </p>
           <label>
-            Geplante Dauer in Minuten
+            {uiText("Geplante Dauer in Minuten")}
             <input
               type="number"
               min={1}
               max={120}
               step={1}
               value={minutes}
-              placeholder="Noch offen"
+              placeholder={uiText("Noch offen")}
               onChange={(e) => {
                 setMinutes(e.target.value);
                 setError("");
@@ -66,15 +67,15 @@ export default function AgendaDialog({
             />
           </label>
           <small>
-            1–120 Minuten. Leer lassen, um die Zeitvorgabe zu entfernen.
+            {uiText("1–120 Minuten. Leer lassen, um die Zeitvorgabe zu entfernen.")}
           </small>
           <label>
-            Anleitung für alle
+            {uiText("Anleitung für alle")}
             <textarea
               rows={5}
               maxLength={2000}
               value={description}
-              placeholder="Was soll die Gruppe in diesem Abschnitt tun?"
+              placeholder={uiText("Was soll die Gruppe in diesem Abschnitt tun?")}
               onChange={(e) => {
                 setDescription(e.target.value);
                 setError("");
@@ -82,13 +83,10 @@ export default function AgendaDialog({
             />
           </label>
           <small>
-            {description.length} / 2.000 Zeichen. Für alle Personen mit
-            Boardzugriff sichtbar, auch Gäste. Keine privaten
-            Moderationsnotizen.
+            {description.length} {uiText("/ 2.000 Zeichen. Für alle Personen mit Boardzugriff sichtbar, auch Gäste. Keine privaten Moderationsnotizen.")}
           </small>
           <p>
-            Die Dauer dient der Planung. Der gemeinsame Timer wird separat
-            gestartet; ein Folienwechsel startet oder beendet ihn nicht.
+            {uiText("Die Dauer dient der Planung. Der gemeinsame Timer wird separat gestartet; ein Folienwechsel startet oder beendet ihn nicht.")}
           </p>
           {(issue || error) && (
             <p role="alert" className="error">
@@ -97,14 +95,14 @@ export default function AgendaDialog({
           )}
           <div className="actions">
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               type="submit"
               className="primary"
               disabled={!!issue || !changed}
             >
-              Planung speichern
+              {uiText("Planung speichern")}
             </button>
           </div>
         </form>

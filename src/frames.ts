@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { visualBox } from "../shared/rotation.mjs";
 import { newItem, update, type Item } from "./model.ts";
 import { bounds, expandGroups, movable } from "./editor.ts";
@@ -58,7 +59,7 @@ export function carryFrameContents(scene: Item[], proposed: Item[]): Item[] {
     for (const item of frameContents(old, scene)) {
       if (!movable(item))
         throw new Error(
-          "Der Rahmen enthält vollständig gesperrte Elemente. Bitte zuerst entsperren.",
+          uiText("Der Rahmen enthält vollständig gesperrte Elemente. Bitte zuerst entsperren."),
         );
       if (
         !changes.has(item.id) &&

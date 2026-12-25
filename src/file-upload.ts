@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 export type UploadState =
   "pending" | "uploading" | "saved" | "failed" | "unknown" | "excluded";
 export type UploadRow = {
@@ -53,19 +54,19 @@ export function uploadNameWarnings(
 }
 export function validateUploadBatch(files: { name: string; size: number }[]) {
   if (!files.length || files.length > 20)
-    throw new Error("Bitte 1 bis 20 Dateien auswählen.");
+    throw new Error(uiText("Bitte 1 bis 20 Dateien auswählen."));
   for (const file of files) {
     if (!file.name || file.name.length > 180)
-      throw new Error("Dateinamen dürfen höchstens 180 Zeichen enthalten.");
+      throw new Error(uiText("Dateinamen dürfen höchstens 180 Zeichen enthalten."));
     if (
       !Number.isSafeInteger(file.size) ||
       file.size < 0 ||
       file.size > 5 * 1024 * 1024
     )
-      throw new Error(`„${file.name}“ ist zu groß. Maximal 5 MB pro Datei.`);
+      throw new Error(uiText("„{0}“ ist zu groß. Maximal 5 MB pro Datei.", file.name));
   }
   if (files.reduce((sum, file) => sum + file.size, 0) > 50 * 1024 * 1024)
-    throw new Error("Bitte höchstens 50 MB auf einmal auswählen.");
+    throw new Error(uiText("Bitte höchstens 50 MB auf einmal auswählen."));
 }
 export function uploadFailure(error: unknown, sent: boolean) {
   const status = (error as { status?: number } | null)?.status;
@@ -74,7 +75,7 @@ export function uploadFailure(error: unknown, sent: boolean) {
     [400, 401, 403, 404, 409, 413, 415, 422, 429].includes(status);
   return {
     state: !sent || rejected ? ("failed" as const) : ("unknown" as const),
-    message: error instanceof Error ? error.message : "Upload fehlgeschlagen.",
+    message: error instanceof Error ? error.message : uiText("Upload fehlgeschlagen."),
   };
 }
 
@@ -90,7 +91,7 @@ export async function uploadBatch<T>(
   },
 ) {
   if (files.length !== states.length)
-    throw new Error("Die Uploadliste ist unvollständig.");
+    throw new Error(uiText("Die Uploadliste ist unvollständig."));
   const rows = states.map((row) => ({ ...row }));
   const change = (index: number, row: UploadRow) => {
     rows[index] = row;

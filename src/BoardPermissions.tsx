@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Pencil, RotateCw } from "lucide-react";
 import { api } from "./api";
@@ -26,15 +27,11 @@ type Member = {
   capabilities: BoardCapabilities;
 };
 const descriptions: Record<Override | "inherit", string> = {
-  inherit:
-    "Die Teamrolle gilt auch hier. Künftige Teamrollenänderungen werden übernommen.",
-  none: "Dieses Board, seine Dateien, Kommentare und gespeicherten Stände sind für dieses Teammitglied nicht zugänglich.",
-  viewer:
-    "Board, Dateien und Kommentare lesen. Keine Kommentare schreiben oder Inhalte verändern.",
-  commenter:
-    "Zusätzlich kommentieren, antworten und eigene Beiträge bearbeiten. Keine Inhalte verändern oder Diskussionen abschließen.",
-  editor:
-    "Inhalte und Dateien bearbeiten, kommentieren und Workshops steuern. Keine Mitglieder oder Gastlinks verwalten.",
+  get inherit() { return uiText("Die Teamrolle gilt auch hier. Künftige Teamrollenänderungen werden übernommen."); },
+  get none() { return uiText("Dieses Board, seine Dateien, Kommentare und gespeicherten Stände sind für dieses Teammitglied nicht zugänglich."); },
+  get viewer() { return uiText("Board, Dateien und Kommentare lesen. Keine Kommentare schreiben oder Inhalte verändern."); },
+  get commenter() { return uiText("Zusätzlich kommentieren, antworten und eigene Beiträge bearbeiten. Keine Inhalte verändern oder Diskussionen abschließen."); },
+  get editor() { return uiText("Inhalte und Dateien bearbeiten, kommentieren und Workshops steuern. Keine Mitglieder oder Gastlinks verwalten."); },
 };
 export function BoardPermissions({ boardId }: { boardId: string }) {
   const [members, setMembers] = useState<Member[]>([]),
@@ -104,14 +101,14 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
       current.member_revision !== editing.member_revision);
   const words = query
     .trim()
-    .toLocaleLowerCase("de-DE")
+    .toLocaleLowerCase(uiLocale())
     .split(/\s+/)
     .filter(Boolean);
   const results = members.filter(
     (m) =>
       (!onlyExceptions || m.override_role !== null) &&
       words.every((w) =>
-        `${m.name} ${m.email}`.toLocaleLowerCase("de-DE").includes(w),
+        `${m.name} ${m.email}`.toLocaleLowerCase(uiLocale()).includes(w),
       ),
   );
   function close() {
@@ -142,14 +139,14 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
       if (!alive.current) return;
       setEditing(undefined);
       setConfirm(false);
-      setNotice(`Boardrechte für ${editing.name} gespeichert.`);
+      setNotice(uiText("Boardrechte für {0} gespeichert.", editing.name));
       await refresh();
       search.current?.focus();
     } catch (e) {
       if (alive.current) {
         setError(
           (e as Error).name === "TimeoutError"
-            ? "Bestätigung fehlt. Bitte den aktuellen Stand laden, bevor du erneut speicherst."
+            ? uiText("Bestätigung fehlt. Bitte den aktuellen Stand laden, bevor du erneut speicherst.")
             : (e as Error).message,
         );
         // Do not replace the draft; refreshed revisions expose concurrent writes.
@@ -163,23 +160,20 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
   return (
     <div className="board-permissions" onKeyDown={(e) => e.stopPropagation()}>
       <p>
-        Teamrollen gelten als Vorgabe. Hier legst du Ausnahmen nur für dieses
-        Board fest.
+        {uiText("Teamrollen gelten als Vorgabe. Hier legst du Ausnahmen nur für dieses Board fest.")}
       </p>
       <small>
-        Besitzer behalten den vollständigen Zugriff. Ausnahmen bleiben bei
-        Teamrollenänderungen bestehen; „Teamvorgabe“ hebt sie auf. Gastlinks
-        sind separate Zugänge.
+        {uiText("Besitzer behalten den vollständigen Zugriff. Ausnahmen bleiben bei Teamrollenänderungen bestehen; „Teamvorgabe“ hebt sie auf. Gastlinks sind separate Zugänge.")}
       </small>
       <label>
-        Teammitglieder suchen
+        {uiText("Teammitglieder suchen")}
         <input
           ref={search}
           type="search"
           maxLength={200}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Name oder E-Mail"
+          placeholder={uiText("Name oder E-Mail")}
         />
       </label>
       <div className="guest-list-toolbar">
@@ -187,11 +181,11 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
           aria-pressed={onlyExceptions}
           onClick={() => setOnlyExceptions(!onlyExceptions)}
         >
-          Nur Boardausnahmen
+          {uiText("Nur Boardausnahmen")}
         </button>
         <button
-          title="Boardrechte aktualisieren"
-          aria-label="Boardrechte aktualisieren"
+          title={uiText("Boardrechte aktualisieren")}
+          aria-label={uiText("Boardrechte aktualisieren")}
           disabled={busy || loading}
           onClick={() => void refresh().catch((e) => setError(e.message))}
         >
@@ -206,24 +200,24 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
       {notice && <p role="status">{notice}</p>}
       <p role="status">
         {loading
-          ? "Boardrechte werden geladen …"
-          : `${Math.min(limit, results.length)} / ${results.length} Teammitglieder`}
+          ? uiText("Boardrechte werden geladen …")
+          : uiText("{0} / {1} Teammitglieder", Math.min(limit, results.length), results.length)}
       </p>
       <div className="guest-link-list">
         {results.slice(0, limit).map((m) => (
           <article key={m.id}>
             <strong>
               {m.name}
-              {m.disabled ? " · Konto deaktiviert" : ""}
+              {m.disabled ? uiText(" · Konto deaktiviert") : ""}
             </strong>
             <small>{m.email}</small>
-            <small>Im Team: {roleNames[m.team_role]}</small>
+            <small>{uiText("Im Team:")} {roleNames[m.team_role]}</small>
             <strong>
-              Dieses Board:{" "}
+              {uiText("Dieses Board:")}{" "}
               {m.custom_capabilities &&
               m.effective_role &&
               m.team_role !== "owner"
-                ? "Individuelle Rechte"
+                ? uiText("Individuelle Rechte")
                 : roleNames[m.effective_role ?? "none"]}
             </strong>
             {m.custom_capabilities && m.effective_role && (
@@ -231,22 +225,22 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
                 {keys
                   .filter((key) => m.capabilities[key])
                   .map((key) => capabilityLabels[key])
-                  .join(" · ") || "Nur lesen"}
+                  .join(" · ") || uiText("Nur lesen")}
               </small>
             )}
             <small>
               {m.team_role === "owner"
-                ? "Besitzerzugriff"
+                ? uiText("Besitzerzugriff")
                 : m.override_role === null
-                  ? "Aus Teamvorgabe"
-                  : "Boardausnahme"}
+                  ? uiText("Aus Teamvorgabe")
+                  : uiText("Boardausnahme")}
             </small>
             {m.team_role !== "owner" && (
               <div className="guest-link-actions">
                 <button
                   disabled={busy}
-                  title="Boardrechte ändern"
-                  aria-label={`Boardrechte ändern: ${m.name}`}
+                  title={uiText("Boardrechte ändern")}
+                  aria-label={uiText("Boardrechte ändern: {0}", m.name)}
                   onClick={(e) => {
                     opener.current = e.currentTarget;
                     setEditing(m);
@@ -265,27 +259,27 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
           </article>
         ))}
       </div>
-      {!loading && !results.length && <p>Keine passenden Teammitglieder.</p>}
+      {!loading && !results.length && <p>{uiText("Keine passenden Teammitglieder.")}</p>}
       {results.length > limit && (
         <button onClick={() => setLimit(limit + 20)}>
-          Weitere Teammitglieder anzeigen
+          {uiText("Weitere Teammitglieder anzeigen")}
         </button>
       )}
       {editing && (
-        <Dialog title="Boardrechte ändern" busy={busy} onClose={close}>
+        <Dialog title={uiText("Boardrechte ändern")} busy={busy} onClose={close}>
           <p>
             <strong>{editing.name}</strong>
             <br />
             {editing.email}
           </p>
           <p>
-            Teamvorgabe: {roleNames[editing.team_role]} · Bisher hier:{" "}
+            {uiText("Teamvorgabe:")} {roleNames[editing.team_role]} {uiText("· Bisher hier:")}{" "}
             {editing.custom_capabilities
-              ? "Individuelle Rechte"
+              ? uiText("Individuelle Rechte")
               : roleNames[editing.effective_role ?? "none"]}
           </p>
           <label>
-            Zugriff auf dieses Board
+            {uiText("Zugriff auf dieses Board")}
             <select
               value={choice}
               disabled={busy || confirm || stale}
@@ -300,16 +294,16 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
                 );
               }}
             >
-              <option value="inherit">Teamvorgabe übernehmen</option>
-              <option value="none">Kein Zugriff</option>
-              <option value="viewer">Ansehen</option>
-              <option value="commenter">Kommentieren</option>
-              <option value="editor">Bearbeiten</option>
+              <option value="inherit">{uiText("Teamvorgabe übernehmen")}</option>
+              <option value="none">{uiText("Kein Zugriff")}</option>
+              <option value="viewer">{uiText("Ansehen")}</option>
+              <option value="commenter">{uiText("Kommentieren")}</option>
+              <option value="editor">{uiText("Bearbeiten")}</option>
             </select>
           </label>
           <p>
             {custom
-              ? "Die folgenden Einzelrechte ersetzen die gewählte Rollenvorgabe für dieses Board."
+              ? uiText("Die folgenden Einzelrechte ersetzen die gewählte Rollenvorgabe für dieses Board.")
               : descriptions[choice]}
           </p>
           {choice !== "inherit" && choice !== "none" && (
@@ -317,7 +311,7 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
               className="capability-options"
               disabled={busy || confirm || stale}
             >
-              <legend>Einzelrechte</legend>
+              <legend>{uiText("Einzelrechte")}</legend>
               <label>
                 <input
                   type="checkbox"
@@ -327,7 +321,7 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
                     setDraftRights(boardCapabilities(choice));
                   }}
                 />
-                Einzelrechte anpassen
+                {uiText("Einzelrechte anpassen")}
               </label>
               {custom &&
                 keys.map((key) => (
@@ -346,20 +340,18 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
                   </label>
                 ))}
               <small>
-                Dateien verwalten: hochladen, umbenennen, löschen. Workshops
-                steuern: Timer, Abstimmungen, Ansicht teilen und Diskussionen
-                abschließen. Lesen und Herunterladen bleiben erlaubt.
+                {uiText("Dateien verwalten: hochladen, umbenennen, löschen. Workshops steuern: Timer, Abstimmungen, Ansicht teilen und Diskussionen abschließen. Lesen und Herunterladen bleiben erlaubt.")}
               </small>
             </fieldset>
           )}
           {confirm && (
             <div className="guest-replacement-summary">
               <strong>
-                Neu:{" "}
+                {uiText("Neu:")}{" "}
                 {custom
-                  ? "Individuelle Rechte"
+                  ? uiText("Individuelle Rechte")
                   : choice === "inherit"
-                    ? `${roleNames[editing.team_role]} (Teamvorgabe)`
+                    ? uiText("{0} (Teamvorgabe)", roleNames[editing.team_role])
                     : roleNames[choice]}
               </strong>
               {custom && (
@@ -367,25 +359,22 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
                   {keys.map((key) => (
                     <li key={key}>
                       {capabilityLabels[key]}:{" "}
-                      {draftRights[key] ? "Erlaubt" : "Nicht erlaubt"}
+                      {draftRights[key] ? uiText("Erlaubt") : uiText("Nicht erlaubt")}
                       {editing.capabilities[key] !== draftRights[key]
-                        ? " · geändert"
+                        ? uiText(" · geändert")
                         : ""}
                     </li>
                   ))}
                 </ul>
               )}
               <p>
-                Bestehende Live-Verbindungen dieser Person werden neu verbunden
-                und prüfen ihre Rechte erneut. Andere Teamboards behalten ihre
-                bisherigen Rechte.
+                {uiText("Bestehende Live-Verbindungen dieser Person werden neu verbunden und prüfen ihre Rechte erneut. Andere Teamboards behalten ihre bisherigen Rechte.")}
               </p>
             </div>
           )}
           {stale && (
             <p className="error" role="alert">
-              Team- oder Boardrechte wurden inzwischen geändert. Dein Entwurf
-              wurde nicht gespeichert.
+              {uiText("Team- oder Boardrechte wurden inzwischen geändert. Dein Entwurf wurde nicht gespeichert.")}
             </p>
           )}
           {error && (
@@ -414,7 +403,7 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
                   .catch((e) => setError(e.message))
               }
             >
-              Aktuellen Stand laden
+              {uiText("Aktuellen Stand laden")}
             </button>
           )}
           <div className="actions">
@@ -422,14 +411,14 @@ export function BoardPermissions({ boardId }: { boardId: string }) {
               disabled={busy}
               onClick={confirm ? () => setConfirm(false) : close}
             >
-              {confirm ? "Zurück" : "Abbrechen"}
+              {confirm ? uiText("Zurück") : uiText("Abbrechen")}
             </button>
             <button
               className="primary"
               disabled={busy || stale || !!unchanged}
               onClick={() => (confirm ? void save() : setConfirm(true))}
             >
-              {confirm ? "Boardrechte speichern" : "Änderung prüfen"}
+              {confirm ? uiText("Boardrechte speichern") : uiText("Änderung prüfen")}
             </button>
           </div>
         </Dialog>

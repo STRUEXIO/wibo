@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { z } from "zod";
 import {
   guestStatusLabels,
@@ -33,11 +34,11 @@ export function registerAdminInvites(
   async function admin(c, req) {
     const actor = await identity(req, c);
     if (!actor)
-      throw Object.assign(new Error("Bitte erneut anmelden."), { status: 401 });
+      throw Object.assign(new Error(uiText("Bitte erneut anmelden.")), { status: 401 });
     if (!actor.admin)
       throw Object.assign(
         new Error(
-          "Nur die Administration darf Gastlinks aller Teams verwalten.",
+          uiText("Nur die Administration darf Gastlinks aller Teams verwalten."),
         ),
         { status: 403 },
       );
@@ -49,7 +50,7 @@ export function registerAdminInvites(
     const parsed = queryInput.safeParse(req.query);
     if (!parsed.success)
       return res.status(400).json({
-        error: "Bitte Suche, Status, Gastzugriff und Sortierung prüfen.",
+        error: uiText("Bitte Suche, Status, Gastzugriff und Sortierung prüfen."),
       });
     const input = parsed.data,
       now = Date.now(),

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { BoardClipboard } from "./clipboard.ts";
 import { requestWithDeadline } from "./save-status.ts";
 import { singleImageUpload } from "./single-image-upload.ts";
@@ -40,7 +41,7 @@ export async function transferClipboardImages(
     );
     if (images.length && payload.origin !== options.origin)
       throw new Error(
-        "Dateien können derzeit nur zwischen Boards derselben WiBo-Instanz kopiert werden.",
+        uiText("Dateien können derzeit nur zwischen Boards derselben WiBo-Instanz kopiert werden."),
       );
     if (payload.sourceBoard === destination || !images.length)
       return { ok: true as const, assets, copied };
@@ -52,12 +53,12 @@ export async function transferClipboardImages(
       options.signal.throwIfAborted();
       if (!options.canTransfer())
         throw new Error(
-          "Zum Kopieren neuer Dateien brauchst du Datei- und Bearbeitungsrechte im Zielboard.",
+          uiText("Zum Kopieren neuer Dateien brauchst du Datei- und Bearbeitungsrechte im Zielboard."),
         );
       options.progress(copied, sources.length);
       if (item.type !== "image") {
         if (!options.copyMedia)
-          throw new Error("Medien können hier noch nicht kopiert werden.");
+          throw new Error(uiText("Medien können hier noch nicht kopiert werden."));
         const asset = await requestWithDeadline(
           (signal) =>
             options.copyMedia!(payload.sourceBoard, item.assetId!, signal),
@@ -76,7 +77,7 @@ export async function transferClipboardImages(
       );
       options.signal.throwIfAborted();
       const file = {
-        name: (item.text || "Kopiertes Bild.webp").slice(0, 180),
+        name: (item.text || uiText("Kopiertes Bild.webp")).slice(0, 180),
         size: blob.size,
         type: "image/webp",
         blob,
@@ -105,7 +106,7 @@ export async function transferClipboardImages(
       message:
         error instanceof Error
           ? error.message
-          : "Die Dateien konnten nicht kopiert werden.",
+          : uiText("Die Dateien konnten nicht kopiert werden."),
     };
   }
 }

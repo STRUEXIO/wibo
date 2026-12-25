@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { BoardPrivacy, type BoardPrivacyState } from "./BoardPrivacy";
 import { NotificationButton } from "./Notifications";
 import {
@@ -168,7 +169,7 @@ import { prepareFeatureReload, type RecoveryState } from "./feature-recovery";
 const ItemLinkDialog = recoverableLazy(
   () => import("./ItemLinkDialog"),
   "ItemLinkDialog",
-  "Elementlinks",
+  () => uiText("Elementlinks"),
 );
 import {
   replaceSources,
@@ -180,13 +181,13 @@ import type { ReplaceDraft } from "./ReplaceTextDialog";
 const ReplaceTextDialog = recoverableLazy(
   () => import("./ReplaceTextDialog"),
   "ReplaceTextDialog",
-  "Suchen und Ersetzen",
+  () => uiText("Suchen und Ersetzen"),
 );
 import { boardCommands } from "./board-commands";
 const CommandDialog = recoverableLazy(
   () => import("./CommandDialog"),
   "CommandDialog",
-  "Schnellaktionen",
+  () => uiText("Schnellaktionen"),
 );
 import { AgendaPanel } from "./AgendaPanel";
 import {
@@ -198,27 +199,27 @@ import {
 const AgendaDialog = recoverableLazy(
   () => import("./AgendaDialog"),
   "AgendaDialog",
-  "Workshopplanung",
+  () => uiText("Workshopplanung"),
 );
 const TableEditor = recoverableLazy(
   () => import("./TableEditor"),
   "TableEditor",
-  "Tabelle",
+  () => uiText("Tabelle"),
 );
 const OutlineDialog = recoverableLazy(
   () => import("./OutlineDialog"),
   "OutlineDialog",
-  "Mindmap aus Gliederung",
+  () => uiText("Mindmap aus Gliederung"),
 );
 const TimelineDialog = recoverableLazy(
   () => import("./TimelineDialog"),
   "TimelineDialog",
-  "Zeitleiste",
+  () => uiText("Zeitleiste"),
 );
 const KanbanDialog = recoverableLazy(
   () => import("./KanbanDialog"),
   "KanbanDialog",
-  "Kanban-Spalten",
+  () => uiText("Kanban-Spalten"),
 );
 import { fitTextItems } from "./text-fit";
 import { withTextHeightMeasure } from "./measure-text";
@@ -259,7 +260,7 @@ const ElementLinkDialog = recoverableLazy<
       default: module.ElementLinkDialog,
     })),
   "ElementLinkDialog",
-  "Link zu diesem Element",
+  () => uiText("Link zu diesem Element"),
 );
 import { CommentPanel, CommentPins } from "./CommentPanel";
 import { Dialog } from "./Dialog";
@@ -269,7 +270,7 @@ const CommentEdit = recoverableLazy<
   () =>
     import("./CommentEdit").then((module) => ({ default: module.CommentEdit })),
   "CommentEdit",
-  "Beitrag bearbeiten",
+  () => uiText("Beitrag bearbeiten"),
 );
 import { useVoting } from "./useVoting";
 const VotingPanel = recoverableLazy<
@@ -278,14 +279,14 @@ const VotingPanel = recoverableLazy<
   () =>
     import("./VotingPanel").then((module) => ({ default: module.VotingPanel })),
   "VotingPanel",
-  "Punktabstimmung",
+  () => uiText("Punktabstimmung"),
   true,
 );
 const GuestLinks = recoverableLazy<{ boardId: string; reloadToken: number }>(
   () =>
     import("./GuestLinks").then((module) => ({ default: module.GuestLinks })),
   "GuestLinks",
-  "Gastfreigaben",
+  () => uiText("Gastfreigaben"),
   true,
 );
 const BoardVersions = recoverableLazy<
@@ -296,7 +297,7 @@ const BoardVersions = recoverableLazy<
       default: module.BoardVersions,
     })),
   "BoardVersions",
-  "Gespeicherte Boardstände",
+  () => uiText("Gespeicherte Boardstände"),
   true,
 );
 import { BoardNavigator, ResultControls } from "./BoardNavigator";
@@ -377,7 +378,7 @@ import {
 const ScaleDialog = recoverableLazy(
   () => import("./ScaleDialog"),
   "ScaleDialog",
-  "Auswahl skalieren",
+  () => uiText("Auswahl skalieren"),
 );
 import {
   connectionDraft,
@@ -390,12 +391,12 @@ import {
 const ConnectionDialog = recoverableLazy(
   () => import("./ConnectionDialog"),
   "ConnectionDialog",
-  "Verbindungsziele",
+  () => uiText("Verbindungsziele"),
 );
 const GeometryDialog = recoverableLazy(
   () => import("./GeometryDialog"),
   "GeometryDialog",
-  "Position und Größe",
+  () => uiText("Position und Größe"),
 );
 import { pdfPageItems } from "./pdf";
 import { isBoardClipboard, noteItems, type NoteMode } from "./note-import";
@@ -403,13 +404,13 @@ import type { TableOptions } from "./table-import";
 const NoteImport = recoverableLazy(
   () => import("./NoteImport"),
   "NoteImport",
-  "Notizen aus Text",
+  () => uiText("Notizen aus Text"),
 );
 import { canStyleText, formatTextItems, type TextPatch } from "./text-format";
 const TextFormatDialog = recoverableLazy(
   () => import("./TextFormatDialog"),
   "TextFormatDialog",
-  "Textgestaltung",
+  () => uiText("Textgestaltung"),
 );
 import {
   canChangeType,
@@ -419,26 +420,26 @@ import {
 const ItemTypeDialog = recoverableLazy(
   () => import("./ItemTypeDialog"),
   "ItemTypeDialog",
-  "Objekttyp",
+  () => uiText("Objekttyp"),
 );
 import { formatConnections, type ConnectionPatch } from "./connection-format";
 const ConnectionFormatDialog = recoverableLazy(
   () => import("./ConnectionFormatDialog"),
   "ConnectionFormatDialog",
-  "Liniengestaltung",
+  () => uiText("Liniengestaltung"),
 );
 import { canStyleStroke, contourStyle } from "../shared/stroke-style.mjs";
 import { cropImage, type ImageCrop } from "./image-crop";
 const ImageCropDialog = recoverableLazy(
   () => import("./ImageCropDialog"),
   "ImageCropDialog",
-  "Bildzuschnitt",
+  () => uiText("Bildzuschnitt"),
 );
 import { formatContours, type ContourPatch } from "./contour-format";
 const ContourDialog = recoverableLazy(
   () => import("./ContourDialog"),
   "ContourDialog",
-  "Konturgestaltung",
+  () => uiText("Konturgestaltung"),
 );
 import {
   captureStyle,
@@ -451,7 +452,7 @@ import {
 const StyleTransferDialog = recoverableLazy(
   () => import("./StyleTransferDialog"),
   "StyleTransferDialog",
-  "Gestaltung übertragen",
+  () => uiText("Gestaltung übertragen"),
 );
 import { layoutSelection, type LayoutAction } from "./layout";
 import {
@@ -463,7 +464,7 @@ import {
 const GridDialog = recoverableLazy(
   () => import("./GridDialog"),
   "GridDialog",
-  "Auswahl aufräumen",
+  () => uiText("Auswahl aufräumen"),
 );
 import {
   copyObjects,
@@ -476,7 +477,7 @@ import { snapMove, snapTargets, type SnapGuide } from "./snapping";
 const PdfImport = recoverableLazy(
   () => import("./PdfImport"),
   "PdfImport",
-  "PDF-Import",
+  () => uiText("PDF-Import"),
 );
 import {
   carryFrameContents,
@@ -506,7 +507,7 @@ type BoardData = {
   currentAccountId: string | null;
   guestProfile: GuestProfile | null;
 };
-const colors = surfaceColors.map(([, color]) => color);
+const colors = surfaceColors().map(([, color]) => color);
 export function Board({
   id,
   recoveryOwner,
@@ -814,7 +815,7 @@ export function Board({
   function openElementLink(item: Item) {
     if (dirty.current || saving.current) {
       setError(
-        "Bitte warten, bis die Boardänderungen gespeichert sind, und den Elementlink dann erneut öffnen.",
+        uiText("Bitte warten, bis die Boardänderungen gespeichert sind, und den Elementlink dann erneut öffnen."),
       );
       return;
     }
@@ -935,7 +936,7 @@ export function Board({
     if (comments.state.threads.some((t) => t.id === thread)) {
       comments.focus(thread);
       setPanel("comments");
-    } else setError("Die verlinkte Diskussion ist nicht mehr verfügbar.");
+    } else setError(uiText("Die verlinkte Diskussion ist nicht mehr verfügbar."));
   }, [comments.loaded]);
   const visitedElement = useRef<string | undefined>(undefined);
   const editorModalBusy = !!(
@@ -984,7 +985,7 @@ export function Board({
       return;
     if (targetNavigationBusy) {
       setClipboardMessage(
-        "Linkziel wartet: Bitte die offene Bearbeitung oder Seitenleiste schließen.",
+        uiText("Linkziel wartet: Bitte die offene Bearbeitung oder Seitenleiste schließen."),
       );
       return;
     }
@@ -1000,11 +1001,11 @@ export function Board({
       setSearchActive(result.item.id);
       fit(result.item);
       setClipboardMessage(
-        `Verlinktes Element: ${(result.item.text || labels[result.item.type]).slice(0, 160)}`,
+        uiText("Verlinktes Element: {0}", (result.item.text || labels[result.item.type]).slice(0, 160)),
       );
     } else {
       setSearchActive(undefined);
-      setError(result.error || "Element nicht gefunden.");
+      setError(result.error || uiText("Element nicht gefunden."));
       fit();
     }
   }, [
@@ -1089,7 +1090,7 @@ export function Board({
       flush,
       feature,
     );
-    if (!alive.current) throw new Error("Das Board ist nicht mehr geöffnet.");
+    if (!alive.current) throw new Error(uiText("Das Board ist nicht mehr geöffnet."));
     window.location.reload();
   }
   const timerDisplay = (
@@ -1117,7 +1118,7 @@ export function Board({
       );
       if (!target.box) {
         setError(
-          "Der gezeigte Rahmen ist nicht mehr vorhanden. Die bisherige Boardansicht bleibt erhalten.",
+          uiText("Der gezeigte Rahmen ist nicht mehr vorhanden. Die bisherige Boardansicht bleibt erhalten."),
         );
         restoreFollowingFocus();
         return;
@@ -1167,7 +1168,7 @@ export function Board({
           );
         } else {
           setError(
-            "Der gezeigte Rahmen ist nicht mehr vorhanden. Die bisherige Boardansicht bleibt erhalten.",
+            uiText("Der gezeigte Rahmen ist nicht mehr vorhanden. Die bisherige Boardansicht bleibt erhalten."),
           );
           restorePresentationFocus();
         }
@@ -1413,7 +1414,7 @@ export function Board({
       pasting.current ||
       uploadingImage
     ) {
-      setError("Bitte zuerst die aktuelle Bearbeitung abschließen.");
+      setError(uiText("Bitte zuerst die aktuelle Bearbeitung abschließen."));
       return;
     }
     if (
@@ -1470,7 +1471,7 @@ export function Board({
         recoveryPending.current = true;
         setRecovery(localCopy.current);
         setRecoveryIssue(
-          "Die Sichtbarkeit wurde geändert. Ungespeicherte Boardänderungen bleiben als lokale Kopie erhalten.",
+          uiText("Die Sichtbarkeit wurde geändert. Ungespeicherte Boardänderungen bleiben als lokale Kopie erhalten."),
         );
       }
       dirty.current = false;
@@ -1586,7 +1587,7 @@ export function Board({
           lockPending.current = false;
           if (alive.current) setError((e as Error).message);
           failure = new Error(
-            "Übrige Änderungen werden nach dem Konflikt erneut gespeichert.",
+            uiText("Übrige Änderungen werden nach dem Konflikt erneut gespeichert."),
           );
         } catch (recoveryError) {
           failure = recoveryError;
@@ -1661,7 +1662,7 @@ export function Board({
       setLocalCopyFailed(false);
       setLocalCopyStatus(
         copy.entries.length
-          ? "Lokale Wiederherstellungskopie für diesen Tab aktualisiert. Nach Neuladen mit demselben Konto verfügbar; kein Schutz beim Schließen des Tabs."
+          ? uiText("Lokale Wiederherstellungskopie für diesen Tab aktualisiert. Nach Neuladen mit demselben Konto verfügbar; kein Schutz beim Schließen des Tabs.")
           : "",
       );
     } catch (e) {
@@ -1669,7 +1670,7 @@ export function Board({
       setLocalCopyStatus(
         e instanceof Error && e.message.includes("2 MB")
           ? e.message
-          : "Die lokale Kopie konnte nicht aktualisiert werden. Bitte den Tab geöffnet lassen; bei Neuladen können Änderungen fehlen.",
+          : uiText("Die lokale Kopie konnte nicht aktualisiert werden. Bitte den Tab geöffnet lassen; bei Neuladen können Änderungen fehlen."),
       );
     }
   }
@@ -1687,11 +1688,11 @@ export function Board({
       apply(merge(sceneRef.current, latest.scene));
       if (latest.currentAccountId !== recoveryOwner)
         throw new Error(
-          "Die Anmeldung wurde geändert. Bitte mit dem ursprünglichen Konto neu anmelden; die lokale Kopie bleibt erhalten.",
+          uiText("Die Anmeldung wurde geändert. Bitte mit dem ursprünglichen Konto neu anmelden; die lokale Kopie bleibt erhalten."),
         );
       if (!(latest.capabilities ?? boardCapabilities(latest.role)).content)
         throw new Error(
-          "Zum Wiederherstellen werden Bearbeitungsrechte benötigt. Die lokale Kopie bleibt erhalten.",
+          uiText("Zum Wiederherstellen werden Bearbeitungsrechte benötigt. Die lokale Kopie bleibt erhalten."),
         );
       // Use the latest received scene as well as the request result.
       const items = planRecovery(recovery, sceneRef.current);
@@ -1709,7 +1710,7 @@ export function Board({
         void flush();
       } else
         setClipboardMessage(
-          "Die lokalen Änderungen sind bereits auf dem Server gespeichert.",
+          uiText("Die lokalen Änderungen sind bereits auf dem Server gespeichert."),
         );
     } catch (e) {
       if (alive.current) setRecoveryIssue((e as Error).message);
@@ -1728,7 +1729,7 @@ export function Board({
       setLocalCopyStatus("");
     } catch {
       setRecoveryIssue(
-        "Die lokale Kopie konnte nicht entfernt werden. Bitte Browsereinstellungen prüfen.",
+        uiText("Die lokale Kopie konnte nicht entfernt werden. Bitte Browsereinstellungen prüfen."),
       );
     }
   }
@@ -1778,7 +1779,7 @@ export function Board({
         (i) => i.type === "frame" && (i.width > 10000 || i.height > 10000),
       )
     ) {
-      setError("Der Rahmen ist zu groß. Maximal 10.000 × 10.000 Boardpunkte.");
+      setError(uiText("Der Rahmen ist zu groß. Maximal 10.000 × 10.000 Boardpunkte."));
       return;
     }
     if (
@@ -1792,12 +1793,12 @@ export function Board({
       )
     ) {
       setError(
-        "Die Verbindung ist zu groß. Bitte den Endpunkt näher platzieren.",
+        uiText("Die Verbindung ist zu groß. Bitte den Endpunkt näher platzieren."),
       );
       return;
     }
     if (lockPending.current) {
-      setError("Die Sperre wird noch gespeichert. Bitte kurz warten.");
+      setError(uiText("Die Sperre wird noch gespeichert. Bitte kurz warten."));
       return;
     }
     const existing = new Map(sceneRef.current.elements.map((i) => [i.id, i]));
@@ -1834,7 +1835,7 @@ export function Board({
     });
     if (!items.length) {
       setError(
-        "Verbundene Linien folgen ihren Zielobjekten. Zum freien Verschieben zuerst „Verbindung lösen“.",
+        uiText("Verbundene Linien folgen ihren Zielobjekten. Zum freien Verschieben zuerst „Verbindung lösen“."),
       );
       return;
     }
@@ -1844,7 +1845,7 @@ export function Board({
       )
     ) {
       setError(
-        "Auswahl enthält gesperrte Elemente. Bitte zuerst in der Ebenenliste entsperren.",
+        uiText("Auswahl enthält gesperrte Elemente. Bitte zuerst in der Ebenenliste entsperren."),
       );
       return;
     }
@@ -1868,13 +1869,13 @@ export function Board({
     assertQuickFormatting();
     const items = layoutSelection(sceneRef.current.elements, selected, action);
     if (items.length && !commit(items))
-      throw new Error("Die Ausrichtung konnte nicht übernommen werden.");
+      throw new Error(uiText("Die Ausrichtung konnte nicht übernommen werden."));
   }
   function quickStack(action: StackAction) {
     assertQuickFormatting();
     const changes = arrangeStack(sceneRef.current.elements, selected, action);
     if (changes.length && !commit(changes, false, false))
-      throw new Error("Die Ebenenreihenfolge konnte nicht übernommen werden.");
+      throw new Error(uiText("Die Ebenenreihenfolge konnte nicht übernommen werden."));
   }
   function startPresentation(startId?: string) {
     if (
@@ -1968,7 +1969,7 @@ export function Board({
       setPresentationReturnFrame({ id: target.id, viewport });
     } else if (frameId) {
       setError(
-        "Der gezeigte Rahmen ist nicht mehr vorhanden. Die bisherige Boardansicht bleibt erhalten.",
+        uiText("Der gezeigte Rahmen ist nicht mehr vorhanden. Die bisherige Boardansicht bleibt erhalten."),
       );
     }
     if (!target) requestAnimationFrame(restorePresentationFocus);
@@ -1980,7 +1981,7 @@ export function Board({
     else
       document
         .querySelector<HTMLButtonElement>(
-          'button[aria-label="Rahmen präsentieren"]',
+          uiText("button[aria-label=\"Rahmen präsentieren\"]"),
         )
         ?.focus();
   }
@@ -1996,7 +1997,7 @@ export function Board({
       );
       if (event) {
         if (!event.clipboardData)
-          throw new Error("Zwischenablage nicht verfügbar.");
+          throw new Error(uiText("Zwischenablage nicht verfügbar."));
         event.clipboardData.setData("text/plain", copied.text);
         event.preventDefault();
       }
@@ -2008,7 +2009,7 @@ export function Board({
       }
       setError("");
       setClipboardMessage(
-        `${copied.items.length} ${copied.items.length === 1 ? "Objekt" : "Objekte"} ${cut ? "ausgeschnitten" : "kopiert"}${event ? "." : " · mit WiBo-Einfügen einsetzen."}`,
+        `${copied.items.length} ${copied.items.length === 1 ? uiText("Objekt") : uiText("Objekte")} ${cut ? uiText("ausgeschnitten") : uiText("kopiert")}${event ? "." : uiText(" · mit WiBo-Einfügen einsetzen.")}`,
       );
     } catch (e) {
       event?.preventDefault();
@@ -2071,7 +2072,7 @@ export function Board({
         uncertain = transfer.state === "unknown";
         throw new Error(
           uncertain
-            ? "Die Bestätigung einer Dateiübertragung ist unklar."
+            ? uiText("Die Bestätigung einer Dateiübertragung ist unklar.")
             : transfer.message,
         );
       }
@@ -2082,7 +2083,7 @@ export function Board({
         lockPending.current
       )
         throw new Error(
-          "Die Auswahl konnte wegen geänderter Rechte oder laufender Bearbeitung nicht eingefügt werden.",
+          uiText("Die Auswahl konnte wegen geänderter Rechte oder laufender Bearbeitung nicht eingefügt werden."),
         );
       const items = pasteObjects(
         payload,
@@ -2091,21 +2092,21 @@ export function Board({
         transfer.assets,
       );
       if (!commit(items))
-        throw new Error("Die Auswahl konnte nicht eingefügt werden.");
+        throw new Error(uiText("Die Auswahl konnte nicht eingefügt werden."));
       setError("");
       setSelected(items.map((i) => i.id));
       setTool("select");
       setPanel("");
       fit({ ...items[0], ...bounds(items.map((i) => renderBox(i, items))) });
       setClipboardMessage(
-        `${items.length} ${items.length === 1 ? "Objekt" : "Objekte"} eingefügt.`,
+        uiText("{0} {1} eingefügt.", items.length, items.length === 1 ? uiText("Objekt") : uiText("Objekte")),
       );
     } catch (e) {
       if (alive.current)
         setError(
           (e as Error).message +
             (copiedFiles || uncertain
-              ? " Es wurde keine Teil-Auswahl eingefügt. Bereits übertragene Dateien bleiben unter „Dateien“. Bitte dort prüfen, bevor du die Auswahl erneut einfügst."
+              ? uiText(" Es wurde keine Teil-Auswahl eingefügt. Bereits übertragene Dateien bleiben unter „Dateien“. Bitte dort prüfen, bevor du die Auswahl erneut einfügst.")
               : ""),
           !!(copiedFiles || uncertain),
         );
@@ -2186,7 +2187,7 @@ export function Board({
       world(rect.left + rect.width / 2, rect.top + rect.height / 2),
     );
     if (!commit(items, false, false))
-      throw new Error("Die Mindmap konnte noch nicht eingefügt werden.");
+      throw new Error(uiText("Die Mindmap konnte noch nicht eingefügt werden."));
     setOutlineImport(undefined);
     setSelected([items[0].id]);
     setTool("select");
@@ -2266,7 +2267,7 @@ export function Board({
       (i) => i.id === tableEditing?.id && !i.isDeleted,
     );
     if (!table || table.type !== "table" || !editable(table)) {
-      setError("Die Tabelle wurde entfernt oder gesperrt.");
+      setError(uiText("Die Tabelle wurde entfernt oder gesperrt."));
       setTableEditing(undefined);
       return;
     }
@@ -2307,7 +2308,7 @@ export function Board({
       (i) => i.id === timelineEditing?.id && !i.isDeleted,
     );
     if (!frame || frame.type !== "frame" || !editable(frame)) {
-      setError("Der Rahmen wurde entfernt oder gesperrt.");
+      setError(uiText("Der Rahmen wurde entfernt oder gesperrt."));
       setTimelineEditing(undefined);
       return;
     }
@@ -2337,7 +2338,7 @@ export function Board({
       (i) => i.id === kanbanEditing?.id && !i.isDeleted,
     );
     if (!frame || frame.type !== "frame" || !editable(frame)) {
-      setError("Der Rahmen wurde entfernt oder gesperrt.");
+      setError(uiText("Der Rahmen wurde entfernt oder gesperrt."));
       setKanbanEditing(undefined);
       return;
     }
@@ -2364,7 +2365,7 @@ export function Board({
       pasting.current ||
       uploadingImage
     )
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const rect = svg.current!.getBoundingClientRect();
     const items = noteItems(
       text,
@@ -2376,7 +2377,7 @@ export function Board({
       options,
     );
     if (!commit(items))
-      throw new Error("Die Notizen konnten noch nicht eingefügt werden.");
+      throw new Error(uiText("Die Notizen konnten noch nicht eingefügt werden."));
     setNoteImport(undefined);
     setSelected(items.map((i) => i.id));
     setTool("select");
@@ -2384,7 +2385,7 @@ export function Board({
     setError("");
     fit({ ...items[0], ...bounds(items) });
     setClipboardMessage(
-      `${items.length} ${items.length === 1 ? "Notiz" : "Notizen"} eingefügt.`,
+      uiText("{0} {1} eingefügt.", items.length, items.length === 1 ? uiText("Notiz") : uiText("Notizen")),
     );
   }
   function assertQuickFormatting() {
@@ -2413,7 +2414,7 @@ export function Board({
       lockPending.current ||
       drag.current
     )
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
   }
   function quickObjectColor(color: string) {
     assertQuickFormatting();
@@ -2423,7 +2424,7 @@ export function Board({
       color,
     );
     if (changes.length && !commit(changes, false, false))
-      throw new Error("Die Objektfarbe konnte nicht übernommen werden.");
+      throw new Error(uiText("Die Objektfarbe konnte nicht übernommen werden."));
   }
   function quickContourFormat(patch: ContourPatch) {
     assertQuickFormatting();
@@ -2433,7 +2434,7 @@ export function Board({
       patch,
     );
     if (changes.length && !commit(changes, false, false))
-      throw new Error("Die Kontur konnte nicht übernommen werden.");
+      throw new Error(uiText("Die Kontur konnte nicht übernommen werden."));
   }
   function quickConnectionStyle(patch: ConnectionPatch) {
     assertQuickFormatting();
@@ -2443,7 +2444,7 @@ export function Board({
       patch,
     );
     if (changes.length && !commit(changes, false, false))
-      throw new Error("Die Liniengestaltung konnte nicht übernommen werden.");
+      throw new Error(uiText("Die Liniengestaltung konnte nicht übernommen werden."));
   }
   function quickConnectionAction(action: ConnectionAction) {
     assertQuickFormatting();
@@ -2453,7 +2454,7 @@ export function Board({
       action,
     );
     if (changes.length && !commit(changes, true, false))
-      throw new Error("Die Verbindungen konnten nicht geändert werden.");
+      throw new Error(uiText("Die Verbindungen konnten nicht geändert werden."));
   }
   function quickTextFormat(patch: TextPatch) {
     assertQuickFormatting();
@@ -2463,7 +2464,7 @@ export function Board({
       patch,
     );
     if (changes.length && !commit(changes, false, false))
-      throw new Error("Die Textgestaltung konnte nicht übernommen werden.");
+      throw new Error(uiText("Die Textgestaltung konnte nicht übernommen werden."));
   }
   function applyTextFormat(patch: TextPatch) {
     if (
@@ -2475,17 +2476,17 @@ export function Board({
       lockPending.current ||
       drag.current
     )
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const items = formatTextItems(sceneRef.current.elements, formatting, patch);
     if (items.length && !commit(items))
       throw new Error(
-        "Die Textgestaltung konnte noch nicht übernommen werden.",
+        uiText("Die Textgestaltung konnte noch nicht übernommen werden."),
       );
     setFormatting(undefined);
     setClipboardMessage(
       items.length
-        ? "Textgestaltung übernommen."
-        : "Die Auswahl hat bereits diese Textgestaltung.",
+        ? uiText("Textgestaltung übernommen.")
+        : uiText("Die Auswahl hat bereits diese Textgestaltung."),
     );
   }
   const typeTrigger = useRef<HTMLElement | null>(null);
@@ -2496,7 +2497,7 @@ export function Board({
       else
         document
           .querySelector<HTMLButtonElement>(
-            'button[aria-label="Ebenen und Objekte"]',
+            uiText("button[aria-label=\"Ebenen und Objekte\"]"),
           )
           ?.focus();
     });
@@ -2533,20 +2534,20 @@ export function Board({
       lockPending.current ||
       drag.current
     )
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const items = changeItemTypes(sceneRef.current.elements, formatting, type);
     if (items.length && !commit(items, false, false))
-      throw new Error("Die Objekttypen konnten noch nicht übernommen werden.");
+      throw new Error(uiText("Die Objekttypen konnten noch nicht übernommen werden."));
     closeItemType();
     setClipboardMessage(
       items.length
-        ? `${items.length} Objekttypen geändert.`
-        : "Die Auswahl hat bereits diesen Objekttyp.",
+        ? uiText("{0} Objekttypen geändert.", items.length)
+        : uiText("Die Auswahl hat bereits diesen Objekttyp."),
     );
   }
   function applyConnectionFormat(patch: ConnectionPatch) {
     if (!writable || !lineFormatting || lockPending.current || drag.current)
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const items = formatConnections(
       sceneRef.current.elements,
       lineFormatting,
@@ -2554,13 +2555,13 @@ export function Board({
     );
     if (items.length && !commit(items, false, false))
       throw new Error(
-        "Die Liniengestaltung konnte noch nicht übernommen werden.",
+        uiText("Die Liniengestaltung konnte noch nicht übernommen werden."),
       );
     setLineFormatting(undefined);
     setClipboardMessage(
       items.length
-        ? "Liniengestaltung übernommen."
-        : "Die Auswahl hat bereits diese Liniengestaltung.",
+        ? uiText("Liniengestaltung übernommen.")
+        : uiText("Die Auswahl hat bereits diese Liniengestaltung."),
     );
   }
   function applyContourFormat(patch: ContourPatch) {
@@ -2571,7 +2572,7 @@ export function Board({
       lockPending.current ||
       drag.current
     )
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const originals = contourFormatting.items;
     const changes = formatContours(
       contourFormatting.penDefaults ? originals : sceneRef.current.elements,
@@ -2585,14 +2586,14 @@ export function Board({
         strokeWidth: style.strokeWidth,
         strokeStyle: style.strokeStyle,
       });
-      setClipboardMessage("Stifteinstellungen für neue Striche übernommen.");
+      setClipboardMessage(uiText("Stifteinstellungen für neue Striche übernommen."));
     } else {
       if (changes.length && !commit(changes, false, false))
-        throw new Error("Die Gestaltung konnte noch nicht übernommen werden.");
+        throw new Error(uiText("Die Gestaltung konnte noch nicht übernommen werden."));
       setClipboardMessage(
         changes.length
-          ? "Kontur und Füllung übernommen."
-          : "Die Auswahl hat bereits diese Gestaltung.",
+          ? uiText("Kontur und Füllung übernommen.")
+          : uiText("Die Auswahl hat bereits diese Gestaltung."),
       );
     }
     setContourFormatting(undefined);
@@ -2634,15 +2635,15 @@ export function Board({
   }
   function applyImageCrop(crop: ImageCrop) {
     if (!writable || !imageCropping || lockPending.current || drag.current)
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const items = cropImage(sceneRef.current.elements, imageCropping, crop);
     if (items.length && !commit(items, false, false))
-      throw new Error("Der Zuschnitt konnte noch nicht übernommen werden.");
+      throw new Error(uiText("Der Zuschnitt konnte noch nicht übernommen werden."));
     setImageCropping(undefined);
     setClipboardMessage(
       items.length
-        ? "Bildausschnitt übernommen."
-        : "Der Ausschnitt ist unverändert.",
+        ? uiText("Bildausschnitt übernommen.")
+        : uiText("Der Ausschnitt ist unverändert."),
     );
   }
   function openContourFormat(penDefaults = false) {
@@ -2698,7 +2699,7 @@ export function Board({
       rememberStyle(sample);
       setCopiedStyle(sample);
       setClipboardMessage(
-        "Gestaltung kopiert. Ziele auswählen und Gestaltung übertragen.",
+        uiText("Gestaltung kopiert. Ziele auswählen und Gestaltung übertragen."),
       );
     } catch (e) {
       setError((e as Error).message);
@@ -2740,7 +2741,7 @@ export function Board({
   }
   function applyStyleTransfer(sections: StyleSection[]) {
     if (!writable || !styleTransfer || lockPending.current || drag.current)
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const changes = transferStyle(
       sceneRef.current.elements,
       styleTransfer.items,
@@ -2748,12 +2749,12 @@ export function Board({
       sections,
     );
     if (changes.length && !commit(changes, false, false))
-      throw new Error("Die Gestaltung konnte noch nicht übertragen werden.");
+      throw new Error(uiText("Die Gestaltung konnte noch nicht übertragen werden."));
     setStyleTransfer(undefined);
     setClipboardMessage(
       changes.length
-        ? `Gestaltung auf ${changes.length === 1 ? "ein Element" : `${changes.length} Elemente`} übertragen.`
-        : "Die passenden Elemente haben bereits diese Gestaltung.",
+        ? uiText("Gestaltung auf {0} übertragen.", changes.length === 1 ? uiText("ein Element") : uiText("{0} Elemente", changes.length))
+        : uiText("Die passenden Elemente haben bereits diese Gestaltung."),
     );
   }
   function openGridLayout() {
@@ -2791,15 +2792,15 @@ export function Board({
   }
   function applyGridLayout(options: GridOptions) {
     if (!writable || !gridLayout || lockPending.current || drag.current)
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const changes = arrangeGrid(sceneRef.current.elements, gridLayout, options);
     if (changes.length && !commit(changes, false, false))
-      throw new Error("Die Auswahl konnte noch nicht aufgeräumt werden.");
+      throw new Error(uiText("Die Auswahl konnte noch nicht aufgeräumt werden."));
     setGridLayout(undefined);
     setClipboardMessage(
       changes.length
-        ? "Auswahl im Raster angeordnet."
-        : "Die Auswahl hat bereits diese Anordnung.",
+        ? uiText("Auswahl im Raster angeordnet.")
+        : uiText("Die Auswahl hat bereits diese Anordnung."),
     );
   }
   function openItemLink(item: Item) {
@@ -2832,21 +2833,21 @@ export function Board({
   }
   function applyItemLink(value: string) {
     if (!writable || !linkEditing || lockPending.current || drag.current)
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const changes = itemLinkChanges(
       sceneRef.current.elements,
       linkEditing,
       value,
     );
     if (changes.length && !commit(changes, false, false))
-      throw new Error("Der Link konnte noch nicht gespeichert werden.");
+      throw new Error(uiText("Der Link konnte noch nicht gespeichert werden."));
     setLinkEditing(undefined);
     setClipboardMessage(
       changes[0]?.link
-        ? "Link am Element gespeichert."
+        ? uiText("Link am Element gespeichert.")
         : changes.length
-          ? "Link am Element entfernt."
-          : "Der Link ist unverändert.",
+          ? uiText("Link am Element entfernt.")
+          : uiText("Der Link ist unverändert."),
     );
   }
   function openTextReplace(scope: ReplaceDraft["scope"]) {
@@ -2886,16 +2887,16 @@ export function Board({
   }
   function applyTextReplace(sources: ReplaceSource[], options: ReplaceOptions) {
     if (!writable || !textReplacing || lockPending.current || drag.current)
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const changes = replaceTexts(sceneRef.current.elements, sources, options);
     if (changes.length && !commit(changes, false, false))
-      throw new Error("Die Texte konnten noch nicht übernommen werden.");
+      throw new Error(uiText("Die Texte konnten noch nicht übernommen werden."));
     setTextReplacing(undefined);
     setPanel("");
     setClipboardMessage(
       changes.length === 1
-        ? "Text in einem Element ersetzt."
-        : `Texte in ${changes.length} Elementen ersetzt.`,
+        ? uiText("Text in einem Element ersetzt.")
+        : uiText("Texte in {0} Elementen ersetzt.", changes.length),
     );
   }
   function openCommands() {
@@ -2962,19 +2963,19 @@ export function Board({
   }
   function saveAgenda(input: AgendaInput) {
     if (!writable || !agendaEditing || lockPending.current || drag.current)
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const changes = agendaChanges(
       sceneRef.current.elements,
       agendaEditing,
       input,
     );
     if (changes.length && !commit(changes, false, false))
-      throw new Error("Die Planung konnte noch nicht gespeichert werden.");
+      throw new Error(uiText("Die Planung konnte noch nicht gespeichert werden."));
     setAgendaEditing(undefined);
     setClipboardMessage(
       changes.length
-        ? "Workshopplanung gespeichert."
-        : "Die Planung ist unverändert.",
+        ? uiText("Workshopplanung gespeichert.")
+        : uiText("Die Planung ist unverändert."),
     );
   }
   function prepareAgendaTimer(frameId: string) {
@@ -3017,7 +3018,7 @@ export function Board({
     ) {
       setError(
         command?.disabledReason ||
-          "Bitte zuerst die laufende Bearbeitung abschließen.",
+          uiText("Bitte zuerst die laufende Bearbeitung abschließen."),
       );
       return;
     }
@@ -3130,7 +3131,7 @@ export function Board({
     scaleText: boolean,
   ) {
     if (!writable || !scaling || lockPending.current || drag.current)
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const items = scaleSelection(
       sceneRef.current.elements,
       scaling,
@@ -3139,28 +3140,28 @@ export function Board({
       scaleText,
     );
     if (items.length && !commit(items, true, false))
-      throw new Error("Die Skalierung konnte noch nicht übernommen werden.");
+      throw new Error(uiText("Die Skalierung konnte noch nicht übernommen werden."));
     setScaling(undefined);
     if (items.length)
       fit({
         ...items[0],
         ...bounds(items.map((i) => renderBox(i, sceneRef.current.elements))),
       });
-    setClipboardMessage("Auswahl gemeinsam skaliert.");
+    setClipboardMessage(uiText("Auswahl gemeinsam skaliert."));
   }
   function applyConnection(values: ConnectionValues) {
     if (!writable || !endpointEditing || lockPending.current || drag.current)
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const items = connectionChanges(
       sceneRef.current.elements,
       endpointEditing,
       values,
     );
     if (items.length && !commit(items, true, false))
-      throw new Error("Die Endpunkte konnten noch nicht übernommen werden.");
+      throw new Error(uiText("Die Endpunkte konnten noch nicht übernommen werden."));
     setEndpointEditing(undefined);
     if (items.length) fit(items[0]);
-    setClipboardMessage("Verbindung übernommen.");
+    setClipboardMessage(uiText("Verbindung übernommen."));
   }
   function applyGeometry(patch: Partial<Box>) {
     if (
@@ -3171,17 +3172,17 @@ export function Board({
       lockPending.current ||
       drag.current
     )
-      throw new Error("Bitte zuerst die laufende Bearbeitung abschließen.");
+      throw new Error(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
     const items = geometryChanges(
       sceneRef.current.elements,
       geometryEdit,
       patch,
     );
     if (items.length && !commit(items, false, false))
-      throw new Error("Die Änderung konnte noch nicht übernommen werden.");
+      throw new Error(uiText("Die Änderung konnte noch nicht übernommen werden."));
     setGeometryEdit(undefined);
     if (items.length) fit(items.find((i) => i.id === geometryEdit.id));
-    setClipboardMessage("Position und Größe übernommen.");
+    setClipboardMessage(uiText("Position und Größe übernommen."));
   }
   function resizeKey(event: React.KeyboardEvent, item: Item, corner: Corner) {
     event.stopPropagation();
@@ -3233,7 +3234,7 @@ export function Board({
     }
     if (result.conflicts)
       setError(
-        "Zwischenzeitlich geänderte Felder wurden beim Rückgängigmachen ausgelassen.",
+        uiText("Zwischenzeitlich geänderte Felder wurden beim Rückgängigmachen ausgelassen."),
       );
     setHistoryTick((t) => t + 1);
   }
@@ -3243,7 +3244,7 @@ export function Board({
       selectedItems,
     );
     if (included.some((i) => !editable(i))) {
-      setError("Gesperrte Elemente können nicht dupliziert werden.");
+      setError(uiText("Gesperrte Elemente können nicht dupliziert werden."));
       return;
     }
     const groupMap = new Map<string, string>();
@@ -3363,7 +3364,7 @@ export function Board({
               editText.richText,
             );
       if (changes.length && !commit(changes, false, false))
-        throw new Error("Der Text konnte noch nicht übernommen werden.");
+        throw new Error(uiText("Der Text konnte noch nicht übernommen werden."));
       setEditText(undefined);
     } catch (error) {
       setTextEditError((error as Error).message);
@@ -3376,7 +3377,7 @@ export function Board({
     try {
       const changes = arrangeStack(sceneRef.current.elements, selected, action);
       if (!changes.length) {
-        setClipboardMessage("Die Auswahl liegt bereits an dieser Stelle.");
+        setClipboardMessage(uiText("Die Auswahl liegt bereits an dieser Stelle."));
         return;
       }
       commit(changes, false, false);
@@ -3425,8 +3426,8 @@ export function Board({
       if (changes.length && !commit(changes, false, false)) return;
       setClipboardMessage(
         changes.length
-          ? `${changes.length} ${changes.length === 1 ? "Texthöhe angepasst" : "Texthöhen angepasst"}.`
-          : "Die Texthöhe passt bereits.",
+          ? `${changes.length} ${changes.length === 1 ? uiText("Texthöhe angepasst") : uiText("Texthöhen angepasst")}.`
+          : uiText("Die Texthöhe passt bereits."),
       );
     } catch (error) {
       setError((error as Error).message);
@@ -3453,14 +3454,14 @@ export function Board({
           saveBlocked.current = true;
           setLocalCopyFailed(true);
           setLocalCopyStatus(
-            "Die Anmeldung wurde geändert. Bitte die Seite mit dem ursprünglichen Konto neu öffnen. Lokale Änderungen werden nicht automatisch übernommen.",
+            uiText("Die Anmeldung wurde geändert. Bitte die Seite mit dem ursprünglichen Konto neu öffnen. Lokale Änderungen werden nicht automatisch übernommen."),
           );
         }
         if (!recoveryChecked.current && recoveryOwner) {
           recoveryChecked.current = true;
           try {
             if (data.currentAccountId !== recoveryOwner)
-              throw new Error("Anmeldung geändert.");
+              throw new Error(uiText("Anmeldung geändert."));
             const copy = readRecovery(sessionStorage, recoveryOwner, id);
             if (copy) {
               recoveryPending.current = true;
@@ -3470,8 +3471,8 @@ export function Board({
             setLocalCopyFailed(true);
             setLocalCopyStatus(
               data.currentAccountId !== recoveryOwner
-                ? "Die Anmeldung wurde geändert. Bitte mit dem ursprünglichen Konto neu anmelden; die lokale Kopie bleibt erhalten."
-                : "Eine frühere lokale Kopie ist nicht lesbar oder älter als 24 Stunden. Der Serverstand wurde geladen; eine Wiederherstellung ist nicht verfügbar.",
+                ? uiText("Die Anmeldung wurde geändert. Bitte mit dem ursprünglichen Konto neu anmelden; die lokale Kopie bleibt erhalten.")
+                : uiText("Eine frühere lokale Kopie ist nicht lesbar oder älter als 24 Stunden. Der Serverstand wurde geladen; eine Wiederherstellung ist nicht verfügbar."),
             );
           }
         }
@@ -3679,7 +3680,7 @@ export function Board({
         e.preventDefault();
         if (!filesWritable)
           setError(
-            "Zum Einfügen neuer Bilder brauchst du Datei- und Bearbeitungsrechte.",
+            uiText("Zum Einfügen neuer Bilder brauchst du Datei- und Bearbeitungsrechte."),
           );
         else openImageFiles(files);
         return;
@@ -3952,7 +3953,7 @@ export function Board({
     presence.point(world(e.clientX, e.clientY));
     if (e.button !== 0 && e.button !== 1) return;
     if (lockPending.current) {
-      setError("Die Sperre wird noch gespeichert. Bitte kurz warten.");
+      setError(uiText("Die Sperre wird noch gespeichert. Bitte kurz warten."));
       return;
     }
     // Keep clicks/double-clicks on the object while pointer moves still bubble to the canvas.
@@ -4057,7 +4058,7 @@ export function Board({
             );
       if (moving.some((i) => !movable(i))) {
         setError(
-          "Die Auswahl oder ihr Rahmen enthält vollständig gesperrte Elemente.",
+          uiText("Die Auswahl oder ihr Rahmen enthält vollständig gesperrte Elemente."),
         );
         return;
       }
@@ -4192,7 +4193,7 @@ export function Board({
         boxKeys.some((key) => current[key] !== expected[key])
       ) {
         setError(
-          "Das Element wurde inzwischen verändert oder gesperrt. Die Größenänderung wurde angehalten.",
+          uiText("Das Element wurde inzwischen verändert oder gesperrt. Die Größenänderung wurde angehalten."),
         );
         finishDrag();
         return;
@@ -4226,7 +4227,7 @@ export function Board({
       })
     ) {
       setError(
-        "Ein Bestandteil wurde inzwischen gesperrt oder gelöscht. Die gemeinsame Bewegung wurde angehalten.",
+        uiText("Ein Bestandteil wurde inzwischen gesperrt oder gelöscht. Die gemeinsame Bewegung wurde angehalten."),
       );
       finishDrag();
       return;
@@ -4281,7 +4282,7 @@ export function Board({
           ]);
           if (changes.length && commit(changes, false, false))
             setClipboardMessage(
-              `${changes.length} ${changes.length === 1 ? "Strich radiert" : "Striche radiert"}.`,
+              `${changes.length} ${changes.length === 1 ? uiText("Strich radiert") : uiText("Striche radiert")}.`,
             );
         } catch (error) {
           setError((error as Error).message);
@@ -4353,7 +4354,7 @@ export function Board({
         if (!d.hits.has(item.id)) d.hits.set(item.id, { ...item });
       if (d.hits.size > 200)
         throw new Error(
-          "Bitte höchstens 200 Freihandstriche mit einer Geste radieren.",
+          uiText("Bitte höchstens 200 Freihandstriche mit einer Geste radieren."),
         );
       d.last = point;
       setErasing([...d.hits.keys()]);
@@ -4498,7 +4499,7 @@ export function Board({
     )
       return;
     if (lockPending.current) {
-      setError("Bitte warten, bis die Sperre gespeichert ist.");
+      setError(uiText("Bitte warten, bis die Sperre gespeichert ist."));
       return;
     }
     const controller = new AbortController();
@@ -4533,13 +4534,13 @@ export function Board({
         setFilesTick((n) => n + 1);
         if (!placeImage(result.asset, target, maxSize))
           setError(
-            "Das Bild wurde gespeichert, konnte aber nicht auf dem Board platziert werden. Bitte unter „Dateien“ auswählen.",
+            uiText("Das Bild wurde gespeichert, konnte aber nicht auf dem Board platziert werden. Bitte unter „Dateien“ auswählen."),
             true,
           );
       } else if (result.state === "unknown") {
         setFilesTick((n) => n + 1);
         setError(
-          "Die Bestätigung des Bildimports ist unklar. Das Bild kann bereits gespeichert sein. Bitte zuerst unter „Dateien“ prüfen, bevor du es erneut hochlädst.",
+          uiText("Die Bestätigung des Bildimports ist unklar. Das Bild kann bereits gespeichert sein. Bitte zuerst unter „Dateien“ prüfen, bevor du es erneut hochlädst."),
           true,
         );
       } else setError(result.message);
@@ -4601,7 +4602,7 @@ export function Board({
     )
       return false;
     if (file.size > 5 * 1024 * 1024) {
-      setError("Maximal 5 MB pro PDF.");
+      setError(uiText("Maximal 5 MB pro PDF."));
       return false;
     }
     setPdfJob({ file, position, originalId });
@@ -4639,11 +4640,11 @@ export function Board({
         <Suspense
           fallback={
             <Dialog
-              title="Beitrag bearbeiten"
+              title={uiText("Beitrag bearbeiten")}
               busy={false}
               onClose={comments.closeEdit}
             >
-              <p>Wird geladen …</p>
+              <p>{uiText("Wird geladen …")}</p>
             </Dialog>
           }
         >
@@ -4660,11 +4661,11 @@ export function Board({
         <Suspense
           fallback={
             <Dialog
-              title="Link zu diesem Element"
+              title={uiText("Link zu diesem Element")}
               busy={false}
               onClose={closeElementLink}
             >
-              <p>Wird geladen …</p>
+              <p>{uiText("Wird geladen …")}</p>
             </Dialog>
           }
         >
@@ -4697,7 +4698,7 @@ export function Board({
           type="file"
           accept="application/pdf,.pdf"
           className="visually-hidden"
-          aria-label="PDF-Datei auswählen"
+          aria-label={uiText("PDF-Datei auswählen")}
           tabIndex={-1}
           onChange={(e) => {
             openPdf(e.target.files?.[0]);
@@ -4724,9 +4725,9 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  PDF-Import wird geladen …
+                  {uiText("PDF-Import wird geladen …")}
                   <button onClick={() => setPdfJob(undefined)}>
-                    Abbrechen
+                    {uiText("Abbrechen")}
                   </button>
                 </div>
               </div>
@@ -4758,7 +4759,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Notizimport wird geladen …
+                  {uiText("Notizimport wird geladen …")}
                 </div>
               </div>
             }
@@ -4776,8 +4777,8 @@ export function Board({
               <div className="overlay">
                 <div className="dialog" role="status">
                   {formattingMode === "type"
-                    ? "Objekttyp wird geladen …"
-                    : "Textgestaltung wird geladen …"}
+                    ? uiText("Objekttyp wird geladen …")
+                    : uiText("Textgestaltung wird geladen …")}
                 </div>
               </div>
             }
@@ -4802,7 +4803,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Liniengestaltung wird geladen …
+                  {uiText("Liniengestaltung wird geladen …")}
                 </div>
               </div>
             }
@@ -4865,7 +4866,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Workshopplanung wird geladen …
+                  {uiText("Workshopplanung wird geladen …")}
                 </div>
               </div>
             }
@@ -4882,7 +4883,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Schnellaktionen werden geladen …
+                  {uiText("Schnellaktionen werden geladen …")}
                 </div>
               </div>
             }
@@ -4902,7 +4903,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Ersetzungsvorschau wird geladen …
+                  {uiText("Ersetzungsvorschau wird geladen …")}
                 </div>
               </div>
             }
@@ -4919,7 +4920,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Link wird geladen …
+                  {uiText("Link wird geladen …")}
                 </div>
               </div>
             }
@@ -4937,7 +4938,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Rastervorschau wird geladen …
+                  {uiText("Rastervorschau wird geladen …")}
                 </div>
               </div>
             }
@@ -4954,7 +4955,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Gestaltung wird geladen …
+                  {uiText("Gestaltung wird geladen …")}
                 </div>
               </div>
             }
@@ -4972,7 +4973,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Bildzuschnitt wird geladen …
+                  {uiText("Bildzuschnitt wird geladen …")}
                 </div>
               </div>
             }
@@ -4990,7 +4991,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Gestaltung wird geladen …
+                  {uiText("Gestaltung wird geladen …")}
                 </div>
               </div>
             }
@@ -5008,7 +5009,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Skalierung wird geladen …
+                  {uiText("Skalierung wird geladen …")}
                 </div>
               </div>
             }
@@ -5025,7 +5026,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Endpunkte werden geladen …
+                  {uiText("Endpunkte werden geladen …")}
                 </div>
               </div>
             }
@@ -5043,7 +5044,7 @@ export function Board({
             fallback={
               <div className="overlay">
                 <div className="dialog" role="status">
-                  Maße werden geladen …
+                  {uiText("Maße werden geladen …")}
                 </div>
               </div>
             }
@@ -5070,7 +5071,7 @@ export function Board({
           type="file"
           accept="image/png,image/jpeg,image/webp"
           className="visually-hidden"
-          aria-label="Bilddatei auswählen"
+          aria-label={uiText("Bilddatei auswählen")}
           multiple
           tabIndex={-1}
           onChange={(e) => {
@@ -5081,8 +5082,8 @@ export function Board({
         <header className="board-header">
           <button
             className="icon"
-            title="Zur Übersicht"
-            aria-label="Zur Übersicht"
+            title={uiText("Zur Übersicht")}
+            aria-label={uiText("Zur Übersicht")}
             onClick={() => {
               const blocker = boardExitBlockers(readExitState())[0];
               if (blocker) {
@@ -5108,22 +5109,22 @@ export function Board({
           </button>
           <Brand compact />
           <div className="board-title">
-            <strong>{board?.title || "Board öffnen …"}</strong>
+            <strong>{board?.title || uiText("Board öffnen …")}</strong>
             <small role="status">
               <span
                 className={connection === "online" ? "dot" : "dot offline"}
               />
               {status}
-              {count > 0 ? ` · ${count} verbunden` : ""}
+              {count > 0 ? uiText(" · {0} verbunden", count) : ""}
               {board &&
               (Object.keys(rights) as (keyof BoardCapabilities)[]).some(
                 (key) => rights[key] !== boardCapabilities(board.role)[key],
               )
-                ? " · Individuelle Rechte"
+                ? uiText(" · Individuelle Rechte")
                 : board?.role === "viewer"
-                  ? " · Nur ansehen"
+                  ? uiText(" · Nur ansehen")
                   : board?.role === "commenter"
-                    ? " · Kommentieren"
+                    ? uiText(" · Kommentieren")
                     : ""}
             </small>
           </div>
@@ -5147,11 +5148,11 @@ export function Board({
                     recoveryPending.current
                   )
                     throw new Error(
-                      "Bitte offene Bearbeitungen und Speichervorgänge zuerst abschließen.",
+                      uiText("Bitte offene Bearbeitungen und Speichervorgänge zuerst abschließen."),
                     );
                   if (dirty.current && !(await flush()))
                     throw new Error(
-                      "Boardänderungen konnten noch nicht gespeichert werden.",
+                      uiText("Boardänderungen konnten noch nicht gespeichert werden."),
                     );
                 }}
               />
@@ -5170,52 +5171,52 @@ export function Board({
             )}
             {board?.canUseVersions && (
               <button
-                aria-label="Gespeicherte Stände"
-                title="Gespeicherte Boardstände"
+                aria-label={uiText("Gespeicherte Stände")}
+                title={uiText("Gespeicherte Boardstände")}
                 onClick={() => setPanel(panel === "versions" ? "" : "versions")}
               >
                 <History size={17} />
               </button>
             )}
             <button
-              aria-label="Workshop-Timer"
+              aria-label={uiText("Workshop-Timer")}
               disabled={board?.privacy.restricted}
               ref={timerTrigger}
               aria-expanded={panel === "timer"}
-              title="Gemeinsamer Workshop-Timer"
+              title={uiText("Gemeinsamer Workshop-Timer")}
               onClick={(e) => toggleWorkshopPanel("timer", e.detail === 0)}
             >
               <Clock3 size={17} />
             </button>
             <button
-              aria-label={`Teilnehmer anzeigen (${count})`}
+              aria-label={uiText("Teilnehmer anzeigen ({0})", count)}
               ref={peopleTrigger}
               aria-expanded={panel === "people"}
               data-participants-button="true"
-              title="Teilnehmer und Live-Cursor"
+              title={uiText("Teilnehmer und Live-Cursor")}
               onClick={(e) => toggleWorkshopPanel("people", e.detail === 0)}
             >
               <Users size={17} />
             </button>
             <button
-              aria-label="Rahmen präsentieren"
+              aria-label={uiText("Rahmen präsentieren")}
               disabled={board?.privacy.restricted}
-              title="Rahmen präsentieren"
+              title={uiText("Rahmen präsentieren")}
               onClick={() => startPresentation()}
             >
               <Play size={17} />
             </button>
             <button
               disabled={board?.privacy.restricted}
-              aria-label="Dateien"
+              aria-label={uiText("Dateien")}
               onClick={() => openPanel("files")}
             >
               <Paperclip size={17} />
-              <span>Dateien</span>
+              <span>{uiText("Dateien")}</span>
             </button>
             <button
-              title="Board exportieren"
-              aria-label="Board exportieren"
+              title={uiText("Board exportieren")}
+              aria-label={uiText("Board exportieren")}
               disabled={board?.privacy.restricted}
               onClick={() => setPanel(panel === "export" ? "" : "export")}
             >
@@ -5223,13 +5224,13 @@ export function Board({
             </button>
             {board?.role === "owner" && (
               <button
-                aria-label="Einladen"
+                aria-label={uiText("Einladen")}
                 disabled={board?.privacy.restricted}
                 className="primary"
                 onClick={() => openPanel("share")}
               >
                 <Share2 size={17} />
-                <span>Einladen</span>
+                <span>{uiText("Einladen")}</span>
               </button>
             )}
           </div>
@@ -5237,9 +5238,9 @@ export function Board({
         {board?.privacy.restricted && (
           <div className="privacy-banner" role="status">
             {board.privacy.active
-              ? "Private Sammelphase · Eigene Notizen über das Schild oben sammeln."
-              : "Verdeckte Rahmen · Inhalte werden durch die Team-Besitzer aufgedeckt."}{" "}
-            Das gemeinsame Board pausiert.
+              ? uiText("Private Sammelphase · Eigene Notizen über das Schild oben sammeln.")
+              : uiText("Verdeckte Rahmen · Inhalte werden durch die Team-Besitzer aufgedeckt.")}{" "}
+            {uiText("Das gemeinsame Board pausiert.")}
           </div>
         )}
         {board && (
@@ -5267,7 +5268,7 @@ export function Board({
         )}
         {!board && connectionIssue && (
           <div className="board-error" role="alert">
-            {connectionIssue} Der Verbindungsaufbau wird erneut versucht.
+            {connectionIssue} {uiText("Der Verbindungsaufbau wird erneut versucht.")}
           </div>
         )}
         {error && (
@@ -5284,10 +5285,10 @@ export function Board({
                   setError("");
                 }}
               >
-                Dateien prüfen
+                {uiText("Dateien prüfen")}
               </button>
             )}
-            <button onClick={() => setError("")} aria-label="Meldung schließen">
+            <button onClick={() => setError("")} aria-label={uiText("Meldung schließen")}>
               ×
             </button>
           </div>
@@ -5340,7 +5341,7 @@ export function Board({
             setFileDragOver(false);
             if (!writable || !filesWritable) {
               setError(
-                "Zum Einfügen brauchst du Datei- und Objekterstellungsrechte.",
+                uiText("Zum Einfügen brauchst du Datei- und Objekterstellungsrechte."),
               );
               return;
             }
@@ -5351,7 +5352,7 @@ export function Board({
               lockPending.current ||
               fileOperations.current > 0
             ) {
-              setError("Bitte zuerst die laufende Bearbeitung abschließen.");
+              setError(uiText("Bitte zuerst die laufende Bearbeitung abschließen."));
               return;
             }
             try {
@@ -5369,27 +5370,27 @@ export function Board({
               {clipboardBusy
                 ? clipboardProgress &&
                   clipboardProgress.completed < clipboardProgress.total
-                  ? `Bild ${clipboardProgress.completed + 1} von ${clipboardProgress.total} wird kopiert …`
-                  : "Auswahl wird eingefügt …"
+                  ? uiText("Bild {0} von {1} wird kopiert …", clipboardProgress.completed + 1, clipboardProgress.total)
+                  : uiText("Auswahl wird eingefügt …")
                 : clipboardMessage}
             </div>
           )}
           {fileDragOver && (
             <div className="board-file-drop" aria-hidden="true">
-              <strong>Bilder hier ablegen</strong>
-              <span>Bis zu 20 Bilder gemeinsam · PDF einzeln</span>
+              <strong>{uiText("Bilder hier ablegen")}</strong>
+              <span>{uiText("Bis zu 20 Bilder gemeinsam · PDF einzeln")}</span>
             </div>
           )}
           {uploadingImage && (
             <div className="image-upload-status" role="status">
-              Bild wird hochgeladen …
+              {uiText("Bild wird hochgeladen …")}
             </div>
           )}
           <svg
             ref={svg}
             tabIndex={-1}
             className={"canvas tool-" + tool}
-            aria-label="Whiteboard. Werkzeuge auswählen und auf die Fläche tippen. Objekte per Doppelklick bearbeiten."
+            aria-label={uiText("Whiteboard. Werkzeuge auswählen und auf die Fläche tippen. Objekte per Doppelklick bearbeiten.")}
             onPointerDown={down}
             onPointerMove={move}
             onPointerLeave={() => {
@@ -5570,7 +5571,7 @@ export function Board({
                       className="mindmap-collapsed"
                       role="button"
                       tabIndex={0}
-                      aria-label={`${count} ausgeblendete Themen anzeigen`}
+                      aria-label={uiText("{0} ausgeblendete Themen anzeigen", count)}
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={() => toggleMindmapBranch(item)}
                       onKeyDown={(e) => {
@@ -5606,7 +5607,7 @@ export function Board({
                         className="item-link-badge"
                         role="button"
                         tabIndex={0}
-                        aria-label={`Link anzeigen: ${(item.text || labels[item.type]).slice(0, 80)}`}
+                        aria-label={uiText("Link anzeigen: {0}", (item.text || labels[item.type]).slice(0, 80))}
                         transform={`translate(${b.x + b.width - 34 / view.z},${b.y - 38 / view.z}) scale(${1 / view.z})`}
                         onPointerDown={(e) => e.stopPropagation()}
                         onPointerUp={(e) => e.stopPropagation()}
@@ -5680,7 +5681,7 @@ export function Board({
                     transform={`translate(${resizeCorner(active, corner).x},${resizeCorner(active, corner).y})`}
                     tabIndex={0}
                     role="button"
-                    aria-label={`Größe ändern ${cornerLabels[corner]}`}
+                    aria-label={uiText("Größe ändern {0}", cornerLabels[corner])}
                     style={{
                       cursor:
                         corner === "nw" || corner === "se"
@@ -5691,9 +5692,7 @@ export function Board({
                     onDoubleClick={(e) => e.stopPropagation()}
                   >
                     <title>
-                      Ziehen: Größe ändern · Umschalt: proportional · Alt: ohne
-                      Einrasten · Pfeiltasten: 1, Umschalt: 10 Punkte · Alt +
-                      Pfeiltaste: proportional
+                      {uiText("Ziehen: Größe ändern · Umschalt: proportional · Alt: ohne Einrasten · Pfeiltasten: 1, Umschalt: 10 Punkte · Alt + Pfeiltaste: proportional")}
                     </title>
                     <rect
                       x={-18 / view.z}
@@ -5731,8 +5730,8 @@ export function Board({
                     tabIndex={0}
                     aria-label={
                       n === 0
-                        ? "Startpunkt verschieben"
-                        : "Endpunkt verschieben"
+                        ? uiText("Startpunkt verschieben")
+                        : uiText("Endpunkt verschieben")
                     }
                     onKeyDown={(e) => {
                       if (!e.key.startsWith("Arrow")) return;
@@ -5773,8 +5772,7 @@ export function Board({
                     }}
                   >
                     <title>
-                      {n === 0 ? "Startpunkt" : "Endpunkt"}: ziehen zum
-                      Verbinden · Alt löst den Anker · Pfeiltasten bewegen frei
+                      {n === 0 ? uiText("Startpunkt") : uiText("Endpunkt")}{uiText(": ziehen zum Verbinden · Alt löst den Anker · Pfeiltasten bewegen frei")}
                     </title>
                     <circle
                       r={18 / view.z}
@@ -5894,33 +5892,33 @@ export function Board({
           <div
             className="tools"
             role="toolbar"
-            aria-label="Whiteboard-Werkzeuge"
+            aria-label={uiText("Whiteboard-Werkzeuge")}
           >
             {writable && (
               <ActionMenu
-                label="Importieren"
+                label={uiText("Importieren")}
                 icon={<Upload size={21} />}
                 className="insert-menu import-menu"
               >
                 <button
-                  aria-label="Bild einfügen"
+                  aria-label={uiText("Bild einfügen")}
                   disabled={!filesWritable || uploadingImage}
-                  title="Bild einfügen (PNG, JPEG, WebP)"
+                  title={uiText("Bild einfügen (PNG, JPEG, WebP)")}
                   onClick={() => imageInput.current?.click()}
                 >
-                  <ImagePlus size={22} /> Bild
+                  <ImagePlus size={22} /> {uiText("Bild")}
                 </button>
                 <button
-                  aria-label="PDF einfügen"
+                  aria-label={uiText("PDF einfügen")}
                   disabled={!filesWritable}
-                  title="PDF-Seiten einfügen"
+                  title={uiText("PDF-Seiten einfügen")}
                   onClick={() => pdfInput.current?.click()}
                 >
                   <FileText size={22} /> PDF
                 </button>
                 <button
-                  aria-label="Notizen aus Text"
-                  title="Text, Tabellenzellen oder CSV/TSV als Notizen einfügen"
+                  aria-label={uiText("Notizen aus Text")}
+                  title={uiText("Text, Tabellenzellen oder CSV/TSV als Notizen einfügen")}
                   disabled={uploadingImage || clipboardBusy}
                   onClick={() => {
                     if (
@@ -5935,46 +5933,46 @@ export function Board({
                     setNoteImport({ text: "" });
                   }}
                 >
-                  <ClipboardPaste size={22} /> Notizen aus Text / Tabelle
+                  <ClipboardPaste size={22} /> {uiText("Notizen aus Text / Tabelle")}
                 </button>
                 <button
-                  title="Eingerückte Liste (z. B. aus Word oder einer Notiz) als Mindmap einfügen"
+                  title={uiText("Eingerückte Liste (z. B. aus Word oder einer Notiz) als Mindmap einfügen")}
                   disabled={clipboardBusy}
                   onClick={() => setOutlineImport("")}
                 >
-                  <ListTree size={22} /> Mindmap aus Gliederung
+                  <ListTree size={22} /> {uiText("Mindmap aus Gliederung")}
                 </button>
                 <button
-                  aria-label="Video einfügen"
+                  aria-label={uiText("Video einfügen")}
                   disabled={!filesWritable || uploadingImage || clipboardBusy}
                   onClick={() => setMediaUploadKind("video")}
                 >
                   <Film size={22} /> Video
                 </button>
                 <button
-                  aria-label="Audio einfügen"
+                  aria-label={uiText("Audio einfügen")}
                   disabled={!filesWritable || uploadingImage || clipboardBusy}
                   onClick={() => setMediaUploadKind("audio")}
                 >
-                  <Music2 size={22} /> Audio
+                  <Music2 size={22} /> {uiText("Audio")}
                 </button>
               </ActionMenu>
             )}
             {[
-              [MousePointer2, "select", "Auswahl (V)"],
-              [Hand, "hand", "Verschieben (H)"],
+              [MousePointer2, "select", uiText("Auswahl (V)")],
+              [Hand, "hand", uiText("Verschieben (H)")],
               ...(writable
                 ? [
-                    [StickyNote, "note", "Notizzettel (N)"],
-                    [Type, "text", "Textfeld (T)"],
-                    [Circle, "shape", "Ellipse"],
-                    [Square, "box", "Rechteck"],
-                    [Diamond, "diamond", "Raute"],
-                    [Pencil, "pen", "Freihand (P)"],
-                    [Eraser, "eraser", "Strichradierer (E)"],
-                    [LineIcon, "line", "Linie"],
-                    [ArrowUpRight, "arrow", "Pfeil"],
-                    [Frame, "frame", "Rahmen (F)"],
+                    [StickyNote, "note", uiText("Notizzettel (N)")],
+                    [Type, "text", uiText("Textfeld (T)")],
+                    [Circle, "shape", uiText("Ellipse")],
+                    [Square, "box", uiText("Rechteck")],
+                    [Diamond, "diamond", uiText("Raute")],
+                    [Pencil, "pen", uiText("Freihand (P)")],
+                    [Eraser, "eraser", uiText("Strichradierer (E)")],
+                    [LineIcon, "line", uiText("Linie")],
+                    [ArrowUpRight, "arrow", uiText("Pfeil")],
+                    [Frame, "frame", uiText("Rahmen (F)")],
                   ]
                 : []),
             ].map(([Icon, value, label]: any) => (
@@ -5995,37 +5993,37 @@ export function Board({
             ))}
             {writable && (
               <ActionMenu
-                label="Besondere Inhalte"
+                label={uiText("Besondere Inhalte")}
                 icon={<Plus size={22} />}
                 className="insert-menu special-menu"
               >
                 <button
-                  title="Kanban-Board mit Spalten; Notizen ordnen sich ein"
+                  title={uiText("Kanban-Board mit Spalten; Notizen ordnen sich ein")}
                   disabled={clipboardBusy}
                   onClick={insertKanban}
                 >
                   <Columns3 size={22} /> Kanban
                 </button>
                 <button
-                  title="Tabelle mit Zeilen und Spalten; Bereiche aus Excel lassen sich einfügen"
+                  title={uiText("Tabelle mit Zeilen und Spalten; Bereiche aus Excel lassen sich einfügen")}
                   disabled={clipboardBusy}
                   onClick={insertTable}
                 >
-                  <Table2 size={22} /> Tabelle
+                  <Table2 size={22} /> {uiText("Tabelle")}
                 </button>
                 <button
-                  title="Mindmap mit zentralem Thema; Tab fügt Unterthemen hinzu"
+                  title={uiText("Mindmap mit zentralem Thema; Tab fügt Unterthemen hinzu")}
                   disabled={clipboardBusy}
                   onClick={insertMindmap}
                 >
                   <Network size={22} /> Mindmap
                 </button>
                 <button
-                  title="Zeitleiste mit Tagen, Wochen oder Monaten; Notizen ordnen sich nach Datum ein"
+                  title={uiText("Zeitleiste mit Tagen, Wochen oder Monaten; Notizen ordnen sich nach Datum ein")}
                   disabled={clipboardBusy}
                   onClick={insertTimeline}
                 >
-                  <CalendarRange size={22} /> Zeitleiste
+                  <CalendarRange size={22} /> {uiText("Zeitleiste")}
                 </button>
               </ActionMenu>
             )}
@@ -6034,19 +6032,19 @@ export function Board({
             <div
               className="history-tools"
               role="toolbar"
-              aria-label="Verlauf und Auswahl"
+              aria-label={uiText("Verlauf und Auswahl")}
             >
               <button
-                aria-label="Rückgängig (Strg+Z)"
-                title="Rückgängig (Strg+Z)"
+                aria-label={uiText("Rückgängig (Strg+Z)")}
+                title={uiText("Rückgängig (Strg+Z)")}
                 disabled={!history.current.undoStack.length}
                 onClick={() => undo()}
               >
                 <Undo2 size={19} />
               </button>
               <button
-                aria-label="Wiederholen (Strg+Umschalt+Z)"
-                title="Wiederholen (Strg+Umschalt+Z)"
+                aria-label={uiText("Wiederholen (Strg+Umschalt+Z)")}
+                title={uiText("Wiederholen (Strg+Umschalt+Z)")}
                 disabled={!history.current.redoStack.length}
                 onClick={() => undo(true)}
               >
@@ -6054,21 +6052,21 @@ export function Board({
               </button>
               <button
                 ref={layersTrigger}
-                aria-label="Ebenen und Objekte"
-                title="Ebenen und Objekte"
+                aria-label={uiText("Ebenen und Objekte")}
+                title={uiText("Ebenen und Objekte")}
                 onClick={() => setPanel(panel === "objects" ? "" : "objects")}
               >
                 <List size={19} />
               </button>
               <ActionMenu
-                label="Werkzeugoptionen"
+                label={uiText("Werkzeugoptionen")}
                 icon={<Settings2 size={19} />}
                 className="toolbar-options"
               >
                 {" "}
                 <button
-                  aria-label="Mehrfachauswahl"
-                  title="Mehrfachauswahl: Objekte antippen oder Auswahlrahmen ziehen"
+                  aria-label={uiText("Mehrfachauswahl")}
+                  title={uiText("Mehrfachauswahl: Objekte antippen oder Auswahlrahmen ziehen")}
                   aria-pressed={multi}
                   onClick={() => {
                     setMulti(!multi);
@@ -6078,9 +6076,9 @@ export function Board({
                   <Copy size={18} />
                 </button>
                 <button
-                  aria-label="Magnetisch ausrichten"
+                  aria-label={uiText("Magnetisch ausrichten")}
                   aria-pressed={snapping}
-                  title="An Kanten und Mitten einrasten · Alt: ohne Einrasten oder Anker"
+                  title={uiText("An Kanten und Mitten einrasten · Alt: ohne Einrasten oder Anker")}
                   onClick={() => {
                     setSnapping(!snapping);
                     setGuides([]);
@@ -6092,13 +6090,13 @@ export function Board({
                   <button
                     aria-label={
                       tool === "line" || tool === "arrow"
-                        ? "Winkel in 45°-Schritten"
-                        : "Quadratisch zeichnen"
+                        ? uiText("Winkel in 45°-Schritten")
+                        : uiText("Quadratisch zeichnen")
                     }
                     title={
                       tool === "line" || tool === "arrow"
-                        ? "45°-Winkel ohne Anker · alternativ Umschalt halten"
-                        : "Quadrate und Kreise · alternativ Umschalt halten"
+                        ? uiText("45°-Winkel ohne Anker · alternativ Umschalt halten")
+                        : uiText("Quadrate und Kreise · alternativ Umschalt halten")
                     }
                     aria-pressed={proportionalDrawing}
                     onClick={() => setProportionalDrawing((value) => !value)}
@@ -6107,15 +6105,15 @@ export function Board({
                   </button>
                 )}
                 <button
-                  aria-label="WiBo-Auswahl einfügen"
-                  title="Letzte in WiBo kopierte Auswahl einfügen"
+                  aria-label={uiText("WiBo-Auswahl einfügen")}
+                  title={uiText("Letzte in WiBo kopierte Auswahl einfügen")}
                   disabled={clipboardBusy}
                   onClick={() => {
                     const text = rememberedClipboard();
                     if (text) void pasteFromClipboard(text);
                     else
                       setError(
-                        "Zuerst Objekte in WiBo kopieren. Für die Systemzwischenablage Strg/Cmd+V verwenden.",
+                        uiText("Zuerst Objekte in WiBo kopieren. Für die Systemzwischenablage Strg/Cmd+V verwenden."),
                       );
                   }}
                 >
@@ -6123,17 +6121,17 @@ export function Board({
                 </button>
                 {tool === "pen" && (
                   <button onClick={() => openContourFormat(true)}>
-                    Stift einstellen
+                    {uiText("Stift einstellen")}
                   </button>
                 )}
                 {tool === "pen" && (
                   <button
-                    aria-label="Freihand glätten"
+                    aria-label={uiText("Freihand glätten")}
                     aria-pressed={smoothPen}
-                    title="Neue Freihandstriche glätten"
+                    title={uiText("Neue Freihandstriche glätten")}
                     onClick={() => setSmoothPen((value) => !value)}
                   >
-                    Glätten
+                    {uiText("Glätten")}
                   </button>
                 )}
               </ActionMenu>
@@ -6142,30 +6140,30 @@ export function Board({
           <button
             className="voting-nav"
             disabled={board?.privacy.restricted}
-            aria-label="Punktabstimmung"
+            aria-label={uiText("Punktabstimmung")}
             onClick={() => setPanel(panel === "voting" ? "" : "voting")}
           >
             <Vote size={18} />
             <span>
               {voting.state.round?.status === "open"
-                ? "Abstimmung läuft"
-                : "Abstimmen"}
+                ? uiText("Abstimmung läuft")
+                : uiText("Abstimmen")}
             </span>
           </button>
           <button
             className="comments-nav"
             disabled={board?.privacy.restricted}
-            aria-label={`Kommentare (${comments.state.threads.filter((t) => !t.resolved).length} offen)`}
-            title="Kommentare"
+            aria-label={uiText("Kommentare ({0} offen)", comments.state.threads.filter((t) => !t.resolved).length)}
+            title={uiText("Kommentare")}
             onClick={() => setPanel(panel === "comments" ? "" : "comments")}
           >
             <MessageSquare size={18} />
           </button>
           <button
             className="frame-nav"
-            aria-label="Rahmenübersicht"
+            aria-label={uiText("Rahmenübersicht")}
             disabled={board?.privacy.restricted}
-            title="Rahmenübersicht"
+            title={uiText("Rahmenübersicht")}
             onClick={() => setPanel(panel === "frames" ? "" : "frames")}
           >
             <Frame size={18} />
@@ -6174,7 +6172,7 @@ export function Board({
             <div
               className="properties selection-toolbar"
               role="group"
-              aria-label="Auswahl bearbeiten"
+              aria-label={uiText("Auswahl bearbeiten")}
               key={selectedItems
                 .map((item) => item.id)
                 .sort()
@@ -6183,11 +6181,11 @@ export function Board({
               {(selectedItems.some(canStyleText) ||
                 (active && editable(active) && active.type !== "pen")) && (
                 <ActionMenu
-                  label="Text"
+                  label={uiText("Text")}
                   icon={<Type size={19} />}
                   iconOnly
                   keepOpen
-                  panelClassName="selection-popover text-popover"
+                  panelClassName={"selection-popover text-popover"}
                 >
                   {selectedItems.some(canStyleText) && (
                     <QuickTextTools
@@ -6202,8 +6200,8 @@ export function Board({
                         disabled={selectedItems
                           .filter(canStyleText)
                           .some((item) => !editable(item))}
-                        aria-label="Höhe an Text anpassen"
-                        title="Höhe an Text anpassen"
+                        aria-label={uiText("Höhe an Text anpassen")}
+                        title={uiText("Höhe an Text anpassen")}
                         onClick={fitSelectedText}
                       >
                         <AlignVerticalSpaceAround size={18} />
@@ -6211,8 +6209,8 @@ export function Board({
                     )}
                     {selectedItems.some(canStyleText) && (
                       <button
-                        aria-label="Weitere Textoptionen"
-                        title="Weitere Textoptionen"
+                        aria-label={uiText("Weitere Textoptionen")}
+                        title={uiText("Weitere Textoptionen")}
                         data-menu-close
                         disabled={selectedItems
                           .filter(canStyleText)
@@ -6259,14 +6257,14 @@ export function Board({
                         data-menu-close
                         aria-label={
                           isConnector(active)
-                            ? "Beschriftung bearbeiten"
+                            ? uiText("Beschriftung bearbeiten")
                             : active.type === "image"
-                              ? "Bildbeschreibung"
+                              ? uiText("Bildbeschreibung")
                               : active.type === "frame"
-                                ? "Rahmen benennen"
-                                : "Text bearbeiten"
+                                ? uiText("Rahmen benennen")
+                                : uiText("Text bearbeiten")
                         }
-                        title="Text bearbeiten"
+                        title={uiText("Text bearbeiten")}
                         onClick={() => openText(active)}
                       >
                         <Pencil size={18} />
@@ -6277,11 +6275,11 @@ export function Board({
               )}
               {active && isMedia(active) && selectedItems.length === 1 && (
                 <ActionMenu
-                  label="Playerdarstellung"
+                  label={uiText("Playerdarstellung")}
                   icon={<PanelTop size={19} />}
                   iconOnly
                 >
-                  {playerModes.map(([mode, label]) => (
+                  {playerModes().map(([mode, label]) => (
                     <button
                       key={mode}
                       aria-pressed={(active.playerMode || "window") === mode}
@@ -6309,8 +6307,8 @@ export function Board({
               )}
               {active?.type === "image" && selectedItems.length === 1 && (
                 <button
-                  aria-label="Bild zuschneiden"
-                  title="Bild zuschneiden"
+                  aria-label={uiText("Bild zuschneiden")}
+                  title={uiText("Bild zuschneiden")}
                   disabled={!editable(active)}
                   onClick={openImageCrop}
                 >
@@ -6319,7 +6317,7 @@ export function Board({
               )}
               {!selectedItems.every(isMedia) && (
                 <ActionMenu
-                  label="Farben und Gestaltung"
+                  label={uiText("Farben und Gestaltung")}
                   icon={
                     <span className="selection-color-icon">
                       <Palette size={19} />
@@ -6344,8 +6342,8 @@ export function Board({
                       (canStyleText(active) || canStyleStroke(active)) && (
                         <button
                           data-menu-close
-                          title="Gestaltung kopieren"
-                          aria-label="Gestaltung kopieren"
+                          title={uiText("Gestaltung kopieren")}
+                          aria-label={uiText("Gestaltung kopieren")}
                           onClick={copySelectionStyle}
                         >
                           <Copy size={18} />
@@ -6354,8 +6352,8 @@ export function Board({
                     {copiedStyle && (
                       <button
                         data-menu-close
-                        title="Gestaltung übertragen"
-                        aria-label="Gestaltung übertragen"
+                        title={uiText("Gestaltung übertragen")}
+                        aria-label={uiText("Gestaltung übertragen")}
                         onClick={openStyleTransfer}
                       >
                         <ClipboardPaste size={18} />
@@ -6367,8 +6365,8 @@ export function Board({
                           !selectedItems.filter(canStyleStroke).every(editable)
                         }
                         data-menu-close
-                        title="Weitere Konturoptionen"
-                        aria-label="Weitere Konturoptionen"
+                        title={uiText("Weitere Konturoptionen")}
+                        aria-label={uiText("Weitere Konturoptionen")}
                         onClick={() => openContourFormat()}
                       >
                         <Settings2 size={18} />
@@ -6379,11 +6377,11 @@ export function Board({
               )}
               {
                 <ActionMenu
-                  label="Anordnen"
+                  label={uiText("Anordnen")}
                   icon={<AlignStartVertical size={19} />}
                   iconOnly
                   keepOpen
-                  panelClassName="selection-popover arrange-popover"
+                  panelClassName={"selection-popover arrange-popover"}
                 >
                   <QuickArrangeTools
                     items={scene.elements}
@@ -6399,8 +6397,8 @@ export function Board({
                     {selectedItems.length > 1 && (
                       <button
                         data-menu-close
-                        title="Auswahl aufräumen"
-                        aria-label="Auswahl aufräumen"
+                        title={uiText("Auswahl aufräumen")}
+                        aria-label={uiText("Auswahl aufräumen")}
                         onClick={openGridLayout}
                       >
                         <LayoutGrid size={18} />
@@ -6409,8 +6407,8 @@ export function Board({
                     {active && !isConnector(active) && (
                       <button
                         data-menu-close
-                        title="Position und Größe"
-                        aria-label="Position und Größe"
+                        title={uiText("Position und Größe")}
+                        aria-label={uiText("Position und Größe")}
                         disabled={active.lock === "all"}
                         onClick={() => {
                           try {
@@ -6429,8 +6427,8 @@ export function Board({
                       !!active?.groupPath?.length) && (
                       <button
                         data-menu-close
-                        title="Auswahl skalieren"
-                        aria-label="Auswahl skalieren"
+                        title={uiText("Auswahl skalieren")}
+                        aria-label={uiText("Auswahl skalieren")}
                         onClick={() => {
                           try {
                             assertQuickFormatting();
@@ -6453,7 +6451,7 @@ export function Board({
               }
               {selectedItems.some(isConnector) && (
                 <ActionMenu
-                  label="Verbindungen"
+                  label={uiText("Verbindungen")}
                   icon={<ArrowUpRight size={19} />}
                   iconOnly
                   keepOpen
@@ -6468,8 +6466,8 @@ export function Board({
                     {active && isConnector(active) && (
                       <button
                         data-menu-close
-                        title="Endpunkte bearbeiten"
-                        aria-label="Endpunkte bearbeiten"
+                        title={uiText("Endpunkte bearbeiten")}
+                        aria-label={uiText("Endpunkte bearbeiten")}
                         disabled={!editable(active)}
                         onClick={() => {
                           try {
@@ -6490,8 +6488,8 @@ export function Board({
                     )}
                     <button
                       data-menu-close
-                      title="Weitere Linienoptionen"
-                      aria-label="Weitere Linienoptionen"
+                      title={uiText("Weitere Linienoptionen")}
+                      aria-label={uiText("Weitere Linienoptionen")}
                       disabled={
                         !selectedItems.filter(isConnector).every(editable)
                       }
@@ -6516,8 +6514,8 @@ export function Board({
 
               {selectedItems.length > 1 && (
                 <button
-                  aria-label="Gruppieren"
-                  title="Gruppieren"
+                  aria-label={uiText("Gruppieren")}
+                  title={uiText("Gruppieren")}
                   disabled={
                     selectedItems.length < 2 ||
                     selectedItems.some((i) => !editable(i))
@@ -6528,7 +6526,7 @@ export function Board({
                       selected,
                     );
                     if (items.some((i) => (i.groupPath?.length ?? 0) >= 16)) {
-                      setError("Maximal 16 verschachtelte Gruppen.");
+                      setError(uiText("Maximal 16 verschachtelte Gruppen."));
                       return;
                     }
                     commit(group(items));
@@ -6539,8 +6537,8 @@ export function Board({
               )}
               {selectedItems.some((item) => item.groupPath?.length) && (
                 <button
-                  aria-label="Gruppe auflösen"
-                  title="Gruppe auflösen"
+                  aria-label={uiText("Gruppe auflösen")}
+                  title={uiText("Gruppe auflösen")}
                   disabled={
                     !selectedItems.some((i) => i.groupPath?.length) ||
                     selectedItems.some((i) => !editable(i))
@@ -6557,7 +6555,7 @@ export function Board({
                 </button>
               )}
               <ActionMenu
-                label="Sperre für Auswahl"
+                label={uiText("Sperre für Auswahl")}
                 icon={
                   selectedItems.some(
                     (item) => item.lock && item.lock !== "none",
@@ -6580,23 +6578,23 @@ export function Board({
               {selectedItems.length === 1 &&
                 selectedItems[0].type === "frame" && (
                   <button
-                    aria-label="Folie danach einfügen"
-                    title="Neue Folie rechts daneben; die übrigen Folien der Zeile rücken nach"
+                    aria-label={uiText("Folie danach einfügen")}
+                    title={uiText("Neue Folie rechts daneben; die übrigen Folien der Zeile rücken nach")}
                     onClick={() => insertSlide(selectedItems[0].id)}
                   >
                     <SquarePlus size={17} />
                   </button>
                 )}
               <button
-                aria-label="Duplizieren"
-                title="Duplizieren (Strg+D)"
+                aria-label={uiText("Duplizieren")}
+                title={uiText("Duplizieren (Strg+D)")}
                 onClick={copySelection}
               >
                 <CopyPlus size={17} />
               </button>
               <button
-                aria-label="Löschen"
-                title="Auswahl löschen"
+                aria-label={uiText("Löschen")}
+                title={uiText("Auswahl löschen")}
                 disabled={selectedItems.some((item) => !editable(item))}
                 onClick={() => {
                   transformSelected({ isDeleted: true });
@@ -6607,7 +6605,7 @@ export function Board({
               </button>
               {
                 <ActionMenu
-                  label="Mehr"
+                  label={uiText("Mehr")}
                   icon={<Ellipsis size={19} />}
                   iconOnly
                   panelClassName="selection-popover"
@@ -6619,19 +6617,19 @@ export function Board({
                       !selectedItems.some((item) => item.type !== "pen")
                     }
                   >
-                    Suchen und Ersetzen
+                    {uiText("Suchen und Ersetzen")}
                   </button>{" "}
                   <button
-                    aria-label="Auswahl kopieren"
-                    title="In WiBo kopieren · Strg/Cmd+C für Systemzwischenablage"
+                    aria-label={uiText("Auswahl kopieren")}
+                    title={uiText("In WiBo kopieren · Strg/Cmd+C für Systemzwischenablage")}
                     disabled={clipboardBusy}
                     onClick={() => copyToClipboard()}
                   >
                     <Copy size={17} />
                   </button>
                   <button
-                    aria-label="Auswahl ausschneiden"
-                    title="In WiBo ausschneiden · Strg/Cmd+X für Systemzwischenablage"
+                    aria-label={uiText("Auswahl ausschneiden")}
+                    title={uiText("In WiBo ausschneiden · Strg/Cmd+X für Systemzwischenablage")}
                     disabled={clipboardBusy}
                     onClick={() => copyToClipboard(true)}
                   >
@@ -6639,7 +6637,7 @@ export function Board({
                   </button>
                   {active && (
                     <button onClick={() => openElementLink(active)}>
-                      Link zu diesem Element
+                      {uiText("Link zu diesem Element")}
                     </button>
                   )}
                   {active?.type === "frame" && (
@@ -6647,12 +6645,12 @@ export function Board({
                       disabled={!editable(active)}
                       onClick={() => openAgenda(active)}
                     >
-                      Ablauf planen
+                      {uiText("Ablauf planen")}
                     </button>
                   )}
                   {active && isMindmapNode(active) && writable && (
                     <button onClick={() => addMindmapTopic(active, "child")}>
-                      Unterthema hinzufügen (Tab)
+                      {uiText("Unterthema hinzufügen (Tab)")}
                     </button>
                   )}
                   {active &&
@@ -6663,8 +6661,8 @@ export function Board({
                     ) && (
                       <button onClick={() => toggleMindmapBranch(active)}>
                         {active.mindmapCollapsed
-                          ? "Ast ausklappen"
-                          : "Ast einklappen"}
+                          ? uiText("Ast ausklappen")
+                          : uiText("Ast einklappen")}
                       </button>
                     )}
                   {active && isMindmapNode(active) && (
@@ -6678,20 +6676,20 @@ export function Board({
                           ?.writeText(text)
                           .then(() =>
                             setClipboardMessage(
-                              "Gliederung in die Zwischenablage kopiert.",
+                              uiText("Gliederung in die Zwischenablage kopiert."),
                             ),
                           )
                           .catch(() =>
-                            setError("Die Zwischenablage ist nicht verfügbar."),
+                            setError(uiText("Die Zwischenablage ist nicht verfügbar.")),
                           );
                       }}
                     >
-                      Gliederung kopieren
+                      {uiText("Gliederung kopieren")}
                     </button>
                   )}
                   {active && active.mindmapParent && writable && (
                     <button onClick={() => addMindmapTopic(active, "sibling")}>
-                      Nachbarthema hinzufügen (Umschalt+Enter)
+                      {uiText("Nachbarthema hinzufügen (Umschalt+Enter)")}
                     </button>
                   )}
                   {active?.type === "frame" && writable && !active.timeline && (
@@ -6700,8 +6698,8 @@ export function Board({
                       onClick={() => setKanbanEditing(active)}
                     >
                       {isKanban(active)
-                        ? "Kanban-Spalten bearbeiten"
-                        : "Als Kanban nutzen"}
+                        ? uiText("Kanban-Spalten bearbeiten")
+                        : uiText("Als Kanban nutzen")}
                     </button>
                   )}
                   {active?.type === "frame" &&
@@ -6712,8 +6710,8 @@ export function Board({
                         onClick={() => setTimelineEditing(active)}
                       >
                         {active.timeline
-                          ? "Zeitleiste einstellen"
-                          : "Als Zeitleiste nutzen"}
+                          ? uiText("Zeitleiste einstellen")
+                          : uiText("Als Zeitleiste nutzen")}
                       </button>
                     )}
                   {active && (
@@ -6723,11 +6721,11 @@ export function Board({
                         setPanel("comments");
                       }}
                     >
-                      Kommentieren
+                      {uiText("Kommentieren")}
                     </button>
                   )}
                   <button
-                    title="Neuen Rahmen um die Auswahl legen"
+                    title={uiText("Neuen Rahmen um die Auswahl legen")}
                     onClick={() => {
                       const items = withFrameContents(
                         sceneRef.current.elements,
@@ -6741,10 +6739,10 @@ export function Board({
                       setSelected([frame.id]);
                     }}
                   >
-                    Rahmen um Auswahl
+                    {uiText("Rahmen um Auswahl")}
                   </button>
                   {active?.type === "frame" && (
-                    <button onClick={() => fit(active)}>Rahmen anzeigen</button>
+                    <button onClick={() => fit(active)}>{uiText("Rahmen anzeigen")}</button>
                   )}
                   {selectedItems.every(canChangeType) && (
                     <button
@@ -6754,7 +6752,7 @@ export function Board({
                       }
                       onClick={openItemType}
                     >
-                      Objekttyp ändern
+                      {uiText("Objekttyp ändern")}
                     </button>
                   )}
                   {active && (
@@ -6762,7 +6760,7 @@ export function Board({
                       disabled={!editable(active)}
                       onClick={() => openItemLink(active)}
                     >
-                      {active.link ? "Link bearbeiten" : "Link hinzufügen"}
+                      {active.link ? uiText("Link bearbeiten") : uiText("Link hinzufügen")}
                     </button>
                   )}
                 </ActionMenu>
@@ -6790,12 +6788,12 @@ export function Board({
           />
           {!scene.elements.some((e) => !e.isDeleted) && (
             <div className="canvas-hint">
-              <span className="eyebrow">RAUM FÜR EURE IDEEN</span>
-              <h2>Hier beginnt etwas Gutes.</h2>
+              <span className="eyebrow">{uiText("RAUM FÜR EURE IDEEN")}</span>
+              <h2>{uiText("Hier beginnt etwas Gutes.")}</h2>
               <p>
                 {writable
-                  ? "Wähle einen Notizzettel und tippe auf das Board."
-                  : "Dieses Board ist noch leer."}
+                  ? uiText("Wähle einen Notizzettel und tippe auf das Board.")
+                  : uiText("Dieses Board ist noch leer.")}
               </p>
             </div>
           )}
@@ -6803,19 +6801,19 @@ export function Board({
             <span>
               {constrainedTools.includes(tool)
                 ? tool === "line" || tool === "arrow"
-                  ? "Ziehen: Linie · Umschalt: 45° ohne Anker · Alt: frei · Esc: abbrechen"
-                  : "Ziehen: Form · Umschalt: quadratisch · Alt: ohne Einrasten · Esc: abbrechen"
+                  ? uiText("Ziehen: Linie · Umschalt: 45° ohne Anker · Alt: frei · Esc: abbrechen")
+                  : uiText("Ziehen: Form · Umschalt: quadratisch · Alt: ohne Einrasten · Esc: abbrechen")
                 : tool === "pen"
-                  ? "Ziehen: Freihand · P: Stift · V: Auswahl · Esc: abbrechen"
+                  ? uiText("Ziehen: Freihand · P: Stift · V: Auswahl · Esc: abbrechen")
                   : tool === "eraser"
-                    ? "Ganze Freihandstriche radieren · Loslassen: übernehmen · Esc: abbrechen"
-                    : "Ziehen: Auswahl · H: Verschieben · Umschalt: Mehrfachauswahl"}
+                    ? uiText("Ganze Freihandstriche radieren · Loslassen: übernehmen · Esc: abbrechen")
+                    : uiText("Ziehen: Auswahl · H: Verschieben · Umschalt: Mehrfachauswahl")}
             </span>
             <div className="zoom">
               {cameraBackCount > 0 && (
                 <button
-                  aria-label="Zur vorherigen Ansicht"
-                  title="Zur vorherigen Ansicht"
+                  aria-label={uiText("Zur vorherigen Ansicht")}
+                  title={uiText("Zur vorherigen Ansicht")}
                   disabled={editorModalBusy}
                   onClick={previousView}
                 >
@@ -6823,16 +6821,16 @@ export function Board({
                 </button>
               )}
               <button
-                aria-label="Schnellaktionen"
-                title="Schnellaktionen (Strg/Cmd+K)"
+                aria-label={uiText("Schnellaktionen")}
+                title={uiText("Schnellaktionen (Strg/Cmd+K)")}
                 onClick={openCommands}
               >
                 <Command size={17} />
               </button>
               <button
                 ref={searchTrigger}
-                aria-label="Board durchsuchen"
-                title="Board durchsuchen und Übersichtskarte (Strg+F)"
+                aria-label={uiText("Board durchsuchen")}
+                title={uiText("Board durchsuchen und Übersichtskarte (Strg+F)")}
                 aria-expanded={panel === "navigate"}
                 onClick={() =>
                   panel === "navigate" ? closeNavigator() : openNavigator()
@@ -6841,7 +6839,7 @@ export function Board({
                 <Search size={17} />
               </button>
               <button
-                aria-label="Verkleinern"
+                aria-label={uiText("Verkleinern")}
                 onClick={() =>
                   setView(zoomCamera(view, canvasSize, view.z / 1.2))
                 }
@@ -6850,14 +6848,14 @@ export function Board({
               </button>
               <span>{Math.round(view.z * 100)} %</span>
               <button
-                aria-label="Vergrößern"
+                aria-label={uiText("Vergrößern")}
                 onClick={() =>
                   setView(zoomCamera(view, canvasSize, view.z * 1.2))
                 }
               >
                 <Plus size={16} />
               </button>
-              <button aria-label="Alle Objekte anzeigen" onClick={() => fit()}>
+              <button aria-label={uiText("Alle Objekte anzeigen")} onClick={() => fit()}>
                 <Maximize size={17} />
               </button>
             </div>
@@ -6895,7 +6893,7 @@ export function Board({
               <textarea
                 className="table-cell-editor"
                 autoFocus
-                aria-label={`Zeile ${cellEdit.row + 1}, Spalte ${cellEdit.column + 1}`}
+                aria-label={uiText("Zeile {0}, Spalte {1}", cellEdit.row + 1, cellEdit.column + 1)}
                 maxLength={1000}
                 value={cellEdit.value}
                 style={{
@@ -6954,8 +6952,8 @@ export function Board({
             aria-modal="false"
             aria-label={
               isConnector(editText)
-                ? "Beschriftung bearbeiten"
-                : "Text bearbeiten"
+                ? uiText("Beschriftung bearbeiten")
+                : uiText("Text bearbeiten")
             }
             onKeyDown={(e) => {
               e.stopPropagation();
@@ -6977,7 +6975,7 @@ export function Board({
               />
             ) : (
               <label>
-                Text
+                {uiText("Text")}
                 <textarea
                   ref={textEditorInput}
                   autoFocus
@@ -6993,8 +6991,7 @@ export function Board({
             )}
             {isConnector(editText) && (
               <small>
-                Auf der Linie: bis zu drei Zeilen, längere Texte mit … . Der
-                vollständige Text bleibt hier erhalten.
+                {uiText("Auf der Linie: bis zu drei Zeilen, längere Texte mit … . Der vollständige Text bleibt hier erhalten.")}
               </small>
             )}
             {canStyleText(editText) && (
@@ -7008,12 +7005,11 @@ export function Board({
                       setTextEditError("");
                     }}
                   />
-                  Höhe an Text anpassen
+                  {uiText("Höhe an Text anpassen")}
                 </label>
                 {fitTextOnSave && (
                   <small>
-                    Breite und obere Kante bleiben erhalten. Die Höhe wird beim
-                    Übernehmen einmalig angepasst.
+                    {uiText("Breite und obere Kante bleiben erhalten. Die Höhe wird beim Übernehmen einmalig angepasst.")}
                   </small>
                 )}
               </>
@@ -7023,11 +7019,11 @@ export function Board({
                 {textEditError}
               </p>
             )}
-            <small>Strg+Enter: übernehmen · Esc: abbrechen</small>
+            <small>{uiText("Strg+Enter: übernehmen · Esc: abbrechen")}</small>
             <div className="actions">
-              <button onClick={() => setEditText(undefined)}>Abbrechen</button>
+              <button onClick={() => setEditText(undefined)}>{uiText("Abbrechen")}</button>
               <button className="primary" onClick={saveText}>
-                Übernehmen
+                {uiText("Übernehmen")}
               </button>
             </div>
           </div>
@@ -7069,58 +7065,58 @@ export function Board({
               }}
               aria-label={
                 panel === "versions"
-                  ? "Gespeicherte Stände"
+                  ? uiText("Gespeicherte Stände")
                   : panel === "navigate"
-                    ? "Board durchsuchen"
+                    ? uiText("Board durchsuchen")
                     : panel === "voting"
-                      ? "Punktabstimmung"
+                      ? uiText("Punktabstimmung")
                       : panel === "comments"
-                        ? "Kommentare"
+                        ? uiText("Kommentare")
                         : panel === "timer"
-                          ? "Workshop-Timer"
+                          ? uiText("Workshop-Timer")
                           : panel === "people"
-                            ? "Teilnehmer"
+                            ? uiText("Teilnehmer")
                             : panel === "export"
                               ? "Export"
                               : panel === "frames"
-                                ? "Rahmenübersicht"
+                                ? uiText("Rahmenübersicht")
                                 : panel === "objects"
-                                  ? "Objektliste"
+                                  ? uiText("Objektliste")
                                   : panel === "files"
-                                    ? "Dateien"
-                                    : "Einladungen"
+                                    ? uiText("Dateien")
+                                    : uiText("Einladungen")
               }
             >
               <div className="section-heading">
                 <h2>
                   {panel === "versions"
-                    ? "Gespeicherte Stände"
+                    ? uiText("Gespeicherte Stände")
                     : panel === "navigate"
-                      ? "Board durchsuchen"
+                      ? uiText("Board durchsuchen")
                       : panel === "voting"
-                        ? "Punktabstimmung"
+                        ? uiText("Punktabstimmung")
                         : panel === "comments"
-                          ? "Kommentare"
+                          ? uiText("Kommentare")
                           : panel === "timer"
-                            ? "Workshop-Timer"
+                            ? uiText("Workshop-Timer")
                             : panel === "people"
-                              ? "Teilnehmer"
+                              ? uiText("Teilnehmer")
                               : panel === "export"
                                 ? "Export"
                                 : panel === "frames"
-                                  ? "Rahmenübersicht"
+                                  ? uiText("Rahmenübersicht")
                                   : panel === "objects"
-                                    ? "Objektliste"
+                                    ? uiText("Objektliste")
                                     : panel === "files"
-                                      ? "Dateien"
-                                      : "Freigaben und Rechte"}
+                                      ? uiText("Dateien")
+                                      : uiText("Freigaben und Rechte")}
                 </h2>
                 <button
-                  aria-label="Schließen"
+                  aria-label={uiText("Schließen")}
                   title={
                     ["navigate", "people", "timer"].includes(panel)
-                      ? "Schließen (Esc)"
-                      : "Schließen"
+                      ? uiText("Schließen (Esc)")
+                      : uiText("Schließen")
                   }
                   onClick={() =>
                     panel === "navigate"
@@ -7136,7 +7132,7 @@ export function Board({
               {panel === "versions" ? (
                 <Suspense
                   fallback={
-                    <p role="status">Gespeicherte Stände werden geladen …</p>
+                    <p role="status">{uiText("Gespeicherte Stände werden geladen …")}</p>
                   }
                 >
                   <BoardVersions
@@ -7173,13 +7169,13 @@ export function Board({
                         lockPending.current
                       )
                         throw new Error(
-                          "Bitte zuerst die laufende Bearbeitung und Speicherung abschließen.",
+                          uiText("Bitte zuerst die laufende Bearbeitung und Speicherung abschließen."),
                         );
                       if (dirty.current) {
                         const ok = await flush();
                         if (!ok || dirty.current)
                           throw new Error(
-                            "Die Änderungen sind noch nicht vollständig gespeichert. Bitte den Speicherstatus prüfen.",
+                            uiText("Die Änderungen sind noch nicht vollständig gespeichert. Bitte den Speicherstatus prüfen."),
                           );
                       }
                     }}
@@ -7213,7 +7209,7 @@ export function Board({
                         comments.hasDrafts
                       )
                         throw new Error(
-                          "Bitte offene Bearbeitungen und Kommentarentwürfe zuerst abschließen.",
+                          uiText("Bitte offene Bearbeitungen und Kommentarentwürfe zuerst abschließen."),
                         );
                       onOpen(next);
                     }}
@@ -7226,7 +7222,7 @@ export function Board({
                       className="replace-text-trigger"
                       onClick={() => openTextReplace("all")}
                     >
-                      Suchen und Ersetzen
+                      {uiText("Suchen und Ersetzen")}
                     </button>
                   )}
                   <BoardNavigator
@@ -7254,7 +7250,7 @@ export function Board({
               ) : panel === "voting" ? (
                 <Suspense
                   fallback={
-                    <p role="status">Punktabstimmung wird geöffnet …</p>
+                    <p role="status">{uiText("Punktabstimmung wird geöffnet …")}</p>
                   }
                 >
                   <VotingPanel
@@ -7322,7 +7318,7 @@ export function Board({
                   />
                 </>
               ) : panel === "export" ? (
-                <Suspense fallback={<p role="status">Export wird geladen …</p>}>
+                <Suspense fallback={<p role="status">{uiText("Export wird geladen …")}</p>}>
                   <BoardExport
                     scene={scene}
                     selected={selected}
@@ -7423,7 +7419,7 @@ export function Board({
                     );
                     if (!objects.length) {
                       setError(
-                        "Dieses Bild wird nicht mehr auf dem Board verwendet.",
+                        uiText("Dieses Bild wird nicht mehr auf dem Board verwendet."),
                       );
                       return;
                     }
@@ -7447,12 +7443,12 @@ export function Board({
                 />
               ) : board?.role === "owner" ? (
                 <Suspense
-                  fallback={<p role="status">Gastfreigaben werden geladen …</p>}
+                  fallback={<p role="status">{uiText("Gastfreigaben werden geladen …")}</p>}
                 >
                   <GuestLinks boardId={id} reloadToken={inviteTick} />
                 </Suspense>
               ) : (
-                <p>Gastlinks können nur von Team-Besitzern verwaltet werden.</p>
+                <p>{uiText("Gastlinks können nur von Team-Besitzern verwaltet werden.")}</p>
               )}
             </aside>
           )}
@@ -7464,17 +7460,17 @@ export function Board({
         )}
         {sharing && !following && !presentation && (
           <div className="sharing-indicator" role="status">
-            <span>Deine Ansicht wird geteilt</span>
-            <button onClick={() => setSharing(false)}>Teilen beenden</button>
+            <span>{uiText("Deine Ansicht wird geteilt")}</span>
+            <button onClick={() => setSharing(false)}>{uiText("Teilen beenden")}</button>
           </div>
         )}
         {autoFollow && !following && !presentation && (
           <div className="follow-invitation" role="status">
             <span>
-              Du folgst automatisch, sobald die Präsentation geteilt wird.
+              {uiText("Du folgst automatisch, sobald die Präsentation geteilt wird.")}
             </span>
             <button
-              aria-label="Automatisches Folgen abbrechen"
+              aria-label={uiText("Automatisches Folgen abbrechen")}
               onClick={() => {
                 setAutoFollow(false);
                 window.history.replaceState(
@@ -7484,24 +7480,23 @@ export function Board({
                 );
               }}
             >
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
           </div>
         )}
         {invitation && !following && !presentation && (
           <div className="follow-invitation" role="status">
             <span>
-              <strong>{invitation.name}</strong> lädt dich ein, der Ansicht zu
-              folgen.
+              <strong>{invitation.name}</strong> {uiText("lädt dich ein, der Ansicht zu folgen.")}
             </span>
             <button
               className="primary"
               onClick={() => beginFollowing(invitation.id)}
             >
-              Ansicht folgen
+              {uiText("Ansicht folgen")}
             </button>
             <button
-              aria-label="Einladung zur Ansicht schließen"
+              aria-label={uiText("Einladung zur Ansicht schließen")}
               onClick={() =>
                 setDismissedInvites((ids) => [
                   ...ids.slice(-49),
@@ -7509,7 +7504,7 @@ export function Board({
                 ])
               }
             >
-              Später
+              {uiText("Später")}
             </button>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { update, type Item } from "./model.ts";
 import { editable } from "./editor.ts";
 import { sceneSchema } from "../shared/scene-schema.mjs";
@@ -15,10 +16,10 @@ import {
 export const styleSections = ["fill", "text", "contour", "markers"] as const;
 export type StyleSection = (typeof styleSections)[number];
 export const styleSectionLabels: Record<StyleSection, string> = {
-  fill: "Füllung",
-  text: "Textgestaltung",
-  contour: "Kontur",
-  markers: "Verbindungssymbole",
+  get fill() { return uiText("Füllung"); },
+  get text() { return uiText("Textgestaltung"); },
+  get contour() { return uiText("Kontur"); },
+  get markers() { return uiText("Verbindungssymbole"); },
 };
 export type StyleSample = {
   sourceType: Item["type"];
@@ -40,7 +41,7 @@ const textStyle = (item: Item) =>
 export function captureStyle(item: Item): StyleSample {
   if (item.isDeleted || !sceneSchema.safeParse({ elements: [item] }).success)
     throw new Error(
-      "Bitte ein vorhandenes Element als Gestaltungsvorlage wählen.",
+      uiText("Bitte ein vorhandenes Element als Gestaltungsvorlage wählen."),
     );
   const sample: StyleSample = { sourceType: item.type };
   if (canFill(item))
@@ -58,7 +59,7 @@ export function captureStyle(item: Item): StyleSample {
     sample.markers = { startMarker, endMarker };
   }
   if (!styleSections.some((section) => sample[section]))
-    throw new Error("Dieses Element hat keine übertragbare Gestaltung.");
+    throw new Error(uiText("Dieses Element hat keine übertragbare Gestaltung."));
   return sample;
 }
 
@@ -124,10 +125,10 @@ export function transferStyle(
     )
   )
     throw new Error(
-      "Bitte mindestens einen verfügbaren Gestaltungsbereich wählen.",
+      uiText("Bitte mindestens einen verfügbaren Gestaltungsbereich wählen."),
     );
   if (originals.length > 200)
-    throw new Error("Bitte höchstens 200 Elemente gleichzeitig gestalten.");
+    throw new Error(uiText("Bitte höchstens 200 Elemente gleichzeitig gestalten."));
   const current = new Map(scene.map((item) => [item.id, item]));
   const changes: Item[] = [];
   const seen = new Set<string>();
@@ -145,11 +146,11 @@ export function transferStyle(
       !editable(item)
     )
       throw new Error(
-        "Ein betroffenes Element wurde entfernt, geändert oder gesperrt. Bitte den Dialog erneut öffnen.",
+        uiText("Ein betroffenes Element wurde entfernt, geändert oder gesperrt. Bitte den Dialog erneut öffnen."),
       );
     if (keys.some((key) => effective(item, key) !== effective(original, key)))
       throw new Error(
-        "Die Zielgestaltung wurde inzwischen geändert. Bitte den Dialog erneut öffnen.",
+        uiText("Die Zielgestaltung wurde inzwischen geändert. Bitte den Dialog erneut öffnen."),
       );
     // Do not materialize unchanged defaults alongside real edits.
     const changed = Object.fromEntries(
@@ -161,7 +162,7 @@ export function transferStyle(
   }
   if (!sceneSchema.safeParse({ elements: changes, files: {} }).success)
     throw new Error(
-      "Die kopierte Gestaltung ist ungültig. Bitte erneut kopieren.",
+      uiText("Die kopierte Gestaltung ist ungültig. Bitte erneut kopieren."),
     );
   return changes;
 }

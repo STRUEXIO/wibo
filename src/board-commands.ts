@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { Item } from "./model.ts";
 import { editable, expandGroups } from "./editor.ts";
 import { withFrameContents } from "./frames.ts";
@@ -35,15 +36,15 @@ export function boardCommands(context: CommandContext): BoardCommand[] {
   const active = selection.length === 1 ? selection[0] : undefined;
   const write = context.writable
     ? undefined
-    : "Nur mit Schreibrechten verfügbar.";
-  const selected = selection.length ? undefined : "Zuerst Elemente auswählen.";
-  const one = active ? undefined : "Genau ein Element auswählen.";
+    : uiText("Nur mit Schreibrechten verfügbar.");
+  const selected = selection.length ? undefined : uiText("Zuerst Elemente auswählen.");
+  const one = active ? undefined : uiText("Genau ein Element auswählen.");
   const unlocked = selection.every(editable)
     ? undefined
-    : "Die Auswahl enthält gesperrte Elemente.";
+    : uiText("Die Auswahl enthält gesperrte Elemente.");
   const groupedLocks = expanded.every(editable)
     ? undefined
-    : "Die Gruppe enthält gesperrte Elemente.";
+    : uiText("Die Gruppe enthält gesperrte Elemente.");
   let gridIssue = write || selected;
   if (!gridIssue) {
     try {
@@ -53,7 +54,7 @@ export function boardCommands(context: CommandContext): BoardCommand[] {
       );
       if (draft.units.some((unit) => unit.items.some((i) => i.lock === "all")))
         gridIssue =
-          "Die Auswahl oder ihr Rahmeninhalt ist vollständig gesperrt.";
+          uiText("Die Auswahl oder ihr Rahmeninhalt ist vollständig gesperrt.");
     } catch (error) {
       gridIssue = (error as Error).message;
     }
@@ -70,155 +71,155 @@ export function boardCommands(context: CommandContext): BoardCommand[] {
 
   add(
     "search",
-    "Board durchsuchen",
-    "Ansicht",
-    "finden suchen navigieren",
+    uiText("Board durchsuchen"),
+    uiText("Ansicht"),
+    uiText("finden suchen navigieren"),
     undefined,
-    "Strg/Cmd+F",
+    uiText("Strg/Cmd+F"),
   );
-  add("fit", "Alle Objekte anzeigen", "Ansicht", "zoom einpassen übersicht");
+  add("fit", uiText("Alle Objekte anzeigen"), uiText("Ansicht"), uiText("zoom einpassen übersicht"));
   add(
     "focus",
-    "Ausgewähltes Element anzeigen",
-    "Ansicht",
-    "zoom einpassen zentrieren",
+    uiText("Ausgewähltes Element anzeigen"),
+    uiText("Ansicht"),
+    uiText("zoom einpassen zentrieren"),
     one,
   );
-  add("layers", "Ebenen und Objekte", "Ansicht", "liste verschachteln gruppen");
+  add("layers", uiText("Ebenen und Objekte"), uiText("Ansicht"), uiText("liste verschachteln gruppen"));
   add(
     "element-link",
-    "Link zum ausgewählten Element",
-    "Zusammenarbeit",
-    "teilen kopieren adresse direktlink rahmen",
+    uiText("Link zum ausgewählten Element"),
+    uiText("Zusammenarbeit"),
+    uiText("teilen kopieren adresse direktlink rahmen"),
     one,
   );
   add(
     "frames",
-    "Rahmenübersicht",
-    "Ansicht",
-    "folien reihenfolge agenda workshop ablauf dauer anleitung",
+    uiText("Rahmenübersicht"),
+    uiText("Ansicht"),
+    uiText("folien reihenfolge agenda workshop ablauf dauer anleitung"),
   );
-  add("files", "Dateien", "Ansicht", "anhänge bilder pdf dokumente");
+  add("files", uiText("Dateien"), uiText("Ansicht"), uiText("anhänge bilder pdf dokumente"));
   add(
     "export",
-    "Board exportieren",
-    "Ansicht",
-    "png svg bild herunterladen csv text tabelle ergebnisse",
+    uiText("Board exportieren"),
+    uiText("Ansicht"),
+    uiText("png svg bild herunterladen csv text tabelle ergebnisse"),
   );
   add(
     "people",
-    "Teilnehmer",
-    "Zusammenarbeit",
-    "personen cursor folgen teilen",
+    uiText("Teilnehmer"),
+    uiText("Zusammenarbeit"),
+    uiText("personen cursor folgen teilen"),
   );
-  add("comments", "Kommentare", "Zusammenarbeit", "diskussion antworten");
-  add("timer", "Workshop-Timer", "Zusammenarbeit", "zeit pause uhr");
-  add("voting", "Punktabstimmung", "Zusammenarbeit", "voting stimmen workshop");
+  add("comments", uiText("Kommentare"), uiText("Zusammenarbeit"), uiText("diskussion antworten"));
+  add("timer", uiText("Workshop-Timer"), uiText("Zusammenarbeit"), uiText("zeit pause uhr"));
+  add("voting", uiText("Punktabstimmung"), uiText("Zusammenarbeit"), uiText("voting stimmen workshop"));
   add(
     "present",
-    "Rahmen präsentieren",
-    "Zusammenarbeit",
-    "präsentation folien vollbild",
+    uiText("Rahmen präsentieren"),
+    uiText("Zusammenarbeit"),
+    uiText("präsentation folien vollbild"),
     context.items.some((i) => !i.isDeleted && i.type === "frame")
       ? undefined
-      : "Zuerst einen Rahmen anlegen.",
+      : uiText("Zuerst einen Rahmen anlegen."),
   );
 
   add(
     "undo",
-    "Rückgängig",
-    "Bearbeiten",
-    "undo zurück",
+    uiText("Rückgängig"),
+    uiText("Bearbeiten"),
+    uiText("undo zurück"),
     write ||
       (!context.undo
-        ? "Noch keine eigene Änderung zum Rückgängigmachen."
+        ? uiText("Noch keine eigene Änderung zum Rückgängigmachen.")
         : undefined),
-    "Strg/Cmd+Z",
+    uiText("Strg/Cmd+Z"),
   );
   add(
     "redo",
-    "Wiederholen",
-    "Bearbeiten",
-    "redo wiederherstellen",
-    write || (!context.redo ? "Keine Änderung zum Wiederholen." : undefined),
-    "Strg/Cmd+Umschalt+Z",
+    uiText("Wiederholen"),
+    uiText("Bearbeiten"),
+    uiText("redo wiederherstellen"),
+    write || (!context.redo ? uiText("Keine Änderung zum Wiederholen.") : undefined),
+    uiText("Strg/Cmd+Umschalt+Z"),
   );
   add(
     "insert-slide",
-    "Folie danach einfügen",
-    "Bearbeiten",
-    "präsentation rahmen neue folie rechts daneben zeile thema",
+    uiText("Folie danach einfügen"),
+    uiText("Bearbeiten"),
+    uiText("präsentation rahmen neue folie rechts daneben zeile thema"),
     write ||
-      (active?.type === "frame" ? undefined : "Genau einen Rahmen auswählen."),
+      (active?.type === "frame" ? undefined : uiText("Genau einen Rahmen auswählen.")),
   );
   add(
     "sort-frames",
-    "Rahmen nach Anordnung sortieren",
-    "Bearbeiten",
-    "präsentation reihenfolge zeilen links rechts folien ordnen",
+    uiText("Rahmen nach Anordnung sortieren"),
+    uiText("Bearbeiten"),
+    uiText("präsentation reihenfolge zeilen links rechts folien ordnen"),
     write ||
       (context.items.filter((i) => !i.isDeleted && i.type === "frame").length >
       1
         ? undefined
-        : "Mindestens zwei Rahmen anlegen."),
+        : uiText("Mindestens zwei Rahmen anlegen.")),
   );
   add(
     "duplicate",
-    "Auswahl duplizieren",
-    "Bearbeiten",
-    "kopie kopieren",
+    uiText("Auswahl duplizieren"),
+    uiText("Bearbeiten"),
+    uiText("kopie kopieren"),
     write ||
       selected ||
       (withFrameContents(context.items, selection).every(editable)
         ? undefined
-        : "Auswahl oder Rahmeninhalt ist gesperrt."),
-    "Strg/Cmd+D",
+        : uiText("Auswahl oder Rahmeninhalt ist gesperrt.")),
+    uiText("Strg/Cmd+D"),
   );
   add(
     "group",
-    "Auswahl gruppieren",
-    "Bearbeiten",
-    "gruppierung verschachteln",
+    uiText("Auswahl gruppieren"),
+    uiText("Bearbeiten"),
+    uiText("gruppierung verschachteln"),
     write ||
       (selection.length < 2
-        ? "Mindestens zwei Elemente auswählen."
+        ? uiText("Mindestens zwei Elemente auswählen.")
         : undefined) ||
       groupedLocks ||
       (expanded.some((i) => (i.groupPath?.length ?? 0) >= 16)
-        ? "Maximal 16 verschachtelte Gruppen."
+        ? uiText("Maximal 16 verschachtelte Gruppen.")
         : undefined),
   );
   add(
     "item-type",
-    "Objekttyp ändern",
-    "Bearbeiten",
-    "form umwandeln notiz text rechteck ellipse raute",
+    uiText("Objekttyp ändern"),
+    uiText("Bearbeiten"),
+    uiText("form umwandeln notiz text rechteck ellipse raute"),
     write ||
       selected ||
       unlocked ||
       (selection.length > 200
-        ? "Höchstens 200 Elemente auswählen."
+        ? uiText("Höchstens 200 Elemente auswählen.")
         : !selection.every(canChangeType)
-          ? "Nur Notizzettel, Text, Rechtecke, Ellipsen und Rauten auswählen."
+          ? uiText("Nur Notizzettel, Text, Rechtecke, Ellipsen und Rauten auswählen.")
           : undefined),
   );
   add(
     "ungroup",
-    "Gruppe auflösen",
-    "Bearbeiten",
-    "gruppierung trennen",
+    uiText("Gruppe auflösen"),
+    uiText("Bearbeiten"),
+    uiText("gruppierung trennen"),
     write ||
       selected ||
       groupedLocks ||
       (!selection.some((i) => i.groupPath?.length)
-        ? "Die Auswahl enthält keine Gruppe."
+        ? uiText("Die Auswahl enthält keine Gruppe.")
         : undefined),
   );
   add(
     "grid",
-    "Auswahl aufräumen",
-    "Bearbeiten",
-    "raster spalten abstände anordnen",
+    uiText("Auswahl aufräumen"),
+    uiText("Bearbeiten"),
+    uiText("raster spalten abstände anordnen"),
     gridIssue,
   );
   const layout = layoutAvailability(context.items, context.selected);
@@ -226,8 +227,8 @@ export function boardCommands(context: CommandContext): BoardCommand[] {
     add(
       `layout:${action}`,
       title,
-      "Anordnen",
-      "ausrichten verteilen abstand position gruppe rahmen",
+      uiText("Anordnen"),
+      uiText("ausrichten verteilen abstand position gruppe rahmen"),
       write ||
         (action === "horizontal" || action === "vertical"
           ? layout.distributeReason
@@ -237,97 +238,97 @@ export function boardCommands(context: CommandContext): BoardCommand[] {
     add(
       `stack:${action}`,
       title,
-      "Anordnen",
-      "ebene stapeln über unter reihenfolge",
+      uiText("Anordnen"),
+      uiText("ebene stapeln über unter reihenfolge"),
       write || selected || unlocked,
     );
   add(
     "replace",
-    "Suchen und Ersetzen",
-    "Bearbeiten",
-    "text umbenennen ersetzen",
+    uiText("Suchen und Ersetzen"),
+    uiText("Bearbeiten"),
+    uiText("text umbenennen ersetzen"),
     write,
   );
   add(
     "fit-text",
-    "Höhe an Text anpassen",
-    "Bearbeiten",
-    "textgröße automatisch inhalt",
+    uiText("Höhe an Text anpassen"),
+    uiText("Bearbeiten"),
+    uiText("textgröße automatisch inhalt"),
     write ||
       selected ||
       (!selection.some(canStyleText)
-        ? "Texttragende Notizen oder Formen auswählen."
+        ? uiText("Texttragende Notizen oder Formen auswählen.")
         : undefined) ||
       (selection.filter(canStyleText).every(editable)
         ? undefined
-        : "Ein betroffenes Textelement ist gesperrt."),
+        : uiText("Ein betroffenes Textelement ist gesperrt.")),
   );
   add(
     "text",
-    "Text bearbeiten",
-    "Bearbeiten",
-    "beschriftung titel bildbeschreibung",
+    uiText("Text bearbeiten"),
+    uiText("Bearbeiten"),
+    uiText("beschriftung titel bildbeschreibung"),
     write ||
       one ||
       unlocked ||
       (active?.type === "pen"
-        ? "Freihand hat keine Textbeschriftung."
+        ? uiText("Freihand hat keine Textbeschriftung.")
         : undefined),
   );
   add(
     "link",
-    "Link am Element",
-    "Bearbeiten",
-    "url webadresse verlinken öffnen",
+    uiText("Link am Element"),
+    uiText("Bearbeiten"),
+    uiText("url webadresse verlinken öffnen"),
     one || (!active?.link ? write || unlocked : undefined),
   );
   add(
     "lock-all",
-    "Vollständig sperren",
-    "Bearbeiten",
-    "sperre schützen fixieren",
+    uiText("Vollständig sperren"),
+    uiText("Bearbeiten"),
+    uiText("sperre schützen fixieren"),
     write || selected,
   );
   add(
     "lock-position",
-    "Nur Verschieben erlauben",
-    "Bearbeiten",
-    "sperre inhalt schützen",
+    uiText("Nur Verschieben erlauben"),
+    uiText("Bearbeiten"),
+    uiText("sperre inhalt schützen"),
     write || selected,
   );
   add(
     "unlock",
-    "Auswahl entsperren",
-    "Bearbeiten",
-    "sperre lösen freigeben",
+    uiText("Auswahl entsperren"),
+    uiText("Bearbeiten"),
+    uiText("sperre lösen freigeben"),
     write || selected,
   );
   add(
     "notes",
-    "Notizen aus Text",
-    "Werkzeuge",
-    "import liste tabelle einfügen csv tsv datei excel",
+    uiText("Notizen aus Text"),
+    uiText("Werkzeuge"),
+    uiText("import liste tabelle einfügen csv tsv datei excel"),
     write,
   );
   const tools = [
-    ["select", "Auswahlwerkzeug", "markieren", "V"],
-    ["hand", "Board verschieben", "hand bewegen schwenken", "H"],
-    ["note", "Notizzettel zeichnen", "sticky idee", "N"],
-    ["text", "Textfeld zeichnen", "beschriften schreiben", ""],
-    ["shape", "Ellipse zeichnen", "kreis form", ""],
-    ["box", "Rechteck zeichnen", "quadrat form", ""],
-    ["diamond", "Raute zeichnen", "diagramm form", ""],
-    ["pen", "Freihand zeichnen", "stift malen", "P"],
-    ["eraser", "Strichradierer", "radieren freihand entfernen", "E"],
-    ["line", "Linie zeichnen", "verbindung diagramm", ""],
-    ["arrow", "Pfeil zeichnen", "verbindung diagramm", ""],
-    ["frame", "Rahmen zeichnen", "folie bereich", "F"],
+    ["select", uiText("Auswahlwerkzeug"), "markieren", "V"],
+    ["hand", uiText("Board verschieben"), uiText("hand bewegen schwenken"), "H"],
+    ["note", uiText("Notizzettel zeichnen"), uiText("sticky idee"), "N"],
+    ["text", uiText("Textfeld zeichnen"), uiText("beschriften schreiben"), ""],
+    ["shape", uiText("Ellipse zeichnen"), uiText("kreis form"), ""],
+    ["box", uiText("Rechteck zeichnen"), uiText("quadrat form"), ""],
+    ["diamond", uiText("Raute zeichnen"), uiText("diagramm form"), ""],
+    ["pen", uiText("Freihand zeichnen"), uiText("stift malen"), "P"],
+    ["eraser", uiText("Strichradierer"), uiText("radieren freihand entfernen"), "E"],
+    ["line", uiText("Linie zeichnen"), uiText("verbindung diagramm"), ""],
+    ["arrow", uiText("Pfeil zeichnen"), uiText("verbindung diagramm"), ""],
+    ["frame", uiText("Rahmen zeichnen"), uiText("folie bereich"), "F"],
   ];
   for (const [id, title, words, shortcut] of tools)
     add(
       `tool:${id}`,
       title,
-      "Werkzeuge",
+      uiText("Werkzeuge"),
       words,
       ["select", "hand"].includes(id) ? undefined : write,
       shortcut || undefined,

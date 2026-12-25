@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import { CloudUpload, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { api } from "./api";
@@ -33,7 +34,7 @@ type View = {
   status: Status;
 };
 const when = (time: number | null) =>
-  time ? new Date(time).toLocaleString("de-DE") : "noch nie";
+  time ? new Date(time).toLocaleString(uiLocale()) : uiText("noch nie");
 
 export function OffsiteBackup() {
   const [view, setView] = useState<View>();
@@ -69,9 +70,9 @@ export function OffsiteBackup() {
     return (
       <section className="admin-settings">
         <h1>
-          <CloudUpload size={26} /> Externe Sicherung
+          <CloudUpload size={26} /> {uiText("Externe Sicherung")}
         </h1>
-        <p role="status">{error || "Wird geladen …"}</p>
+        <p role="status">{error || uiText("Wird geladen …")}</p>
       </section>
     );
   const dirty =
@@ -94,20 +95,14 @@ export function OffsiteBackup() {
   return (
     <section className="admin-settings offsite-backup">
       <h1>
-        <CloudUpload size={26} /> Externe Sicherung
+        <CloudUpload size={26} /> {uiText("Externe Sicherung")}
       </h1>
       <p>
-        Überträgt jede neue automatische Sicherung zusätzlich in einen
-        S3-kompatiblen Speicher (zum Beispiel Hetzner Object Storage, IONOS,
-        Backblaze B2, Wasabi, MinIO oder AWS). Datenbank und Dateien werden vor
-        der Übertragung mit dem Einrichtungsschlüssel dieser Instanz
-        verschlüsselt.
+        {uiText("Überträgt jede neue automatische Sicherung zusätzlich in einen S3-kompatiblen Speicher (zum Beispiel Hetzner Object Storage, IONOS, Backblaze B2, Wasabi, MinIO oder AWS). Datenbank und Dateien werden vor der Übertragung mit dem Einrichtungsschlüssel dieser Instanz verschlüsselt.")}
       </p>
       {!view.available && (
         <p className="library-notice" role="status">
-          Diese Instanz hat keinen automatischen Sicherungsdienst. Die
-          Einstellungen lassen sich speichern, übertragen wird erst mit dem
-          Dienst „backup“ der Compose-Vorlage.
+          {uiText("Diese Instanz hat keinen automatischen Sicherungsdienst. Die Einstellungen lassen sich speichern, übertragen wird erst mit dem Dienst „backup“ der Compose-Vorlage.")}
         </p>
       )}
       <article
@@ -121,30 +116,29 @@ export function OffsiteBackup() {
             <CheckCircle2 size={20} aria-hidden="true" />
           )}{" "}
           {!status.enabled
-            ? "Ausgeschaltet"
+            ? uiText("Ausgeschaltet")
             : status.problem
               ? status.error
-                ? "Letzte Übertragung fehlgeschlagen"
-                : "Übertragung überfällig"
-              : "Aktuell"}
+                ? uiText("Letzte Übertragung fehlgeschlagen")
+                : uiText("Übertragung überfällig")
+              : uiText("Aktuell")}
         </h2>
         {status.error && <p className="error">{status.error}</p>}
         <p>
-          Letzte erfolgreiche Übertragung: {when(status.lastSuccess)}
+          {uiText("Letzte erfolgreiche Übertragung:")} {when(status.lastSuccess)}
           {status.newest &&
-            ` · neueste Sicherung ${status.newest.name} (${fileSize(status.newest.bytes)})`}
-          {status.uploads ? ` · ${status.uploads} im Speicher` : ""}
+            uiText(" · neueste Sicherung {0} ({1})", status.newest.name, fileSize(status.newest.bytes))}
+          {status.uploads ? uiText(" · {0} im Speicher", status.uploads) : ""}
         </p>
         <p className="muted">
-          Neue Sicherungen werden innerhalb von zehn Minuten übertragen. Bei
-          Problemen erhalten alle Admins eine Mail.
+          {uiText("Neue Sicherungen werden innerhalb von zehn Minuten übertragen. Bei Problemen erhalten alle Admins eine Mail.")}
         </p>
       </article>
       <form
         className="settings-card"
         onSubmit={(e) => {
           e.preventDefault();
-          void action("Speichere …", async () => {
+          void action(uiText("Speichere …"), async () => {
             const next = await api<View>("/admin/offsite", "PUT", {
               ...form,
               keepDays: Number(form.keepDays),
@@ -156,7 +150,7 @@ export function OffsiteBackup() {
             setForm(next.config);
             setSecret("");
             setClearSecret(false);
-            setMessage("Gespeichert.");
+            setMessage(uiText("Gespeichert."));
           });
         }}
       >
@@ -166,20 +160,20 @@ export function OffsiteBackup() {
             checked={form.enabled}
             onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
           />{" "}
-          Externe Sicherung aktiv
+          {uiText("Externe Sicherung aktiv")}
         </label>
         <div className="settings-grid">
           {field(
             "endpoint",
-            "Endpunkt",
-            "z. B. fsn1.your-objectstorage.com – https:// wird ergänzt",
+            uiText("Endpunkt"),
+            uiText("z. B. fsn1.your-objectstorage.com – https:// wird ergänzt"),
           )}
-          {field("region", "Region", "z. B. fsn1, eu-central-1 oder auto")}
+          {field("region", "Region", uiText("z. B. fsn1, eu-central-1 oder auto"))}
           {field("bucket", "Bucket")}
-          {field("prefix", "Pfad im Bucket", "z. B. wibo/ – leer für Wurzel")}
+          {field("prefix", uiText("Pfad im Bucket"), uiText("z. B. wibo/ – leer für Wurzel"))}
           {field("accessKeyId", "Access Key ID")}
           <label>
-            Secret Access Key
+            {uiText("Secret Access Key")}
             <input
               type="password"
               autoComplete="new-password"
@@ -187,14 +181,14 @@ export function OffsiteBackup() {
               disabled={clearSecret}
               placeholder={
                 view.hasSecret
-                  ? "Gespeichert · leer lassen zum Beibehalten"
-                  : "Secret Access Key"
+                  ? uiText("Gespeichert · leer lassen zum Beibehalten")
+                  : uiText("Secret Access Key")
               }
               onChange={(e) => setSecret(e.target.value)}
             />
           </label>
           <label>
-            Aufbewahrung im Speicher (Tage)
+            {uiText("Aufbewahrung im Speicher (Tage)")}
             <input
               type="number"
               min={1}
@@ -212,8 +206,7 @@ export function OffsiteBackup() {
             checked={form.pathStyle}
             onChange={(e) => setForm({ ...form, pathStyle: e.target.checked })}
           />{" "}
-          Pfadstil-Adressen (für MinIO und viele kleinere Anbieter nötig;
-          Hetzner und AWS funktionieren mit beidem)
+          {uiText("Pfadstil-Adressen (für MinIO und viele kleinere Anbieter nötig; Hetzner und AWS funktionieren mit beidem)")}
         </label>
         <label className="check-label">
           <input
@@ -225,20 +218,15 @@ export function OffsiteBackup() {
               if (e.target.checked) setSecret("");
             }}
           />{" "}
-          Gespeicherten Secret Access Key entfernen
+          {uiText("Gespeicherten Secret Access Key entfernen")}
         </label>
         {form.endpoint.startsWith("http://") && (
           <p className="library-notice">
-            Ohne HTTPS sind Verbindungsdaten im Netz lesbar. Die Sicherungen
-            selbst bleiben verschlüsselt.
+            {uiText("Ohne HTTPS sind Verbindungsdaten im Netz lesbar. Die Sicherungen selbst bleiben verschlüsselt.")}
           </p>
         )}
         <p className="muted">
-          Wichtig: Ohne den Einrichtungsschlüssel (WIBO_SETUP_KEY) lassen sich
-          die externen Sicherungen nicht entschlüsseln. Ihn getrennt vom Server
-          aufbewahren. Der Zugang braucht Lese-, Schreib-, Listen- und
-          Löschrechte für den Bucket; ältere Sicherungen werden nach der
-          Aufbewahrungszeit entfernt, die neueste bleibt immer erhalten.
+          {uiText("Wichtig: Ohne den Einrichtungsschlüssel (WIBO_SETUP_KEY) lassen sich die externen Sicherungen nicht entschlüsseln. Ihn getrennt vom Server aufbewahren. Der Zugang braucht Lese-, Schreib-, Listen- und Löschrechte für den Bucket; ältere Sicherungen werden nach der Aufbewahrungszeit entfernt, die neueste bleibt immer erhalten.")}
         </p>
         {error && (
           <p className="error" role="alert">
@@ -248,13 +236,13 @@ export function OffsiteBackup() {
         {message && <p role="status">{message}</p>}
         <div className="system-actions">
           <button type="submit" disabled={!!busy || !dirty}>
-            Speichern
+            {uiText("Speichern")}
           </button>
           <button
             type="button"
             disabled={!!busy}
             onClick={() =>
-              void action("Teste Verbindung …", async () => {
+              void action(uiText("Teste Verbindung …"), async () => {
                 const { enabled, keepDays, ...rest } = form;
                 const result = await api<{ ok: boolean; error?: string }>(
                   "/admin/offsite/test",
@@ -263,13 +251,13 @@ export function OffsiteBackup() {
                 );
                 if (result.ok)
                   setMessage(
-                    "Verbindung erfolgreich: Schreiben, Lesen, Auflisten und Löschen funktionieren.",
+                    uiText("Verbindung erfolgreich: Schreiben, Lesen, Auflisten und Löschen funktionieren."),
                   );
                 else throw new Error(result.error);
               })
             }
           >
-            Verbindung testen
+            {uiText("Verbindung testen")}
           </button>
           <button
             type="button"
@@ -277,7 +265,7 @@ export function OffsiteBackup() {
               !!busy || dirty || !view.config.enabled || !view.available
             }
             onClick={() =>
-              void action("Übertrage …", async () => {
+              void action(uiText("Übertrage …"), async () => {
                 const result = await api<{
                   result: { uploaded: number; removed?: number };
                   status: Status;
@@ -285,13 +273,13 @@ export function OffsiteBackup() {
                 setView({ ...view, status: result.status });
                 setMessage(
                   result.result.uploaded
-                    ? `${result.result.uploaded} Sicherung(en) übertragen.`
-                    : "Alles bereits übertragen.",
+                    ? uiText("{0} Sicherung(en) übertragen.", result.result.uploaded)
+                    : uiText("Alles bereits übertragen."),
                 );
               })
             }
           >
-            Jetzt übertragen
+            {uiText("Jetzt übertragen")}
           </button>
           {busy && <span role="status">{busy}</span>}
         </div>

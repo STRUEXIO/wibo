@@ -1,6 +1,6 @@
 # WiBo · Handbook / Handbuch
 
-English and German instructions for the development preview. Menu labels follow the German interface.
+English and German instructions for the development preview. Choose **English** or **Deutsch** at sign-in. [Getting started](../getting-started.en.md) · [Illustrated workshop handbook](../workspace.en.md)
 
 | English | Deutsch |
 | --- | --- |

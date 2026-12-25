@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 export function imagePreviewSize(width: number | null, height: number | null) {
   if (
     !width ||
@@ -9,7 +10,7 @@ export function imagePreviewSize(width: number | null, height: number | null) {
     width > 4096 ||
     height > 4096
   )
-    throw new Error("Ungültige Bildabmessungen.");
+    throw new Error(uiText("Ungültige Bildabmessungen."));
   const scale = Math.min(1, 160 / Math.max(width, height));
   return {
     width: Math.max(1, Math.round(width * scale)),

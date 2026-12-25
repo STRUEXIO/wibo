@@ -1,3 +1,5 @@
+import { uiText } from "../shared/i18n.mjs";
+import { useLanguage } from "./language";
 import { useState } from "react";
 import { api } from "./api";
 export function PasswordReset({
@@ -7,6 +9,7 @@ export function PasswordReset({
   token: string;
   onBack: () => void;
 }) {
+  const { t, message } = useLanguage();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [done, setDone] = useState(false);
@@ -17,7 +20,7 @@ export function PasswordReset({
         e.preventDefault();
         const data = new FormData(e.currentTarget);
         if (token && data.get("password") !== data.get("confirm")) {
-          setError("Die Passwörter stimmen nicht überein.");
+          setError(uiText("Die Passwörter stimmen nicht überein."));
           return;
         }
         setBusy(true);
@@ -38,19 +41,19 @@ export function PasswordReset({
         }
       }}
     >
-      <h2>{token ? "Neues Passwort" : "Passwort vergessen?"}</h2>
+      <h2>{token ? t("Neues Passwort") : t("Passwort vergessen?")}</h2>
       {done ? (
         <p role="status">
           {token
-            ? "Passwort geändert. Bitte erneut anmelden."
-            : "Falls ein aktives Konto besteht und Mailversand eingerichtet ist, erhältst du einen Link. Bitte auch den Spamordner prüfen."}
+            ? t("Passwort geändert. Bitte erneut anmelden.")
+            : t("Falls ein aktives Konto besteht und Mailversand eingerichtet ist, erhältst du einen Link. Bitte auch den Spamordner prüfen.")}
         </p>
       ) : (
         <>
           {token ? (
             <>
               <label>
-                Neues Passwort
+                {t("Neues Passwort")}
                 <input
                   type="password"
                   name="password"
@@ -61,7 +64,7 @@ export function PasswordReset({
                 />
               </label>
               <label>
-                Passwort wiederholen
+                {t("Passwort wiederholen")}
                 <input
                   type="password"
                   name="confirm"
@@ -74,22 +77,22 @@ export function PasswordReset({
             </>
           ) : (
             <label>
-              E-Mail
+              {t("E-Mail")}
               <input type="email" name="email" autoComplete="email" required />
             </label>
           )}
           <button className="primary" disabled={busy}>
-            {token ? "Passwort speichern" : "Reset-Link anfordern"}
+            {token ? t("Passwort speichern") : t("Reset-Link anfordern")}
           </button>
         </>
       )}
       {error && (
         <p role="alert" className="error">
-          {error}
+          {message(error)}
         </p>
       )}
       <button type="button" disabled={busy} onClick={onBack}>
-        Zur Anmeldung
+        {t("Zur Anmeldung")}
       </button>
     </form>
   );

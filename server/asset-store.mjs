@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import {
   mkdir,
@@ -29,7 +30,7 @@ export async function openAssetStore(directory) {
   for (const dir of [root, objects]) {
     const stat = await lstat(dir);
     if (!stat.isDirectory() || stat.isSymbolicLink())
-      throw Error("Invalid asset directory");
+      throw Error(uiText("Invalid asset directory"));
   }
   const file = (key) => path.join(objects, assetKey(key));
   // Content already present (deduplicated upload): refresh its mtime so the
@@ -115,7 +116,7 @@ export async function openAssetStore(directory) {
           size += chunk.length;
           if (size > limit)
             throw Object.assign(
-              Error("Die Mediendatei ist zu groß (maximal 250 MB)."),
+              Error(uiText("Die Mediendatei ist zu groß (maximal 250 MB).")),
               { status: 413 },
             );
           if (prefix.length < 4096)

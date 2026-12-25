@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 import { z } from "zod";
 const body = z.string().trim().min(1).max(2000);
 const id = z.uuid();
@@ -60,18 +61,18 @@ export function changeComments(state, input, items, now, author, authorKey) {
     )
       return state;
     fail(
-      "Dieser Kommentar wurde bereits gespeichert. Bitte den aktuellen Stand laden.",
+      uiText("Dieser Kommentar wurde bereits gespeichert. Bitte den aktuellen Stand laden."),
     );
   }
   let next;
   if (command.action === "create") {
     if (state.threads.length >= 200)
-      fail("Maximal 200 Diskussionen pro Board.", 422);
+      fail(uiText("Maximal 200 Diskussionen pro Board."), 422);
     const object = command.objectId
       ? items.find((i) => i.id === command.objectId && !i.isDeleted)
       : null;
     if (command.objectId && !object)
-      fail("Das Objekt ist noch nicht gespeichert oder wurde entfernt.");
+      fail(uiText("Das Objekt ist noch nicht gespeichert oder wurde entfernt."));
     const thread = {
       id: command.id,
       objectId: command.objectId,
@@ -98,7 +99,7 @@ export function changeComments(state, input, items, now, author, authorKey) {
       threads: [...state.threads, thread],
     };
   } else {
-    if (!existing) fail("Diskussion nicht gefunden.", 404);
+    if (!existing) fail(uiText("Diskussion nicht gefunden."), 404);
     let thread;
     if (command.action === "reply") {
       const duplicate = existing.messages.find((m) => m.id === command.id);
@@ -110,12 +111,12 @@ export function changeComments(state, input, items, now, author, authorKey) {
           (!duplicate.authorKey || duplicate.authorKey === authorKey)
         )
           return state;
-        fail("Diese Antwort wurde bereits gespeichert.");
+        fail(uiText("Diese Antwort wurde bereits gespeichert."));
       }
       if (existing.resolved)
-        fail("Die Diskussion wurde erledigt. Bitte zuerst wieder öffnen.");
+        fail(uiText("Die Diskussion wurde erledigt. Bitte zuerst wieder öffnen."));
       if (existing.messages.length >= 100)
-        fail("Maximal 100 Beiträge pro Diskussion.", 422);
+        fail(uiText("Maximal 100 Beiträge pro Diskussion."), 422);
       thread = {
         ...existing,
         version: existing.version + 1,
@@ -136,15 +137,15 @@ export function changeComments(state, input, items, now, author, authorKey) {
       };
     } else if (command.action === "edit") {
       const message = existing.messages.find((m) => m.id === command.messageId);
-      if (!message) fail("Beitrag nicht gefunden.", 404);
+      if (!message) fail(uiText("Beitrag nicht gefunden."), 404);
       if (!authorKey || message.authorKey !== authorKey)
         fail(
-          "Nur eigene, eindeutig zugeordnete Beiträge können bearbeitet werden.",
+          uiText("Nur eigene, eindeutig zugeordnete Beiträge können bearbeitet werden."),
           403,
         );
       if (message.version !== command.version)
         fail(
-          "Der Beitrag wurde inzwischen geändert. Bitte den aktuellen Stand prüfen.",
+          uiText("Der Beitrag wurde inzwischen geändert. Bitte den aktuellen Stand prüfen."),
         );
       if (
         message.body === command.body &&
@@ -176,7 +177,7 @@ export function changeComments(state, input, items, now, author, authorKey) {
     } else {
       if (existing.version !== command.version)
         fail(
-          "Die Diskussion wurde inzwischen geändert. Bitte den aktuellen Stand prüfen.",
+          uiText("Die Diskussion wurde inzwischen geändert. Bitte den aktuellen Stand prüfen."),
         );
       thread = {
         ...existing,
@@ -191,6 +192,6 @@ export function changeComments(state, input, items, now, author, authorKey) {
     };
   }
   if (new TextEncoder().encode(JSON.stringify(next)).length > 2000000)
-    fail("Das Kommentarlimit dieses Boards ist erreicht.", 422);
+    fail(uiText("Das Kommentarlimit dieses Boards ist erreicht."), 422);
   return next;
 }

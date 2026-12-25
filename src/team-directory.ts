@@ -1,3 +1,4 @@
+import { uiLocale } from "../shared/i18n.mjs";
 export type TeamRole = "owner" | "editor" | "commenter" | "viewer";
 export type TeamMember = {
   id: string;
@@ -7,9 +8,9 @@ export type TeamMember = {
   disabled: boolean;
   revision: string;
 };
-const compare = new Intl.Collator("de", { numeric: true, sensitivity: "base" });
+const compare = new Intl.Collator(uiLocale(), { numeric: true, sensitivity: "base" });
 const text = (value: string) =>
-  value.normalize("NFC").toLocaleLowerCase("de-DE");
+  value.normalize("NFC").toLocaleLowerCase(uiLocale());
 export function teamMemberResults(
   members: TeamMember[],
   query: string,

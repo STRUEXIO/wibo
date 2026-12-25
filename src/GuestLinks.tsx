@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDownWideNarrow,
@@ -39,7 +40,7 @@ import {
   guestExpiryStatus,
 } from "../shared/invite-status.mjs";
 type Issued = Invite & { token: string };
-const date = (value: number) => new Date(value).toLocaleString("de-DE");
+const date = (value: number) => new Date(value).toLocaleString(uiLocale());
 export function GuestLinks({
   boardId,
   reloadToken,
@@ -214,11 +215,11 @@ export function GuestLinks({
         `${location.origin}/?board=${encodeURIComponent(boardId)}#guest=${encodeURIComponent(current.token)}`,
       );
       if (alive.current)
-        setNotice("Gastlink kopiert. Rechte und Ablauf bleiben unverändert.");
+        setNotice(uiText("Gastlink kopiert. Rechte und Ablauf bleiben unverändert."));
     } catch {
       if (alive.current) {
         setNotice(
-          "Gastlink geöffnet. Bitte im Feld markieren und selbst kopieren.",
+          uiText("Gastlink geöffnet. Bitte im Feld markieren und selbst kopieren."),
         );
         requestAnimationFrame(() => {
           linkInput.current?.focus();
@@ -245,25 +246,25 @@ export function GuestLinks({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <div className="guest-list-toolbar" role="group" aria-label="Freigabeart">
+      <div className="guest-list-toolbar" role="group" aria-label={uiText("Freigabeart")}>
         <button
           aria-pressed={section === "guests"}
           onClick={() => setSection("guests")}
         >
-          Gastlinks
+          {uiText("Gastlinks")}
         </button>
         <button
           aria-pressed={section === "members"}
           onClick={() => setSection("members")}
         >
-          Teamrechte
+          {uiText("Teamrechte")}
         </button>
       </div>
       {section === "members" ? (
         <BoardPermissions boardId={boardId} />
       ) : (
         <>
-          <p>Teile dieses Board samt Dateien per Gastlink – ohne Anmeldung.</p>
+          <p>{uiText("Teile dieses Board samt Dateien per Gastlink – ohne Anmeldung.")}</p>
           {!creating ? (
             <button
               className="primary"
@@ -271,7 +272,7 @@ export function GuestLinks({
               aria-expanded={false}
               onClick={() => setCreating(true)}
             >
-              <Link2 size={17} /> Neuer Gastlink
+              <Link2 size={17} /> {uiText("Neuer Gastlink")}
             </button>
           ) : (
             <form
@@ -293,29 +294,29 @@ export function GuestLinks({
                   form.reset();
                   setCreating(false);
                   setNotice(
-                    "Gastlink erstellt. Jetzt kopieren und gezielt weitergeben.",
+                    uiText("Gastlink erstellt. Jetzt kopieren und gezielt weitergeben."),
                   );
                   await refresh();
                 });
               }}
             >
               <label>
-                Name des Gastlinks
+                {uiText("Name des Gastlinks")}
                 <input
                   autoFocus
                   name="label"
                   required
                   maxLength={100}
-                  placeholder="z. B. Workshop am Freitag"
+                  placeholder={uiText("z. B. Workshop am Freitag")}
                   disabled={busy}
                 />
               </label>
               <label>
-                Zugriff
+                {uiText("Zugriff")}
                 <select name="role" defaultValue="viewer" disabled={busy}>
-                  <option value="viewer">Nur ansehen</option>
-                  <option value="commenter">Ansehen und kommentieren</option>
-                  <option value="editor">Bearbeiten</option>
+                  <option value="viewer">{uiText("Nur ansehen")}</option>
+                  <option value="commenter">{uiText("Ansehen und kommentieren")}</option>
+                  <option value="editor">{uiText("Bearbeiten")}</option>
                 </select>
               </label>
               <GuestDuration
@@ -324,16 +325,13 @@ export function GuestLinks({
                 disabled={busy}
               />
               <small>
-                Kommentieren erlaubt Beiträge ohne Änderungen an Boardinhalten.
-                Bearbeiten erlaubt Änderungen und Datei-Uploads sowie die
-                Steuerung von Workshops. Ein Link ist nicht an eine bestimmte
-                Person gebunden.
+                {uiText("Kommentieren erlaubt Beiträge ohne Änderungen an Boardinhalten. Bearbeiten erlaubt Änderungen und Datei-Uploads sowie die Steuerung von Workshops. Ein Link ist nicht an eine bestimmte Person gebunden.")}
               </small>
               <button
                 className="primary"
                 disabled={busy || loading || rows.length >= 50}
               >
-                <Link2 size={17} /> Gastlink erstellen
+                <Link2 size={17} /> {uiText("Gastlink erstellen")}
               </button>
               <button
                 type="button"
@@ -343,7 +341,7 @@ export function GuestLinks({
                   setError("");
                 }}
               >
-                Abbrechen
+                {uiText("Abbrechen")}
               </button>
             </form>
           )}
@@ -361,10 +359,10 @@ export function GuestLinks({
             <div className="issued-guest-link">
               <strong>{issued.label}</strong>
               <small>
-                {roleName(issued.role)} · Bis {date(issued.expires)}
+                {roleName(issued.role)} {uiText("· Bis")} {date(issued.expires)}
               </small>
               <label>
-                Gastlink
+                {uiText("Gastlink")}
                 <input
                   ref={linkInput}
                   readOnly
@@ -378,16 +376,16 @@ export function GuestLinks({
                   void act(async () => {
                     try {
                       await navigator.clipboard.writeText(link);
-                      setNotice("Gastlink kopiert.");
+                      setNotice(uiText("Gastlink kopiert."));
                     } catch {
                       throw new Error(
-                        "Bitte den Gastlink im Feld markieren und selbst kopieren.",
+                        uiText("Bitte den Gastlink im Feld markieren und selbst kopieren."),
                       );
                     }
                   })
                 }
               >
-                <Copy size={16} /> Link kopieren
+                <Copy size={16} /> {uiText("Link kopieren")}
               </button>
               <form
                 onSubmit={(e) => {
@@ -401,50 +399,48 @@ export function GuestLinks({
                       token: issued.token,
                     });
                     setNotice(
-                      "Einladung für den Versand vorgemerkt. Den Versandstatus findet eure Administration im Mailausgang.",
+                      uiText("Einladung für den Versand vorgemerkt. Den Versandstatus findet eure Administration im Mailausgang."),
                     );
                   });
                 }}
               >
                 <label>
-                  Per Mail einladen
+                  {uiText("Per Mail einladen")}
                   <input
                     name="to"
                     type="email"
                     required
-                    placeholder="name@beispiel.de"
+                    placeholder={uiText("name@beispiel.de")}
                   />
                 </label>
-                <button disabled={busy}>Einladung senden</button>
+                <button disabled={busy}>{uiText("Einladung senden")}</button>
                 <small>
-                  Versendet diesen Gastlink mit den oben angezeigten Rechten.
-                  SMTP muss eingerichtet sein.
+                  {uiText("Versendet diesen Gastlink mit den oben angezeigten Rechten. SMTP muss eingerichtet sein.")}
                 </small>
               </form>
               <p>
-                Du kannst diesen Link später über das Kopiersymbol in der Liste
-                erneut aufrufen. Rechte und Ablauf bleiben dabei unverändert.
+                {uiText("Du kannst diesen Link später über das Kopiersymbol in der Liste erneut aufrufen. Rechte und Ablauf bleiben dabei unverändert.")}
               </p>
             </div>
           )}
           <label className="guest-search">
-            Gastlinks suchen
+            {uiText("Gastlinks suchen")}
             <span>
               <Search size={17} aria-hidden="true" />
               <input
                 ref={searchInput}
                 type="search"
-                aria-label="Gastlinks suchen"
+                aria-label={uiText("Gastlinks suchen")}
                 maxLength={200}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Name des Gastlinks"
+                placeholder={uiText("Name des Gastlinks")}
               />
               {query && (
                 <button
                   type="button"
-                  aria-label="Gastlinksuche leeren"
-                  title="Suche leeren"
+                  aria-label={uiText("Gastlinksuche leeren")}
+                  title={uiText("Suche leeren")}
                   onClick={() => {
                     setQuery("");
                     searchInput.current?.focus();
@@ -457,7 +453,7 @@ export function GuestLinks({
           </label>
           <div className="guest-list-controls">
             <label>
-              Gastlinks anzeigen
+              {uiText("Gastlinks anzeigen")}
               <select
                 value={filter}
                 onChange={(e) => {
@@ -484,21 +480,21 @@ export function GuestLinks({
               </select>
             </label>
             <label>
-              Gastzugriff
+              {uiText("Gastzugriff")}
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value as GuestRole)}
               >
-                <option value="all">Alle Rechte</option>
-                <option value="viewer">Nur ansehen</option>
-                <option value="commenter">Ansehen und kommentieren</option>
-                <option value="editor">Bearbeiten</option>
+                <option value="all">{uiText("Alle Rechte")}</option>
+                <option value="viewer">{uiText("Nur ansehen")}</option>
+                <option value="commenter">{uiText("Ansehen und kommentieren")}</option>
+                <option value="editor">{uiText("Bearbeiten")}</option>
               </select>
             </label>
           </div>
           <div className="guest-list-toolbar">
             <ActionMenu
-              label={`Gastlinksortierung: ${sort === "newest" ? "Neueste zuerst" : sort === "expiry" ? "Ablauf zuerst" : "Name A–Z"}`}
+              label={uiText("Gastlinksortierung: {0}", sort === "newest" ? uiText("Neueste zuerst") : sort === "expiry" ? uiText("Ablauf zuerst") : "Name A–Z")}
               icon={<ArrowDownWideNarrow size={18} />}
               iconOnly
             >
@@ -506,13 +502,13 @@ export function GuestLinks({
                 aria-pressed={sort === "newest"}
                 onClick={() => setSort("newest")}
               >
-                Neueste zuerst
+                {uiText("Neueste zuerst")}
               </button>
               <button
                 aria-pressed={sort === "expiry"}
                 onClick={() => setSort("expiry")}
               >
-                Ablauf zuerst
+                {uiText("Ablauf zuerst")}
               </button>
               <button
                 aria-pressed={sort === "name"}
@@ -523,8 +519,8 @@ export function GuestLinks({
             </ActionMenu>
             <button
               disabled={busy || loading}
-              aria-label="Gastlinks aktualisieren"
-              title="Gastlinks aktualisieren"
+              aria-label={uiText("Gastlinks aktualisieren")}
+              title={uiText("Gastlinks aktualisieren")}
               onClick={() => void act(refresh)}
             >
               <RotateCw size={18} />
@@ -538,19 +534,18 @@ export function GuestLinks({
                   searchInput.current?.focus();
                 }}
               >
-                Gastlinkfilter zurücksetzen
+                {uiText("Gastlinkfilter zurücksetzen")}
               </button>
             )}
           </div>
           <p role="status">
             {loading
-              ? "Gastlinks werden geladen …"
-              : `${Math.min(limit, filtered.length)} / ${filtered.length} angezeigt · ${rows.length} von 50 Links`}
+              ? uiText("Gastlinks werden geladen …")
+              : uiText("{0} / {1} angezeigt · {2} von 50 Links", Math.min(limit, filtered.length), filtered.length, rows.length)}
           </p>
           {rows.length >= 50 && (
             <p>
-              Das Limit ist erreicht. Nicht mehr benötigte Links widerrufen, um
-              Platz freizugeben.
+              {uiText("Das Limit ist erreicht. Nicht mehr benötigte Links widerrufen, um Platz freizugeben.")}
             </p>
           )}
           {(cleanup ||
@@ -564,14 +559,12 @@ export function GuestLinks({
                     setNotice("");
                   }}
                 >
-                  Abgelaufene aufräumen
+                  {uiText("Abgelaufene aufräumen")}
                 </button>
               ) : (
                 <>
                   <p role="status">
-                    {batch.length} von höchstens 50 Links ausgewählt.
-                    Automatische Aktualisierung pausiert während der Auswahl.
-                    Aktualisieren oder Filterwechsel hebt die Auswahl auf.
+                    {batch.length} {uiText("von höchstens 50 Links ausgewählt. Automatische Aktualisierung pausiert während der Auswahl. Aktualisieren oder Filterwechsel hebt die Auswahl auf.")}
                   </p>
                   <div className="actions">
                     <button
@@ -585,20 +578,20 @@ export function GuestLinks({
                         )
                       }
                     >
-                      Angezeigte abgelaufene auswählen
+                      {uiText("Angezeigte abgelaufene auswählen")}
                     </button>
                     <button
                       disabled={busy || loading || !batch.length}
                       onClick={() => setBatch([])}
                     >
-                      Auswahl aufheben
+                      {uiText("Auswahl aufheben")}
                     </button>
                     <button
                       className="primary"
                       disabled={busy || loading || !batch.length}
                       onClick={() => setCleanupReview(true)}
                     >
-                      Auswahl prüfen ({batch.length})
+                      {uiText("Auswahl prüfen (")}{batch.length})
                     </button>
                     <button
                       disabled={busy || loading}
@@ -607,7 +600,7 @@ export function GuestLinks({
                         setBatch([]);
                       }}
                     >
-                      Aufräumen beenden
+                      {uiText("Aufräumen beenden")}
                     </button>
                   </div>
                 </>
@@ -629,7 +622,7 @@ export function GuestLinks({
                         (batch.length >= 50 &&
                           !batch.some((entry) => entry.id === i.id))
                       }
-                      aria-label={`Zum Aufräumen auswählen: ${i.label}`}
+                      aria-label={uiText("Zum Aufräumen auswählen: {0}", i.label)}
                       onChange={(e) =>
                         setBatch((previous) =>
                           e.target.checked
@@ -639,8 +632,8 @@ export function GuestLinks({
                       }
                     />
                     {i.expires > now
-                      ? "Aktiver Link bleibt erhalten"
-                      : "Zum Aufräumen auswählen"}
+                      ? uiText("Aktiver Link bleibt erhalten")
+                      : uiText("Zum Aufräumen auswählen")}
                   </label>
                 )}
                 <div className="guest-link-heading">
@@ -648,49 +641,49 @@ export function GuestLinks({
                   <span>{guestExpiryStatus(i.expires, now)}</span>
                 </div>
                 <small>
-                  {roleName(i.role)} · Bis {date(i.expires)}
+                  {roleName(i.role)} {uiText("· Bis")} {date(i.expires)}
                 </small>
-                {i.created > 0 && <small>Angelegt am {date(i.created)}</small>}
-                {i.createdBy && <small>Angelegt von {i.createdBy}</small>}
+                {i.created > 0 && <small>{uiText("Angelegt am")} {date(i.created)}</small>}
+                {i.createdBy && <small>{uiText("Angelegt von")} {i.createdBy}</small>}
                 {!i.canRetrieve && i.expires > now && (
                   <small>
-                    Älterer Link: zum erneuten Kopieren einmal ersetzen.
+                    {uiText("Älterer Link: zum erneuten Kopieren einmal ersetzen.")}
                   </small>
                 )}
                 <div className="guest-link-actions">
                   <button
                     disabled={busy}
-                    aria-label={`Gastlink umbenennen: ${i.label}`}
-                    title="Gastlink umbenennen"
+                    aria-label={uiText("Gastlink umbenennen: {0}", i.label)}
+                    title={uiText("Gastlink umbenennen")}
                     onClick={() => setRenaming(i)}
                   >
                     <Pencil size={18} />
                   </button>
                   <button
                     disabled={busy || i.expires <= now}
-                    aria-label={`Gastrechte ändern: ${i.label}`}
-                    title="Gastrechte ändern, Link behalten"
+                    aria-label={uiText("Gastrechte ändern: {0}", i.label)}
+                    title={uiText("Gastrechte ändern, Link behalten")}
                     onClick={() => setAccessing(i)}
                   >
                     <ShieldCheck size={18} />
                   </button>
                   <button
                     disabled={busy || i.expires <= now}
-                    aria-label={`Laufzeit ändern: ${i.label}`}
-                    title="Laufzeit ändern, Link behalten"
+                    aria-label={uiText("Laufzeit ändern: {0}", i.label)}
+                    title={uiText("Laufzeit ändern, Link behalten")}
                     onClick={() => setExpiring(i)}
                   >
                     <Clock3 size={18} />
                   </button>
                   <button
                     disabled={busy || !i.canRetrieve || i.expires <= now}
-                    aria-label={`Link kopieren: ${i.label}`}
+                    aria-label={uiText("Link kopieren: {0}", i.label)}
                     title={
                       i.expires <= now
-                        ? "Link abgelaufen"
+                        ? uiText("Link abgelaufen")
                         : !i.canRetrieve
-                          ? "Älteren Link zuerst ersetzen"
-                          : "Link kopieren"
+                          ? uiText("Älteren Link zuerst ersetzen")
+                          : uiText("Link kopieren")
                     }
                     onClick={() => void act(() => retrieve(i))}
                   >
@@ -698,8 +691,8 @@ export function GuestLinks({
                   </button>
                   <button
                     disabled={busy}
-                    aria-label={`Link ersetzen: ${i.label}`}
-                    title="Link ersetzen"
+                    aria-label={uiText("Link ersetzen: {0}", i.label)}
+                    title={uiText("Link ersetzen")}
                     onClick={(e) => {
                       opener.current = e.currentTarget;
                       setEditing(i);
@@ -716,8 +709,8 @@ export function GuestLinks({
                   </button>
                   <button
                     disabled={busy}
-                    aria-label={`Link widerrufen: ${i.label}`}
-                    title="Link widerrufen"
+                    aria-label={uiText("Link widerrufen: {0}", i.label)}
+                    title={uiText("Link widerrufen")}
                     onClick={(e) => {
                       opener.current = e.currentTarget;
                       setEditing(i);
@@ -735,24 +728,19 @@ export function GuestLinks({
           {!loading && !filtered.length && (
             <p>
               {rows.length
-                ? "Keine passenden Gastlinks. Suche oder Filter ändern."
-                : "Noch keine Gastlinks vorhanden."}
+                ? uiText("Keine passenden Gastlinks. Suche oder Filter ändern.")
+                : uiText("Noch keine Gastlinks vorhanden.")}
             </p>
           )}
           {filtered.length > limit && (
             <button onClick={() => setLimit((value) => value + 20)}>
-              Weitere Gastlinks anzeigen
+              {uiText("Weitere Gastlinks anzeigen")}
             </button>
           )}
           <details className="guest-help">
-            <summary>Hinweise zum Gastzugriff</summary>
+            <summary>{uiText("Hinweise zum Gastzugriff")}</summary>
             <p>
-              Jeder mit einem gültigen Gastlink erhält Zugriff auf dieses Board
-              und seine Dateien. Gib den Link gezielt weiter. Andere Teamboards
-              und gespeicherte Stände bleiben ausgeschlossen. Die Liste
-              aktualisiert sich live und alle 15 Sekunden. Ablauf und Widerruf
-              gelten unabhängig von der Anzeige; andere Gastlinks und
-              Teammitgliedschaften bleiben bestehen.
+              {uiText("Jeder mit einem gültigen Gastlink erhält Zugriff auf dieses Board und seine Dateien. Gib den Link gezielt weiter. Andere Teamboards und gespeicherte Stände bleiben ausgeschlossen. Die Liste aktualisiert sich live und alle 15 Sekunden. Ablauf und Widerruf gelten unabhängig von der Anzeige; andere Gastlinks und Teammitgliedschaften bleiben bestehen.")}
             </p>
           </details>
         </>
@@ -775,7 +763,7 @@ export function GuestLinks({
             setIssued(undefined);
             void act(async () => {
               await refresh();
-              setNotice(`${count} abgelaufene Gastlinks wurden widerrufen.`);
+              setNotice(uiText("{0} abgelaufene Gastlinks wurden widerrufen.", count));
             });
           }}
         />
@@ -791,7 +779,7 @@ export function GuestLinks({
             void act(async () => {
               await refresh();
               setNotice(
-                "Gastlink umbenannt. Der bisherige Link bleibt erhalten.",
+                uiText("Gastlink umbenannt. Der bisherige Link bleibt erhalten."),
               );
             });
           }}
@@ -808,7 +796,7 @@ export function GuestLinks({
             void act(async () => {
               await refresh();
               setNotice(
-                "Laufzeit geändert. Der bisherige Link bleibt erhalten.",
+                uiText("Laufzeit geändert. Der bisherige Link bleibt erhalten."),
               );
             });
           }}
@@ -825,7 +813,7 @@ export function GuestLinks({
             void act(async () => {
               await refresh();
               setNotice(
-                "Gastrechte geändert. Der bisherige Link bleibt erhalten.",
+                uiText("Gastrechte geändert. Der bisherige Link bleibt erhalten."),
               );
             });
           }}
@@ -835,7 +823,7 @@ export function GuestLinks({
         <div className="guest-link-dialog">
           <Dialog
             title={
-              mode === "replace" ? "Gastlink ersetzen" : "Gastlink widerrufen?"
+              mode === "replace" ? uiText("Gastlink ersetzen") : uiText("Gastlink widerrufen?")
             }
             busy={busy}
             onClose={close}
@@ -843,7 +831,7 @@ export function GuestLinks({
             <p>
               <strong>{editing.label}</strong>
               <br />
-              {roleName(editing.role)} · Bis {date(editing.expires)}
+              {roleName(editing.role)} {uiText("· Bis")} {date(editing.expires)}
             </p>
             {error && (
               <p className="error" role="alert">
@@ -853,8 +841,7 @@ export function GuestLinks({
             {stale && (
               <div className="error" role="alert">
                 <p>
-                  Dieser Gastlink wurde geändert oder widerrufen. Dein Entwurf
-                  wurde nicht gespeichert.
+                  {uiText("Dieser Gastlink wurde geändert oder widerrufen. Dein Entwurf wurde nicht gespeichert.")}
                 </p>
                 <button
                   disabled={busy}
@@ -864,7 +851,7 @@ export function GuestLinks({
                         current = next.find((i) => i.id === editing.id);
                       if (!current) {
                         close();
-                        setNotice("Der Gastlink besteht nicht mehr.");
+                        setNotice(uiText("Der Gastlink besteht nicht mehr."));
                         return;
                       }
                       setEditing(current);
@@ -875,7 +862,7 @@ export function GuestLinks({
                     })
                   }
                 >
-                  Aktuellen Stand laden
+                  {uiText("Aktuellen Stand laden")}
                 </button>
               </div>
             )}
@@ -899,14 +886,14 @@ export function GuestLinks({
                     setQuery("");
                     setRoleFilter("all");
                     setNotice(
-                      "Der alte Link ist ungültig. Bitte den neuen Link kopieren und weitergeben.",
+                      uiText("Der alte Link ist ungültig. Bitte den neuen Link kopieren und weitergeben."),
                     );
                     await refresh();
                   });
                 }}
               >
                 <label>
-                  Name des neuen Gastlinks
+                  {uiText("Name des neuen Gastlinks")}
                   <input
                     value={label}
                     onChange={(e) => setLabel(e.target.value)}
@@ -916,28 +903,26 @@ export function GuestLinks({
                   />
                 </label>
                 <label>
-                  Neuer Zugriff
+                  {uiText("Neuer Zugriff")}
                   <select
                     value={role}
                     onChange={(e) => setRole(e.target.value as Invite["role"])}
                     disabled={busy || confirm || stale}
                   >
-                    <option value="viewer">Nur ansehen</option>
-                    <option value="commenter">Ansehen und kommentieren</option>
-                    <option value="editor">Bearbeiten</option>
+                    <option value="viewer">{uiText("Nur ansehen")}</option>
+                    <option value="commenter">{uiText("Ansehen und kommentieren")}</option>
+                    <option value="editor">{uiText("Bearbeiten")}</option>
                   </select>
                 </label>
                 <GuestDuration
                   key={`${editing.id}:${editing.revision}`}
-                  label="Neue Gültigkeit"
+                  label={uiText("Neue Gültigkeit")}
                   hours={hours}
                   onChange={setHours}
                   disabled={busy || confirm || stale}
                 />
                 <p>
-                  Der bisherige Link verliert sofort seine Gültigkeit. Gäste
-                  müssen den neuen Link erhalten. Die neue Laufzeit beginnt beim
-                  Bestätigen.
+                  {uiText("Der bisherige Link verliert sofort seine Gültigkeit. Gäste müssen den neuen Link erhalten. Die neue Laufzeit beginnt beim Bestätigen.")}
                 </p>
                 {confirm && (
                   <div className="guest-replacement-summary">
@@ -945,9 +930,7 @@ export function GuestLinks({
                       {label} · {roleName(role)} · {guestDurationLabel(hours)}
                     </strong>
                     <p>
-                      Aktive Verbindungen über den alten Link werden getrennt.
-                      Teammitglieder und andere Gastlinks behalten ihre eigenen
-                      Rechte.
+                      {uiText("Aktive Verbindungen über den alten Link werden getrennt. Teammitglieder und andere Gastlinks behalten ihre eigenen Rechte.")}
                     </p>
                   </div>
                 )}
@@ -957,24 +940,21 @@ export function GuestLinks({
                     disabled={busy}
                     onClick={confirm ? () => setConfirm(false) : close}
                   >
-                    {confirm ? "Zurück" : "Abbrechen"}
+                    {confirm ? uiText("Zurück") : uiText("Abbrechen")}
                   </button>
                   <button className="primary" disabled={busy || stale}>
-                    {confirm ? "Link jetzt ersetzen" : "Änderung prüfen"}
+                    {confirm ? uiText("Link jetzt ersetzen") : uiText("Änderung prüfen")}
                   </button>
                 </div>
               </form>
             ) : (
               <>
                 <p>
-                  Dieser Link wird endgültig ungültig und aus der Liste
-                  entfernt. Aktive Gastverbindungen über diesen Link werden
-                  getrennt. Inhalte werden nicht gelöscht; andere Gastlinks und
-                  Teammitgliedschaften bleiben bestehen.
+                  {uiText("Dieser Link wird endgültig ungültig und aus der Liste entfernt. Aktive Gastverbindungen über diesen Link werden getrennt. Inhalte werden nicht gelöscht; andere Gastlinks und Teammitgliedschaften bleiben bestehen.")}
                 </p>
                 <div className="actions">
                   <button disabled={busy} onClick={close}>
-                    Behalten
+                    {uiText("Behalten")}
                   </button>
                   <button
                     className="primary"
@@ -985,12 +965,12 @@ export function GuestLinks({
                           revision: editing.revision,
                         });
                         setEditing(undefined);
-                        setNotice("Gastlink widerrufen.");
+                        setNotice(uiText("Gastlink widerrufen."));
                         await refresh();
                       })
                     }
                   >
-                    Zugang widerrufen
+                    {uiText("Zugang widerrufen")}
                   </button>
                 </div>
               </>

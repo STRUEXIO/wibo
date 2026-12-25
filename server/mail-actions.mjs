@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { z } from "zod";
 import { recordAudit } from "./audit.mjs";
 const address = z
@@ -28,7 +29,7 @@ export function registerMailActions(
   const generic = {
     ok: true,
     message:
-      "Falls ein aktives Konto zu dieser Adresse besteht und Mailversand eingerichtet ist, erhältst du einen Link.",
+      uiText("Falls ein aktives Konto zu dieser Adresse besteht und Mailversand eingerichtet ist, erhältst du einen Link."),
   };
   app.post("/api/password-reset/request", mailLimit, async (req, res) => {
     const { email } = z.object({ email: address }).strict().parse(req.body);
@@ -58,9 +59,9 @@ export function registerMailActions(
         await queue.enqueue(c, {
           kind: "reset",
           recipient: email,
-          actor: "Passwort-Hilfe",
-          subject: "WiBo · Passwort zurücksetzen",
-          text: `Du hast einen Link zum Zurücksetzen deines Passworts angefordert. Er ist 30 Minuten ab Anforderung gültig und nur einmal verwendbar.\n\n${origin}/#reset=${secret}\n\nFalls du das nicht warst, kannst du diese Nachricht ignorieren.`,
+          actor: uiText("Passwort-Hilfe"),
+          subject: uiText("WiBo · Passwort zurücksetzen"),
+          text: uiText("Du hast einen Link zum Zurücksetzen deines Passworts angefordert. Er ist 30 Minuten ab Anforderung gültig und nur einmal verwendbar.\n\n{0}/#reset={1}\n\nFalls du das nicht warst, kannst du diese Nachricht ignorieren.", origin, secret),
           metadata: {
             userId: user.id,
             revision: user.revision,
@@ -93,7 +94,7 @@ export function registerMailActions(
     const invalid = () => {
       throw Object.assign(
         new Error(
-          "Dieser Link ist ungültig oder abgelaufen. Bitte einen neuen anfordern.",
+          uiText("Dieser Link ist ungültig oder abgelaufen. Bitte einen neuen anfordern."),
         ),
         { status: 422 },
       );
@@ -159,7 +160,7 @@ export function registerMailActions(
       ).rows[0];
     if (!row)
       return res.status(403).json({
-        error: "Nur Boardbesitzer dürfen Gastlinks per Mail versenden.",
+        error: uiText("Nur Boardbesitzer dürfen Gastlinks per Mail versenden."),
       });
     const invite = (
       await db.query(
@@ -169,12 +170,12 @@ export function registerMailActions(
     ).rows[0];
     if (!invite)
       return res.status(422).json({
-        error: "Der Gastlink ist nicht mehr gültig. Bitte neu erstellen.",
+        error: uiText("Der Gastlink ist nicht mehr gültig. Bitte neu erstellen."),
       });
     if (!(await mail.read()).smtp.enabled)
       return res
         .status(422)
-        .json({ error: "Mailversand ist noch nicht eingerichtet." });
+        .json({ error: uiText("Mailversand ist noch nicht eingerichtet.") });
     const c = await db.connect();
     let queued;
     try {
@@ -183,8 +184,8 @@ export function registerMailActions(
         kind: "board",
         recipient: input.to,
         actor: user.name,
-        subject: `Einladung: ${row.title}`,
-        text: `${user.name} lädt dich zum Board „${row.title}“ ein.\n\n${origin}/?board=${encodeURIComponent(req.params.id)}#guest=${input.token}\n\nRechte: ${invite.role === "editor" ? "Bearbeiten" : "Ansehen"}. Gültig bis ${new Date(Number(invite.expires)).toISOString()}.\nWer diesen Link erhält, kann diese Freigabe nutzen. Bitte nicht ungewollt weitergeben.`,
+        subject: uiText("Einladung: {0}", row.title),
+        text: uiText("{0} lädt dich zum Board „{1}“ ein.\n\n{2}/?board={3}#guest={4}\n\nRechte: {5}. Gültig bis {6}.\nWer diesen Link erhält, kann diese Freigabe nutzen. Bitte nicht ungewollt weitergeben.", user.name, row.title, origin, encodeURIComponent(req.params.id), input.token, invite.role === "editor" ? uiText("Bearbeiten") : uiText("Ansehen"), new Date(Number(invite.expires)).toISOString()),
         metadata: {
           actorId: user.id,
           boardId: req.params.id,

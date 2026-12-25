@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
@@ -25,7 +26,7 @@ export function registerOrganization(
     if (!req.organizationRole)
       return res
         .status(403)
-        .json({ error: "Kein Zugriff auf diesen Arbeitsbereich." });
+        .json({ error: uiText("Kein Zugriff auf diesen Arbeitsbereich.") });
     res.setHeader("Cache-Control", "no-store");
     next();
   };
@@ -34,7 +35,7 @@ export function registerOrganization(
       ? next()
       : res.status(403).json({
           error:
-            "Nur Bearbeiter und Besitzer dürfen Projekte und Boardzuordnungen ändern.",
+            uiText("Nur Bearbeiter und Besitzer dürfen Projekte und Boardzuordnungen ändern."),
         });
   app.get("/api/teams/:team/projects", needUser, access, async (req, res) => {
     res.json(
@@ -53,7 +54,7 @@ export function registerOrganization(
     if (!parsed.success)
       return res.status(400).json({
         error:
-          "Projekt prüfen: Name bis 80 Zeichen, Beschreibung bis 500 Zeichen und eine verfügbare Farbe.",
+          uiText("Projekt prüfen: Name bis 80 Zeichen, Beschreibung bis 500 Zeichen und eine verfügbare Farbe."),
       });
     const input = parsed.data,
       c = await db.connect(),
@@ -71,24 +72,24 @@ export function registerOrganization(
         )
       ).rows;
       const previous = projects.find((p) => p.id === id);
-      if (updating && !previous) fail("Projekt nicht gefunden.", 404);
+      if (updating && !previous) fail(uiText("Projekt nicht gefunden."), 404);
       if (updating && previous.revision !== input.revision)
         fail(
-          "Das Projekt wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+          uiText("Das Projekt wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           409,
           id,
         );
       if (!updating && projects.length >= 100)
-        fail("Maximal 100 Projekte pro Team.", 422);
+        fail(uiText("Maximal 100 Projekte pro Team."), 422);
       if (
         projects.some(
           (p) =>
             p.id !== id &&
-            p.title.toLocaleLowerCase("de-DE") ===
-              input.title.toLocaleLowerCase("de-DE"),
+            p.title.toLocaleLowerCase(uiLocale()) ===
+              input.title.toLocaleLowerCase(uiLocale()),
         )
       )
-        fail("Ein Projekt mit diesem Namen existiert bereits.");
+        fail(uiText("Ein Projekt mit diesem Namen existiert bereits."));
       const revision = updating ? previous.revision + 1 : 0;
       if (updating)
         await c.query(
@@ -149,7 +150,7 @@ export function registerOrganization(
       if (!parsed.success)
         return res
           .status(400)
-          .json({ error: "Board-Titel und Projektzuordnung prüfen." });
+          .json({ error: uiText("Board-Titel und Projektzuordnung prüfen.") });
       const input = parsed.data,
         c = await db.connect();
       let result;
@@ -166,17 +167,17 @@ export function registerOrganization(
             c,
           ))
         )
-          fail("Keine Bearbeitungsrechte für dieses Board.", 403);
+          fail(uiText("Keine Bearbeitungsrechte für dieses Board."), 403);
         const board = (
           await c.query(
             "SELECT id,title,project_id,metadata_version FROM boards WHERE id=$1 AND team_id=$2 FOR UPDATE",
             [req.params.board, req.params.team],
           )
         ).rows[0];
-        if (!board) fail("Board nicht gefunden.", 404);
+        if (!board) fail(uiText("Board nicht gefunden."), 404);
         if (board.metadata_version !== input.revision)
           fail(
-            "Das Board wurde inzwischen umbenannt oder verschoben. Bitte den aktuellen Stand laden.",
+            uiText("Das Board wurde inzwischen umbenannt oder verschoben. Bitte den aktuellen Stand laden."),
             409,
             board.id,
           );
@@ -189,7 +190,7 @@ export function registerOrganization(
             )
           ).rows.length
         )
-          fail("Das Projekt gehört nicht zu diesem Team.", 422);
+          fail(uiText("Das Projekt gehört nicht zu diesem Team."), 422);
         const revision = board.metadata_version + 1,
           updated = Date.now();
         await c.query(
@@ -228,7 +229,7 @@ export function registerOrganization(
         .strict()
         .safeParse(req.body);
       if (!parsed.success)
-        return res.status(400).json({ error: "Favoritenstatus prüfen." });
+        return res.status(400).json({ error: uiText("Favoritenstatus prüfen.") });
       const board = (
         await db.query("SELECT id FROM boards WHERE id=$1 AND team_id=$2", [
           req.params.board,
@@ -236,11 +237,11 @@ export function registerOrganization(
         ])
       ).rows[0];
       if (!board)
-        return res.status(404).json({ error: "Board nicht gefunden." });
+        return res.status(404).json({ error: uiText("Board nicht gefunden.") });
       if (!(await memberBoardRole(req, board.id, req.params.team)))
         return res
           .status(403)
-          .json({ error: "Kein Zugriff auf dieses Board." });
+          .json({ error: uiText("Kein Zugriff auf dieses Board.") });
       if (parsed.data.favorite)
         await db.query(
           "INSERT INTO board_favorites (board_id,user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING",

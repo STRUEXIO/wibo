@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
@@ -216,7 +217,7 @@ export function Presenter({
     : undefined;
   const dialogOpen = navigatorOpen || timerOpen || inviteOpen;
   const chrome = useIdle(CHROME_IDLE_MS, !dialogOpen);
-  const beamer = useBeamerWindow("WiBo · Leinwand", (e) => handleKey(e));
+  const beamer = useBeamerWindow(uiText("WiBo · Leinwand"), (e) => handleKey(e));
   const presenterView = beamer.isOpen;
 
   useEffect(() => {
@@ -352,7 +353,7 @@ export function Presenter({
       }
     } catch {
       setError(
-        "Vollbild ist in diesem Browser nicht verfügbar. Die Präsentation bleibt im Fenster bedienbar.",
+        uiText("Vollbild ist in diesem Browser nicht verfügbar. Die Präsentation bleibt im Fenster bedienbar."),
       );
     }
   }
@@ -524,27 +525,27 @@ export function Presenter({
       </div>
     ) : null;
   const qrOverlay = stageQr ? (
-    <div className="stage-qr" aria-label="QR-Code zum Mitverfolgen">
+    <div className="stage-qr" aria-label={uiText("QR-Code zum Mitverfolgen")}>
       <Suspense fallback={null}>
         <QrSvg
           text={stageQr}
-          label="QR-Code zum Mitverfolgen der Präsentation"
+          label={uiText("QR-Code zum Mitverfolgen der Präsentation")}
         />
       </Suspense>
-      <p>Scannen und mitverfolgen</p>
+      <p>{uiText("Scannen und mitverfolgen")}</p>
     </div>
   ) : null;
   const status = (
     <>
       {free && (
         <p className="stage-status" role="status">
-          Freie Ansicht · Mausrad zoomt, Ziehen verschiebt · <kbd>0</kbd> oder{" "}
-          <kbd>Esc</kbd> zurück zur Folie
+          {uiText("Freie Ansicht · Mausrad zoomt, Ziehen verschiebt ·")} <kbd>0</kbd> {uiText("oder")}{" "}
+          <kbd>Esc</kbd> {uiText("zurück zur Folie")}
         </p>
       )}
       {jump && (
         <p className="slide-jump" role="status">
-          Gehe zu Folie <strong>{jump}</strong> · Enter
+          {uiText("Gehe zu Folie")} <strong>{jump}</strong> · Enter
         </p>
       )}
     </>
@@ -560,7 +561,7 @@ export function Presenter({
       blank={blank}
       media
       label={
-        frame ? `Rahmen ${index + 1}: ${frame.text || "Ohne Titel"}` : undefined
+        frame ? uiText("Rahmen {0}: {1}", index + 1, frame.text || uiText("Ohne Titel")) : undefined
       }
       overlay={
         <>
@@ -570,8 +571,7 @@ export function Presenter({
       }
       empty={
         <p role="status">
-          Es sind keine Rahmen mehr vorhanden. Beende die Präsentation, um zum
-          Board zurückzukehren.
+          {uiText("Es sind keine Rahmen mehr vorhanden. Beende die Präsentation, um zum Board zurückzukehren.")}
         </p>
       }
     />
@@ -579,18 +579,18 @@ export function Presenter({
   const header = (
     <header className="presentation-header">
       <div>
-        <small>{presenterView ? "REFERENTENANSICHT" : "PRÄSENTATION"}</small>
-        <strong>{frame?.text || "Rahmen"}</strong>
+        <small>{presenterView ? "REFERENTENANSICHT" : uiText("PRÄSENTATION")}</small>
+        <strong>{frame?.text || uiText("Rahmen")}</strong>
       </div>
       <label className="presentation-transition">
-        <span>Übergang</span>
+        <span>{uiText("Übergang")}</span>
         <select
           value={transitions.transition}
           onChange={(e) => transitions.choose(e.target.value)}
           title={
             transitions.reducedMotion && transitions.transition === "glide"
-              ? "Dein System wünscht reduzierte Bewegung – es wird überblendet."
-              : "Wie zwischen den Rahmen gewechselt wird"
+              ? uiText("Dein System wünscht reduzierte Bewegung – es wird überblendet.")
+              : uiText("Wie zwischen den Rahmen gewechselt wird")
           }
         >
           {TRANSITION_MODES.map((m) => (
@@ -602,24 +602,24 @@ export function Presenter({
       </label>
       <button
         aria-pressed={laserOn}
-        aria-label="Laserpointer"
-        title="Laserpointer (Taste L gedrückt halten)"
+        aria-label={uiText("Laserpointer")}
+        title={uiText("Laserpointer (Taste L gedrückt halten)")}
         onClick={() => setLaserOn((v) => !v)}
       >
         <PointerIcon size={20} />
       </button>
       <button
         aria-pressed={blank === "black"}
-        aria-label="Bild ausblenden"
-        title="Leinwand schwarz (B) – weiß mit W"
+        aria-label={uiText("Bild ausblenden")}
+        title={uiText("Leinwand schwarz (B) – weiß mit W")}
         onClick={() => setBlank((b) => (b ? null : "black"))}
       >
         <MonitorOff size={20} />
       </button>
       <button
         aria-pressed={showProgress}
-        aria-label="Fortschritt anzeigen"
-        title="Foliennummer und Fortschritt auf der Leinwand zeigen"
+        aria-label={uiText("Fortschritt anzeigen")}
+        title={uiText("Foliennummer und Fortschritt auf der Leinwand zeigen")}
         onClick={() =>
           setShowProgress((v) => {
             store(PROGRESS_STORAGE_KEY, v ? "off" : "on");
@@ -633,13 +633,13 @@ export function Presenter({
         aria-pressed={presenterView}
         aria-label={
           presenterView
-            ? "Leinwand-Fenster schließen"
-            : "Auf zweitem Bildschirm zeigen"
+            ? uiText("Leinwand-Fenster schließen")
+            : uiText("Auf zweitem Bildschirm zeigen")
         }
         title={
           presenterView
-            ? "Leinwand-Fenster schließen"
-            : "Öffnet ein Fenster nur mit der Folie für Beamer oder Bildschirmfreigabe"
+            ? uiText("Leinwand-Fenster schließen")
+            : uiText("Öffnet ein Fenster nur mit der Folie für Beamer oder Bildschirmfreigabe")
         }
         onClick={() => (presenterView ? beamer.close() : beamer.open())}
       >
@@ -647,8 +647,8 @@ export function Presenter({
       </button>
       <button
         aria-haspopup="dialog"
-        aria-label="Zuschauer einladen"
-        title="QR-Code und Link zum Mitverfolgen auf eigenen Geräten"
+        aria-label={uiText("Zuschauer einladen")}
+        title={uiText("QR-Code und Link zum Mitverfolgen auf eigenen Geräten")}
         onClick={() => setInviteOpen(true)}
       >
         <QrCode size={20} />
@@ -661,23 +661,23 @@ export function Presenter({
       />
       <button
         disabled={!frame}
-        aria-label="Aktuellen Rahmen auf dem Board öffnen"
-        title="Aktuellen Rahmen auf dem Board öffnen und Präsentation beenden"
+        aria-label={uiText("Aktuellen Rahmen auf dem Board öffnen")}
+        title={uiText("Aktuellen Rahmen auf dem Board öffnen und Präsentation beenden")}
         onClick={() => close(frame?.id)}
       >
         <LocateFixed size={20} />
       </button>
       <button
-        aria-label={full ? "Vollbild verlassen" : "Vollbild anzeigen"}
-        title={full ? "Vollbild verlassen (F)" : "Vollbild anzeigen (F)"}
+        aria-label={full ? uiText("Vollbild verlassen") : uiText("Vollbild anzeigen")}
+        title={full ? uiText("Vollbild verlassen (F)") : uiText("Vollbild anzeigen (F)")}
         onClick={() => void toggleFull()}
       >
         {full ? <Minimize size={20} /> : <Maximize size={20} />}
       </button>
       <button
         ref={exitButton}
-        aria-label="Präsentation beenden"
-        title="Präsentation beenden (Esc)"
+        aria-label={uiText("Präsentation beenden")}
+        title={uiText("Präsentation beenden (Esc)")}
         onClick={() => close()}
       >
         <X size={22} />
@@ -688,7 +688,7 @@ export function Presenter({
     <footer className="presentation-controls">
       {reactionControls}
       <button
-        aria-label="Vorheriger Rahmen"
+        aria-label={uiText("Vorheriger Rahmen")}
         disabled={index <= 0}
         onClick={() => navigate(-1)}
       >
@@ -703,18 +703,18 @@ export function Presenter({
           disabled={!frame}
           onClick={() => setNavigatorOpen(true)}
         >
-          Abschnitte
+          {uiText("Abschnitte")}
         </button>
       </div>
       <button
-        aria-label="Nächster Rahmen"
+        aria-label={uiText("Nächster Rahmen")}
         disabled={index < 0 || index >= frames.length - 1}
         onClick={() => navigate(1)}
       >
         <ChevronRight size={22} />
       </button>
       <small>
-        Pfeile · Zahl + Enter · B/W Bild aus · L Laser · Mausrad zoomt · Esc
+        {uiText("Pfeile · Zahl + Enter · B/W Bild aus · L Laser · Mausrad zoomt · Esc")}
       </small>
     </footer>
   );
@@ -725,7 +725,7 @@ export function Presenter({
       className={`presentation ${presenterView ? "presenter-view" : "stage-mode"}${chromeHidden ? " chrome-hidden" : ""}${laserActive ? " laser-active" : ""}${free ? " free-view" : ""}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Rahmenpräsentation"
+      aria-label={uiText("Rahmenpräsentation")}
       tabIndex={-1}
       onMouseMove={(e) => {
         // Pointing with the laser must not bring the bars back over the slide.
@@ -775,7 +775,7 @@ export function Presenter({
             <div className="presenter-grid">
               <section
                 className="presenter-current"
-                aria-label="Aktuelle Folie"
+                aria-label={uiText("Aktuelle Folie")}
               >
                 <div
                   className="presentation-stage"
@@ -793,14 +793,14 @@ export function Presenter({
                     media={false}
                     label={
                       frame
-                        ? `Aktuelle Folie ${index + 1}: ${frame.text || "Ohne Titel"}`
+                        ? uiText("Aktuelle Folie {0}: {1}", index + 1, frame.text || uiText("Ohne Titel"))
                         : undefined
                     }
                     overlay={
                       blank ? (
                         <p className="presenter-blank-note" role="status">
-                          Leinwand ist {blank === "black" ? "schwarz" : "weiß"}{" "}
-                          – B/W oder Pfeiltaste zeigt die Folie wieder
+                          {uiText("Leinwand ist")} {blank === "black" ? uiText("schwarz") : uiText("weiß")}{" "}
+                          {uiText("– B/W oder Pfeiltaste zeigt die Folie wieder")}
                         </p>
                       ) : null
                     }
@@ -811,27 +811,27 @@ export function Presenter({
               <aside className="presenter-side">
                 <div className="presenter-clock">
                   <div>
-                    <small>Uhrzeit</small>
+                    <small>{uiText("Uhrzeit")}</small>
                     <strong>
-                      {new Date(now).toLocaleTimeString("de-DE", {
+                      {new Date(now).toLocaleTimeString(uiLocale(), {
                         hour: "2-digit",
                         minute: "2-digit",
                       })}
                     </strong>
                   </div>
                   <div>
-                    <small>Seit Beginn</small>
+                    <small>{uiText("Seit Beginn")}</small>
                     <strong>{formatDuration(now - startedAt.current)}</strong>
                   </div>
                   <button
                     className="presenter-fullscreen"
                     onClick={beamer.fullscreen}
                   >
-                    Leinwand-Vollbild
+                    {uiText("Leinwand-Vollbild")}
                   </button>
                 </div>
-                <section className="presenter-next" aria-label="Nächste Folie">
-                  <small>Als Nächstes</small>
+                <section className="presenter-next" aria-label={uiText("Nächste Folie")}>
+                  <small>{uiText("Als Nächstes")}</small>
                   {nextFrame ? (
                     <SlideStage
                       scene={scene.elements}
@@ -839,24 +839,24 @@ export function Presenter({
                       target={{ kind: "frame", frame: nextFrame }}
                       transition="jump"
                       media={false}
-                      label={`Nächste Folie: ${nextFrame.text || "Ohne Titel"}`}
+                      label={uiText("Nächste Folie: {0}", nextFrame.text || uiText("Ohne Titel"))}
                     />
                   ) : (
-                    <p className="presenter-end">Ende der Präsentation</p>
+                    <p className="presenter-end">{uiText("Ende der Präsentation")}</p>
                   )}
-                  {nextFrame && <strong>{nextFrame.text || "Rahmen"}</strong>}
+                  {nextFrame && <strong>{nextFrame.text || uiText("Rahmen")}</strong>}
                 </section>
-                <section className="presenter-notes" aria-label="Notizen">
+                <section className="presenter-notes" aria-label={uiText("Notizen")}>
                   <small>
-                    Notizen
+                    {uiText("Notizen")}
                     {frame?.frameMinutes
-                      ? ` · ${frame.frameMinutes} Min. geplant`
+                      ? uiText(" · {0} Min. geplant", frame.frameMinutes)
                       : ""}
                     {timing ? ` · ${agendaTimeLabel(timing)}` : ""}
                   </small>
                   <p tabIndex={0}>
                     {frame?.frameDescription ||
-                      "Keine Notizen. Notizen kommen aus der Anleitung des Rahmens in der Rahmenübersicht."}
+                      uiText("Keine Notizen. Notizen kommen aus der Anleitung des Rahmens in der Rahmenübersicht.")}
                   </p>
                 </section>
               </aside>
@@ -879,7 +879,7 @@ export function Presenter({
               {frame && <FrameAgendaInfo frame={frame} />}
               {timing && (
                 <p className="presentation-plan-time">
-                  Persönlicher Zeitplan: {agendaTimeLabel(timing)}
+                  {uiText("Persönlicher Zeitplan:")} {agendaTimeLabel(timing)}
                 </p>
               )}
             </div>
@@ -961,8 +961,7 @@ function BeamerStage({
     >
       {children}
       <p className="beamer-hint" aria-hidden={idle.idle}>
-        Fenster auf den Beamer ziehen · Doppelklick für Vollbild · Steuerung im
-        Hauptfenster
+        {uiText("Fenster auf den Beamer ziehen · Doppelklick für Vollbild · Steuerung im Hauptfenster")}
       </p>
     </div>
   );

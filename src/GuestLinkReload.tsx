@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { api } from "./api";
@@ -64,11 +65,10 @@ export function GuestLinkReload({
   return (
     <div className="guest-link-reload">
       <p>
-        Dein Entwurf bleibt beim Laden erhalten. Prüfe ihn danach erneut gegen
-        den aktuellen Stand.
+        {uiText("Dein Entwurf bleibt beim Laden erhalten. Prüfe ihn danach erneut gegen den aktuellen Stand.")}
       </p>
       <button type="button" disabled={disabled} onClick={() => void reload()}>
-        <RefreshCw size={17} /> Aktuellen Stand laden
+        <RefreshCw size={17} /> {uiText("Aktuellen Stand laden")}
       </button>
       {error && (
         <p className="error" role="alert">

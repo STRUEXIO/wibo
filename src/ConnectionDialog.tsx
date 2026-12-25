@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { ConnectionTarget } from "./ConnectionTarget";
@@ -75,7 +76,7 @@ export default function ConnectionDialog({
   ) as ConnectionValues["points"];
   const metrics = connectionMetrics(displayedPoints, reverse),
     number = (n: number) =>
-      n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+      n.toLocaleString(uiLocale(), { maximumFractionDigits: 2 });
   return (
     <div
       onKeyDown={(e) => e.stopPropagation()}
@@ -83,7 +84,7 @@ export default function ConnectionDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Endpunkte bearbeiten" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Endpunkte bearbeiten")} busy={false} onClose={onClose}>
         <form
           className="geometry-form connection-form"
           onSubmit={(e) => {
@@ -105,20 +106,18 @@ export default function ConnectionDialog({
           }}
         >
           <p>
-            Koordinaten in Boardpunkten. Nur geänderte Werte werden übernommen;
-            erhaltene Anker folgen weiterhin ihren Objekten. Als Ziele stehen
-            Notizen, Texte, Formen und Bilder zur Verfügung.
+            {uiText("Koordinaten in Boardpunkten. Nur geänderte Werte werden übernommen; erhaltene Anker folgen weiterhin ihren Objekten. Als Ziele stehen Notizen, Texte, Formen und Bilder zur Verfügung.")}
           </p>
           <div className="connection-points">
             {([0, 1] as const).map((n) => (
               <fieldset key={n}>
-                <legend>{n === 0 ? "Start" : "Ende"}</legend>
+                <legend>{n === 0 ? "Start" : uiText("Ende")}</legend>
                 <small>
                   {choosing[n]
-                    ? "Neues Ziel im Entwurf"
+                    ? uiText("Neues Ziel im Entwurf")
                     : bound[n]
-                      ? `Anker: ${draft.targets[n]}`
-                      : "Freier Endpunkt"}
+                      ? uiText("Anker: {0}", draft.targets[n])
+                      : uiText("Freier Endpunkt")}
                 </small>
                 <label className="geometry-ratio">
                   <input
@@ -142,8 +141,8 @@ export default function ConnectionDialog({
                       setError("");
                     }}
                   />
-                  {n === 0 ? "Start" : "Ende"}
-                  {bound[n] ? ": Ziel oder Seite ändern" : ": An Objekt binden"}
+                  {n === 0 ? "Start" : uiText("Ende")}
+                  {bound[n] ? uiText(": Ziel oder Seite ändern") : uiText(": An Objekt binden")}
                 </label>
                 {choosing[n] && (
                   <ConnectionTarget
@@ -187,13 +186,13 @@ export default function ConnectionDialog({
                         setError("");
                       }}
                     />
-                    {n === 0 ? "Startanker lösen" : "Endanker lösen"}
+                    {n === 0 ? uiText("Startanker lösen") : uiText("Endanker lösen")}
                   </label>
                 )}
                 <div className="geometry-fields">
                   {(["x", "y"] as const).map((axis) => (
                     <label key={axis}>
-                      {n === 0 ? "Start" : "Ende"} {axis.toUpperCase()}
+                      {n === 0 ? "Start" : uiText("Ende")} {axis.toUpperCase()}
                       <input
                         type="number"
                         step="any"
@@ -223,7 +222,7 @@ export default function ConnectionDialog({
             ))}
           </div>
           <label>
-            Linienführung
+            {uiText("Linienführung")}
             <select
               value={routing}
               onChange={(e) => {
@@ -231,8 +230,8 @@ export default function ConnectionDialog({
                 setError("");
               }}
             >
-              <option value="straight">Gerade</option>
-              <option value="orthogonal">Rechtwinklig</option>
+              <option value="straight">{uiText("Gerade")}</option>
+              <option value="orthogonal">{uiText("Rechtwinklig")}</option>
             </select>
           </label>
           <label className="geometry-ratio">
@@ -244,27 +243,24 @@ export default function ConnectionDialog({
                 setError("");
               }}
             />
-            Richtung umkehren
+            {uiText("Richtung umkehren")}
           </label>
           {reverse && (
             <small>
-              Beim Übernehmen werden Start und Ende einschließlich ihrer Anker
-              getauscht. Beim Pfeil wechselt dadurch die Pfeilspitze die Seite.
+              {uiText("Beim Übernehmen werden Start und Ende einschließlich ihrer Anker getauscht. Beim Pfeil wechselt dadurch die Pfeilspitze die Seite.")}
             </small>
           )}
           {!invalid && (
             <output className="scale-preview" aria-live="polite">
               <strong>
-                Direkter Abstand: {number(metrics.distance)} Boardpunkte
+                {uiText("Direkter Abstand:")} {number(metrics.distance)} {uiText("Boardpunkte")}
               </strong>
               <span>
-                Winkel im Entwurf: {number(metrics.angle)}° · 0° rechts, 90°
-                unten
+                {uiText("Winkel im Entwurf:")} {number(metrics.angle)}{uiText("° · 0° rechts, 90° unten")}
               </span>
               {routing === "orthogonal" && (
                 <small>
-                  Der Abstand misst die direkte Strecke zwischen den Endpunkten,
-                  nicht die Länge der rechtwinkligen Route.
+                  {uiText("Der Abstand misst die direkte Strecke zwischen den Endpunkten, nicht die Länge der rechtwinkligen Route.")}
                 </small>
               )}
             </output>
@@ -272,22 +268,22 @@ export default function ConnectionDialog({
           {(invalid || error) && (
             <p role="alert" className="error">
               {invalidTarget
-                ? "Bitte für jeden zu verbindenden Endpunkt ein vorhandenes Zielobjekt auswählen."
+                ? uiText("Bitte für jeden zu verbindenden Endpunkt ein vorhandenes Zielobjekt auswählen.")
                 : invalidCoordinates
-                  ? "Bitte gültige Endpunktkoordinaten zwischen −1.000.000 und 1.000.000 eingeben."
+                  ? uiText("Bitte gültige Endpunktkoordinaten zwischen −1.000.000 und 1.000.000 eingeben.")
                   : error}
             </p>
           )}
           <div className="actions">
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               type="submit"
               className="primary"
               disabled={invalid || !changed}
             >
-              Übernehmen
+              {uiText("Übernehmen")}
             </button>
           </div>
         </form>

@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import { History, RefreshCw } from "lucide-react";
 import { api } from "./api";
@@ -6,7 +7,7 @@ import type { Scene } from "./model";
 import type { TemplateInfo, TemplateVersion } from "../shared/templates.mjs";
 
 const when = (ms: number) =>
-  new Date(ms).toLocaleString("de-DE", {
+  new Date(ms).toLocaleString(uiLocale(), {
     dateStyle: "medium",
     timeStyle: "short",
   });
@@ -70,7 +71,7 @@ export function TemplateVersions({
             disabled={busy || !boards.length}
             onClick={() => setUpdating(true)}
           >
-            <RefreshCw size={16} aria-hidden="true" /> Aus Board aktualisieren
+            <RefreshCw size={16} aria-hidden="true" /> {uiText("Aus Board aktualisieren")}
           </button>
         )}
         <button
@@ -82,17 +83,17 @@ export function TemplateVersions({
           }}
         >
           <History size={16} aria-hidden="true" />{" "}
-          {open ? "Versionen ausblenden" : "Versionen"}
+          {open ? uiText("Versionen ausblenden") : uiText("Versionen")}
         </button>
       </div>
       {open && (
-        <div className="template-history" aria-label="Versionen der Vorlage">
+        <div className="template-history" aria-label={uiText("Versionen der Vorlage")}>
           {loadError && (
             <p className="error" role="alert">
               {loadError}
             </p>
           )}
-          {!versions && !loadError && <p role="status">Wird geladen …</p>}
+          {!versions && !loadError && <p role="status">{uiText("Wird geladen …")}</p>}
           <ol>
             {versions?.map((v) => (
               <li
@@ -106,14 +107,14 @@ export function TemplateVersions({
                 <div>
                   <strong>
                     Version {v.version}
-                    {v.current ? " (aktuell)" : ""}
+                    {v.current ? uiText(" (aktuell)") : ""}
                   </strong>
                   <small className="muted">
                     {when(v.created)}
                     {v.createdBy ? ` · ${v.createdBy}` : ""} · {v.objectCount}{" "}
-                    Objekte
+                    {uiText("Objekte")}
                     {v.boards
-                      ? ` · ${v.boards} ${v.boards === 1 ? "Board" : "Boards"} daraus erstellt`
+                      ? uiText(" · {0} {1} daraus erstellt", v.boards, v.boards === 1 ? "Board" : "Boards")
                       : ""}
                   </small>
                   {v.note && <span>„{v.note}“</span>}
@@ -131,12 +132,12 @@ export function TemplateVersions({
                       })
                     }
                   >
-                    Ansehen
+                    {uiText("Ansehen")}
                   </button>
                   {editable && !v.current && (
                     <button
                       disabled={busy}
-                      title="Legt den Stand dieser Version als neue aktuelle Version an. Nichts geht verloren."
+                      title={uiText("Legt den Stand dieser Version als neue aktuelle Version an. Nichts geht verloren.")}
                       onClick={() =>
                         void act(async () => {
                           await api(
@@ -150,7 +151,7 @@ export function TemplateVersions({
                         })
                       }
                     >
-                      Wiederherstellen
+                      {uiText("Wiederherstellen")}
                     </button>
                   )}
                 </div>
@@ -158,14 +159,13 @@ export function TemplateVersions({
             ))}
           </ol>
           <small className="muted">
-            Die letzten 20 Versionen bleiben erhalten. Wiederherstellen legt
-            eine neue Version an; bestehende Boards ändern sich nie.
+            {uiText("Die letzten 20 Versionen bleiben erhalten. Wiederherstellen legt eine neue Version an; bestehende Boards ändern sich nie.")}
           </small>
         </div>
       )}
       {updating && (
         <Dialog
-          title="Vorlage aus Board aktualisieren"
+          title={uiText("Vorlage aus Board aktualisieren")}
           busy={busy}
           onClose={() => setUpdating(false)}
         >
@@ -187,13 +187,11 @@ export function TemplateVersions({
             }}
           >
             <p>
-              Der aktuelle Stand des gewählten Boards wird Version{" "}
-              {(template.version ?? 1) + 1} dieser Vorlage. Die bisherige
-              Version bleibt im Verlauf; bereits erstellte Boards bleiben
-              unverändert.
+              {uiText("Der aktuelle Stand des gewählten Boards wird Version")}{" "}
+              {(template.version ?? 1) + 1} {uiText("dieser Vorlage. Die bisherige Version bleibt im Verlauf; bereits erstellte Boards bleiben unverändert.")}
             </p>
             <label>
-              Quellboard
+              {uiText("Quellboard")}
               <select name="boardId" required disabled={busy}>
                 {boards.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -203,13 +201,13 @@ export function TemplateVersions({
               </select>
             </label>
             <label>
-              Was hat sich geändert? (optional)
+              {uiText("Was hat sich geändert? (optional)")}
               <textarea
                 name="note"
                 maxLength={300}
                 rows={3}
                 disabled={busy}
-                placeholder="z. B. Fragen geschärft, Zeitplan angepasst"
+                placeholder={uiText("z. B. Fragen geschärft, Zeitplan angepasst")}
               />
             </label>
             {error && (
@@ -223,10 +221,10 @@ export function TemplateVersions({
                 disabled={busy}
                 onClick={() => setUpdating(false)}
               >
-                Abbrechen
+                {uiText("Abbrechen")}
               </button>
               <button className="primary" disabled={busy}>
-                {busy ? "Wird gespeichert …" : "Neue Version speichern"}
+                {busy ? uiText("Wird gespeichert …") : uiText("Neue Version speichern")}
               </button>
             </div>
           </form>

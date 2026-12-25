@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { Item } from "./model";
 import { renderBox } from "./geometry";
 import type { SharedView } from "../shared/workshop.mjs";
@@ -79,12 +80,11 @@ export function Participants({
       onPaste={(e) => e.stopPropagation()}
     >
       <p>
-        Gerade in diesem Board. Jeder geöffnete Tab erscheint als eigene
-        Verbindung.
+        {uiText("Gerade in diesem Board. Jeder geöffnete Tab erscheint als eigene Verbindung.")}
       </p>
       <div className="participant-search">
         <label>
-          Teilnehmer suchen
+          {uiText("Teilnehmer suchen")}
           <input
             ref={search}
             data-participant-search="true"
@@ -92,13 +92,13 @@ export function Participants({
             maxLength={200}
             value={query}
             onChange={(e) => change({ query: e.target.value })}
-            placeholder="Name oder Rolle"
+            placeholder={uiText("Name oder Rolle")}
           />
         </label>
         {query && (
           <button
-            aria-label="Teilnehmersuche leeren"
-            title="Teilnehmersuche leeren"
+            aria-label={uiText("Teilnehmersuche leeren")}
+            title={uiText("Teilnehmersuche leeren")}
             onClick={() => {
               change({ query: "" });
               search.current?.focus();
@@ -110,32 +110,32 @@ export function Participants({
       </div>
       <div className="participant-filters">
         <label>
-          Teilnehmerrolle
+          {uiText("Teilnehmerrolle")}
           <select
             value={role}
             onChange={(e) =>
               change({ role: e.target.value as ParticipantRole })
             }
           >
-            <option value="all">Alle Rollen</option>
-            <option value="owner">Besitzer</option>
-            <option value="editor">Bearbeiter</option>
-            <option value="viewer">Betrachter</option>
-            <option value="commenter">Kommentierende</option>
+            <option value="all">{uiText("Alle Rollen")}</option>
+            <option value="owner">{uiText("Besitzer")}</option>
+            <option value="editor">{uiText("Bearbeiter")}</option>
+            <option value="viewer">{uiText("Betrachter")}</option>
+            <option value="commenter">{uiText("Kommentierende")}</option>
           </select>
         </label>
         <label>
-          Aktivität
+          {uiText("Aktivität")}
           <select
             value={activity}
             onChange={(e) =>
               change({ activity: e.target.value as ParticipantActivity })
             }
           >
-            <option value="all">Alle Verbindungen</option>
-            <option value="hands">Mit Wortmeldung ({queue.length})</option>
+            <option value="all">{uiText("Alle Verbindungen")}</option>
+            <option value="hands">{uiText("Mit Wortmeldung (")}{queue.length})</option>
             <option value="sharing">
-              Teilt Ansicht ({peers.filter((peer) => peer.view).length})
+              {uiText("Teilt Ansicht (")}{peers.filter((peer) => peer.view).length})
             </option>
           </select>
         </label>
@@ -146,14 +146,14 @@ export function Participants({
           checked={!hideCursors}
           onChange={(e) => onHideCursors(!e.target.checked)}
         />
-        Fremde Cursor und Auswahlen anzeigen
+        {uiText("Fremde Cursor und Auswahlen anzeigen")}
       </label>
       <small>
-        Gilt nur für deine Anzeige. Andere sehen deine eigene Präsenz weiterhin.
+        {uiText("Gilt nur für deine Anzeige. Andere sehen deine eigene Präsenz weiterhin.")}
       </small>
       <p role="status">
-        Angezeigt: {Math.min(limit, results.length)} / {results.length} ·{" "}
-        {peers.length} verbunden
+        {uiText("Angezeigt:")} {Math.min(limit, results.length)} / {results.length} ·{" "}
+        {peers.length} {uiText("verbunden")}
       </p>
       {(query || role !== "all" || activity !== "all") && (
         <button
@@ -163,12 +163,12 @@ export function Participants({
             search.current?.focus();
           }}
         >
-          Teilnehmerfilter zurücksetzen
+          {uiText("Teilnehmerfilter zurücksetzen")}
         </button>
       )}
       {notice && <p role="status">{notice}</p>}
-      {!peers.length && <p>Verbindung wird hergestellt …</p>}
-      <ul className="participants" aria-label="Verbundene Teilnehmer">
+      {!peers.length && <p>{uiText("Verbindung wird hergestellt …")}</p>}
+      <ul className="participants" aria-label={uiText("Verbundene Teilnehmer")}>
         {results.slice(0, limit).map((p) => (
           <li key={p.id}>
             <span
@@ -186,14 +186,14 @@ export function Participants({
               <small>{participantRoles[p.role] || p.role}</small>
               {positions.has(p.id) && (
                 <small className="participant-hand">
-                  Wortmeldung · Position {positions.get(p.id)}
+                  {uiText("Wortmeldung · Position")} {positions.get(p.id)}
                 </small>
               )}
               {p.view && (
                 <small>
                   {p.view.kind === "frame"
-                    ? "Präsentiert einen Rahmen"
-                    : "Teilt die Boardansicht"}
+                    ? uiText("Präsentiert einen Rahmen")
+                    : uiText("Teilt die Boardansicht")}
                 </small>
               )}
             </div>
@@ -201,22 +201,22 @@ export function Participants({
               <div className="participant-actions">
                 <button
                   disabled={!participantPoint(p)}
-                  aria-label={`Zur Cursorposition von ${p.name}`}
+                  aria-label={uiText("Zur Cursorposition von {0}", p.name)}
                   onClick={() => {
                     if (!onLocate(p.id))
                       setNotice(
-                        "Die Cursorposition ist nicht mehr verfügbar. Bitte warten, bis sich die Person wieder auf dem Board bewegt.",
+                        uiText("Die Cursorposition ist nicht mehr verfügbar. Bitte warten, bis sich die Person wieder auf dem Board bewegt."),
                       );
                   }}
                 >
-                  Zum Cursor
+                  {uiText("Zum Cursor")}
                 </button>
                 {p.view && (
                   <button
-                    aria-label={`${p.name} folgen`}
+                    aria-label={uiText("{0} folgen", p.name)}
                     onClick={() => onFollow(p.id)}
                   >
-                    Folgen
+                    {uiText("Folgen")}
                   </button>
                 )}
               </div>
@@ -225,7 +225,7 @@ export function Participants({
         ))}
       </ul>
       {!!peers.length && !results.length && (
-        <p>Keine passenden Teilnehmer. Suche oder Filter ändern.</p>
+        <p>{uiText("Keine passenden Teilnehmer. Suche oder Filter ändern.")}</p>
       )}
       {results.length > limit && (
         <button
@@ -233,14 +233,11 @@ export function Participants({
             onView((current) => ({ ...current, limit: current.limit + 20 }))
           }
         >
-          Weitere Teilnehmer anzeigen
+          {uiText("Weitere Teilnehmer anzeigen")}
         </button>
       )}
       <p className="muted">
-        „Zum Cursor“ zeigt die zuletzt gemeldete Position einmalig. Ohne
-        aktuelle Cursorposition bleibt die Aktion deaktiviert. „Folgen“ bleibt
-        an der freiwillig geteilten Ansicht. Cursor und Auswahl werden nicht im
-        Board gespeichert und sperren keine Objekte.
+        {uiText("„Zum Cursor“ zeigt die zuletzt gemeldete Position einmalig. Ohne aktuelle Cursorposition bleibt die Aktion deaktiviert. „Folgen“ bleibt an der freiwillig geteilten Ansicht. Cursor und Auswahl werden nicht im Board gespeichert und sperren keine Objekte.")}
       </p>
     </div>
   );

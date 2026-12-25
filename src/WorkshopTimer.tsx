@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Clock3 } from "lucide-react";
 import { formatTimer, timerRemaining, timerPhase } from "../shared/timer.mjs";
@@ -18,10 +19,10 @@ function useClock(timer: WorkshopTimer) {
   };
 }
 const phases = {
-  idle: "Bereit",
-  running: "Läuft",
-  paused: "Pausiert",
-  finished: "Zeit abgelaufen",
+  get idle() { return uiText("Bereit"); },
+  get running() { return uiText("Läuft"); },
+  get paused() { return uiText("Pausiert"); },
+  get finished() { return uiText("Zeit abgelaufen"); },
 };
 export function TimerBadge({
   timer,
@@ -39,8 +40,8 @@ export function TimerBadge({
     return (
       <button
         className={`workshop-clock ${phase}`}
-        aria-label="Workshop-Timer öffnen"
-        title="Workshop-Timer in der Präsentation öffnen"
+        aria-label={uiText("Workshop-Timer öffnen")}
+        title={uiText("Workshop-Timer in der Präsentation öffnen")}
         aria-haspopup="dialog"
         aria-expanded={expanded}
         onClick={onOpen}
@@ -51,10 +52,10 @@ export function TimerBadge({
             {formatTimer(remaining)}
           </span>
         ) : (
-          <span>Timer</span>
+          <span>{uiText("Timer")}</span>
         )}
         <small>
-          {!timer.loaded ? "Lädt …" : connected ? phases[phase] : "Offline"}
+          {!timer.loaded ? uiText("Lädt …") : connected ? phases[phase] : "Offline"}
         </small>
       </button>
     );
@@ -62,7 +63,7 @@ export function TimerBadge({
   return (
     <output
       className={`workshop-clock ${phase}`}
-      aria-label={`Workshop-Timer: ${phases[phase]}${connected ? "" : ", offline"}`}
+      aria-label={uiText("Workshop-Timer: {0}{1}", phases[phase], connected ? "" : ", offline")}
     >
       <Clock3 size={16} />
       <span role="timer" aria-live="off">
@@ -126,26 +127,25 @@ export function TimerPanel({
     <div className="timer-panel" ref={panel}>
       {preset && (
         <div className="agenda-timer-preset">
-          <strong>Vorgemerkt: {preset.title}</strong>
+          <strong>{uiText("Vorgemerkt:")} {preset.title}</strong>
           <p>
             {compact
-              ? `${preset.seconds / 60} Minuten vorgemerkt. Start erfolgt ausdrücklich.`
-              : `${preset.seconds / 60} Minuten aus der Agenda. Der Timer wurde dadurch nicht geändert.`}
+              ? uiText("{0} Minuten vorgemerkt. Start erfolgt ausdrücklich.", preset.seconds / 60)
+              : uiText("{0} Minuten aus der Agenda. Der Timer wurde dadurch nicht geändert.", preset.seconds / 60)}
           </p>
           {(phase === "running" || phase === "paused") && (
             <small>
               {compact
-                ? "Laufenden Timer vor einem Neustart zurücksetzen."
-                : "Der aktuelle Timer bleibt aktiv. Zum Starten der vorgemerkten Zeit zuerst bewusst zurücksetzen."}
+                ? uiText("Laufenden Timer vor einem Neustart zurücksetzen.")
+                : uiText("Der aktuelle Timer bleibt aktiv. Zum Starten der vorgemerkten Zeit zuerst bewusst zurücksetzen.")}
             </small>
           )}
-          <button onClick={onClearPreset}>Vorgabe verwerfen</button>
+          <button onClick={onClearPreset}>{uiText("Vorgabe verwerfen")}</button>
         </div>
       )}
       {!compact && (
         <p>
-          Ein gemeinsamer Timer für dieses Board. Er läuft auch weiter, wenn du
-          das Board verlässt.
+          {uiText("Ein gemeinsamer Timer für dieses Board. Er läuft auch weiter, wenn du das Board verlässt.")}
         </p>
       )}
       <strong className="timer-digits" role="timer" aria-live="off">
@@ -153,9 +153,9 @@ export function TimerPanel({
       </strong>
       <p role="status">
         {!timer.loaded
-          ? "Timer wird geladen …"
+          ? uiText("Timer wird geladen …")
           : !connected
-            ? "Offline – Anzeige läuft lokal weiter, Bedienung nach Wiederverbindung."
+            ? uiText("Offline – Anzeige läuft lokal weiter, Bedienung nach Wiederverbindung.")
             : phases[phase]}
       </p>
       {timer.error && (
@@ -177,8 +177,8 @@ export function TimerPanel({
             }}
           >
             {timer.busy
-              ? "Timerstand wird geprüft …"
-              : "Aktuellen Timerstand prüfen"}
+              ? uiText("Timerstand wird geprüft …")
+              : uiText("Aktuellen Timerstand prüfen")}
           </button>
         </div>
       )}
@@ -188,7 +188,7 @@ export function TimerPanel({
             <>
               <div
                 className="timer-presets"
-                aria-label="Timer-Voreinstellungen"
+                aria-label={uiText("Timer-Voreinstellungen")}
               >
                 {[30, 60, 180, 300, 600, 1500].map((value) => (
                   <button
@@ -197,12 +197,12 @@ export function TimerPanel({
                     onClick={() => setSeconds(value)}
                     disabled={disabled}
                   >
-                    {value < 60 ? `${value} Sek.` : `${value / 60} Min.`}
+                    {value < 60 ? uiText("{0} Sek.", value) : uiText("{0} Min.", value / 60)}
                   </button>
                 ))}
               </div>
               <label>
-                Dauer in Sekunden
+                {uiText("Dauer in Sekunden")}
                 <input
                   type="number"
                   min="10"
@@ -213,7 +213,7 @@ export function TimerPanel({
                   disabled={disabled}
                 />
               </label>
-              <small>10 Sekunden bis 120 Minuten.</small>
+              <small>{uiText("10 Sekunden bis 120 Minuten.")}</small>
               <button
                 className="primary"
                 disabled={
@@ -224,7 +224,7 @@ export function TimerPanel({
                 }
                 onClick={() => command("start", seconds)}
               >
-                Timer starten
+                {uiText("Timer starten")}
               </button>
             </>
           )}
@@ -234,7 +234,7 @@ export function TimerPanel({
               disabled={disabled}
               onClick={() => command("pause")}
             >
-              Timer pausieren
+              {uiText("Timer pausieren")}
             </button>
           )}
           {phase === "paused" && (
@@ -243,7 +243,7 @@ export function TimerPanel({
               disabled={disabled}
               onClick={() => command("resume")}
             >
-              Timer fortsetzen
+              {uiText("Timer fortsetzen")}
             </button>
           )}
           {(phase === "running" || phase === "paused") && (
@@ -251,25 +251,25 @@ export function TimerPanel({
               disabled={disabled || remaining + 60000 > 7200000}
               onClick={() => command("extend")}
             >
-              Eine Minute hinzufügen
+              {uiText("Eine Minute hinzufügen")}
             </button>
           )}
           {phase !== "idle" && (
             <button disabled={disabled} onClick={() => command("reset")}>
-              Timer zurücksetzen
+              {uiText("Timer zurücksetzen")}
             </button>
           )}
           <small>
-            Mit Workshoprechten kannst du den Timer für alle steuern.
+            {uiText("Mit Workshoprechten kannst du den Timer für alle steuern.")}
           </small>
         </>
       ) : (
         <p>
-          Du kannst den Timer ansehen. Zum Steuern benötigst du Workshoprechte.
+          {uiText("Du kannst den Timer ansehen. Zum Steuern benötigst du Workshoprechte.")}
         </p>
       )}
       {timer.clock.timer.updatedBy && (
-        <small>Zuletzt geändert von {timer.clock.timer.updatedBy}.</small>
+        <small>{uiText("Zuletzt geändert von")} {timer.clock.timer.updatedBy}.</small>
       )}
     </div>
   );

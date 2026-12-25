@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { Item } from "./model.ts";
 import { orderedFrames } from "./frame-order.ts";
 
@@ -5,9 +6,9 @@ export type AgendaTime = { start?: number; end?: number };
 
 export function agendaTimeLabel(timing: AgendaTime) {
   return timing.start === undefined
-    ? "Uhrzeit offen · vorherige Zeitvorgabe fehlt"
+    ? uiText("Uhrzeit offen · vorherige Zeitvorgabe fehlt")
     : timing.end === undefined
-      ? `Ab ${agendaClock(timing.start)} · Ende offen`
+      ? uiText("Ab {0} · Ende offen", agendaClock(timing.start))
       : `${agendaClock(timing.start)} – ${agendaClock(timing.end)}`;
 }
 
@@ -36,8 +37,8 @@ export function agendaSchedule(items: Item[], startTime: string) {
 
 export function agendaClock(minutes: number) {
   if (!Number.isSafeInteger(minutes) || minutes < 0)
-    throw new Error("Ungültige Planzeit.");
+    throw new Error(uiText("Ungültige Planzeit."));
   const days = Math.floor(minutes / 1440);
   const time = `${String(Math.floor((minutes % 1440) / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-  return time + (days ? ` (+${days} ${days === 1 ? "Tag" : "Tage"})` : "");
+  return time + (days ? ` (+${days} ${days === 1 ? uiText("Tag") : uiText("Tage")})` : "");
 }

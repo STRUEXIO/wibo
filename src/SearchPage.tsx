@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   Search,
@@ -43,10 +44,10 @@ const icons = {
   comment: MessageSquare,
 };
 const labels = {
-  object: "Objekt",
-  frame: "Bereich",
-  file: "Datei",
-  comment: "Kommentar",
+  get object() { return uiText("Objekt"); },
+  get frame() { return uiText("Bereich"); },
+  get file() { return uiText("Datei"); },
+  get comment() { return uiText("Kommentar"); },
 };
 
 /** Marks every occurrence of the query inside a hit text. */
@@ -111,7 +112,7 @@ export function SearchPage({
   return (
     <section className="search-page">
       <h1>
-        <Search size={26} /> Suche
+        <Search size={26} /> {uiText("Suche")}
       </h1>
       <form
         className="search-bar"
@@ -123,18 +124,18 @@ export function SearchPage({
           autoFocus
           value={query}
           maxLength={100}
-          placeholder="Notizen, Texte, Bereiche, Kommentare und Dateien durchsuchen …"
-          aria-label="Suchbegriff"
+          placeholder={uiText("Notizen, Texte, Bereiche, Kommentare und Dateien durchsuchen …")}
+          aria-label={uiText("Suchbegriff")}
           onChange={(e) => setQuery(e.target.value)}
         />
         <select
-          aria-label="Suchbereich"
+          aria-label={uiText("Suchbereich")}
           value={scope}
           onChange={(e) => setScope(e.target.value as "team" | "all")}
         >
-          <option value="all">Alle meine Teams</option>
+          <option value="all">{uiText("Alle meine Teams")}</option>
           {teamId && (
-            <option value="team">Nur {teamName || "dieses Team"}</option>
+            <option value="team">{uiText("Nur")} {teamName || uiText("dieses Team")}</option>
           )}
         </select>
       </form>
@@ -145,13 +146,13 @@ export function SearchPage({
       )}
       <p className="muted" role="status">
         {query.trim().length < 2
-          ? "Mindestens zwei Zeichen eingeben."
+          ? uiText("Mindestens zwei Zeichen eingeben.")
           : busy && !result
-            ? "Suche läuft …"
+            ? uiText("Suche läuft …")
             : result
               ? result.boards.length
-                ? `${result.total} Treffer auf ${result.boards.length}${result.more ? "+" : ""} Boards`
-                : "Keine Treffer."
+                ? uiText("{0} Treffer auf {1}{2} Boards", result.total, result.boards.length, result.more ? "+" : "")
+                : uiText("Keine Treffer.")
               : ""}
       </p>
       {result && (
@@ -168,7 +169,7 @@ export function SearchPage({
                 </strong>
                 <span className="muted">
                   {r.board.teamName}
-                  {r.count > r.hits.length && ` · ${r.count} Treffer`}
+                  {r.count > r.hits.length && uiText(" · {0} Treffer", r.count)}
                 </span>
               </button>
               {r.hits.length > 0 && (
@@ -192,18 +193,18 @@ export function SearchPage({
                             size={16}
                             aria-label={
                               hit.type === "table"
-                                ? "Tabelle"
+                                ? uiText("Tabelle")
                                 : labels[hit.kind]
                             }
                           />
                           <span>
                             <Marked
-                              text={hit.text || "(ohne Text)"}
+                              text={hit.text || uiText("(ohne Text)")}
                               query={result.query}
                             />
                           </span>
                           {hit.resolved && (
-                            <small className="muted">erledigt</small>
+                            <small className="muted">{uiText("erledigt")}</small>
                           )}
                         </button>
                       </li>

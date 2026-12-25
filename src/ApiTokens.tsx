@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import { Copy, KeySquare, Trash2 } from "lucide-react";
 import { api } from "./api";
@@ -10,8 +11,8 @@ type Token = {
   expires: number | null;
   lastUsed: number | null;
 };
-const date = (t: number | null, empty = "noch nie") =>
-  t ? new Date(t).toLocaleDateString("de-DE") : empty;
+const date = (t: number | null, empty = uiText("noch nie")) =>
+  t ? new Date(t).toLocaleDateString(uiLocale()) : empty;
 
 /** Profile section: personal API tokens for scripts and integrations. */
 export function ApiTokens() {
@@ -49,41 +50,38 @@ export function ApiTokens() {
   return (
     <section className="account-card">
       <h2>
-        <KeySquare size={20} aria-hidden="true" /> API-Zugänge
+        <KeySquare size={20} aria-hidden="true" /> {uiText("API-Zugänge")}
       </h2>
       <p>
-        Für Skripte und Anbindungen an andere Systeme. Ein Zugang handelt mit
-        deinen Rechten in deinen Teams und Boards, kommt aber nicht an
-        Kontoeinstellungen und Administration. Beschreibung der Schnittstelle in{" "}
+        {uiText("Für Skripte und Anbindungen an andere Systeme. Ein Zugang handelt mit deinen Rechten in deinen Teams und Boards, kommt aber nicht an Kontoeinstellungen und Administration. Beschreibung der Schnittstelle in")}{" "}
         <code>docs/API.md</code>.
       </p>
       {!enabled && (
         <p className="muted">
-          API-Zugänge sind auf dieser Instanz von der Administration
-          abgeschaltet.
+          {uiText("API-Zugänge sind auf dieser Instanz von der Administration abgeschaltet.")}
         </p>
       )}
       {created && (
         <div className="token-created" role="status">
           <strong>
-            Neuer Zugang – jetzt kopieren, er wird nur einmal angezeigt:
+            {uiText("Neuer Zugang – jetzt kopieren, er wird nur einmal angezeigt:")}
           </strong>
           <span className="copy-field">
-            <input readOnly value={created} aria-label="Neuer API-Zugang" />
+            <input readOnly value={created} aria-label={uiText("Neuer API-Zugang")} />
             <button
               type="button"
-              aria-label="API-Zugang kopieren"
+              aria-label={uiText("API-Zugang kopieren")}
               onClick={() =>
                 navigator.clipboard
                   ?.writeText(created)
-                  .then(() => setNotice("In die Zwischenablage kopiert."))
+                  .then(() => setNotice(uiText("In die Zwischenablage kopiert.")))
               }
             >
               <Copy size={16} aria-hidden="true" />
             </button>
           </span>
           <button type="button" onClick={() => setCreated(undefined)}>
-            Fertig
+            {uiText("Fertig")}
           </button>
         </div>
       )}
@@ -95,22 +93,22 @@ export function ApiTokens() {
                 <strong>
                   {token.name} ·{" "}
                   {token.scope === "write"
-                    ? "Lesen und Schreiben"
-                    : "Nur lesen"}
+                    ? uiText("Lesen und Schreiben")
+                    : uiText("Nur lesen")}
                 </strong>
                 <small>
-                  angelegt {date(token.created)} · gültig bis{" "}
-                  {date(token.expires, "unbegrenzt")} · zuletzt genutzt{" "}
+                  {uiText("angelegt")} {date(token.created)} {uiText("· gültig bis")}{" "}
+                  {date(token.expires, "unbegrenzt")} {uiText("· zuletzt genutzt")}{" "}
                   {date(token.lastUsed)}
                   {token.expires && token.expires < Date.now()
-                    ? " · abgelaufen"
+                    ? uiText(" · abgelaufen")
                     : ""}
                 </small>
               </span>
               <button
                 type="button"
                 disabled={busy}
-                aria-label={`API-Zugang ${token.name} widerrufen`}
+                aria-label={uiText("API-Zugang {0} widerrufen", token.name)}
                 onClick={() =>
                   run(async () => {
                     await api(
@@ -118,11 +116,11 @@ export function ApiTokens() {
                       "DELETE",
                     );
                     await load();
-                    setNotice(`„${token.name}“ widerrufen.`);
+                    setNotice(uiText("„{0}“ widerrufen.", token.name));
                   })
                 }
               >
-                <Trash2 size={16} aria-hidden="true" /> Widerrufen
+                <Trash2 size={16} aria-hidden="true" /> {uiText("Widerrufen")}
               </button>
             </li>
           ))}
@@ -138,7 +136,7 @@ export function ApiTokens() {
                 "/account/tokens",
                 "POST",
                 {
-                  name: name.trim() || "API-Zugang",
+                  name: name.trim() || uiText("API-Zugang"),
                   scope,
                   days: days ? Number(days) : null,
                 },
@@ -150,35 +148,35 @@ export function ApiTokens() {
           }}
         >
           <label>
-            Bezeichnung
+            {uiText("Bezeichnung")}
             <input
               value={name}
               maxLength={60}
-              placeholder="z. B. Auswertungsskript"
+              placeholder={uiText("z. B. Auswertungsskript")}
               onChange={(e) => setName(e.target.value)}
             />
           </label>
           <label>
-            Rechte
+            {uiText("Rechte")}
             <select
               value={scope}
               onChange={(e) => setScope(e.target.value as "read" | "write")}
             >
-              <option value="read">Nur lesen</option>
-              <option value="write">Lesen und Schreiben</option>
+              <option value="read">{uiText("Nur lesen")}</option>
+              <option value="write">{uiText("Lesen und Schreiben")}</option>
             </select>
           </label>
           <label>
-            Gültigkeit
+            {uiText("Gültigkeit")}
             <select value={days} onChange={(e) => setDays(e.target.value)}>
-              <option value="30">30 Tage</option>
-              <option value="90">90 Tage</option>
-              <option value="365">1 Jahr</option>
-              <option value="">Unbegrenzt</option>
+              <option value="30">{uiText("30 Tage")}</option>
+              <option value="90">{uiText("90 Tage")}</option>
+              <option value="365">{uiText("1 Jahr")}</option>
+              <option value="">{uiText("Unbegrenzt")}</option>
             </select>
           </label>
           <button className="primary" disabled={busy}>
-            Zugang erstellen
+            {uiText("Zugang erstellen")}
           </button>
         </form>
       )}

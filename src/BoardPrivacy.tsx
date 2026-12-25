@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Eye, EyeOff, Plus, Shield, Trash2 } from "lucide-react";
@@ -86,7 +87,7 @@ export function BoardPrivacy({
   function close() {
     if (dirty) {
       setError(
-        "Deine Änderungen sind noch nicht gespeichert. Bitte speichern oder Änderungen verwerfen.",
+        uiText("Deine Änderungen sind noch nicht gespeichert. Bitte speichern oder Änderungen verwerfen."),
       );
       return;
     }
@@ -143,8 +144,8 @@ export function BoardPrivacy({
   return (
     <>
       <button
-        aria-label="Privatmodus und verdeckte Rahmen"
-        title="Privatmodus und verdeckte Rahmen"
+        aria-label={uiText("Privatmodus und verdeckte Rahmen")}
+        title={uiText("Privatmodus und verdeckte Rahmen")}
         aria-expanded={open}
         className={state.restricted ? "active" : ""}
         onClick={show}
@@ -158,7 +159,7 @@ export function BoardPrivacy({
             onPointerDown={(e) => e.stopPropagation()}
           >
             <Dialog
-              title="Privatmodus und verdeckte Rahmen"
+              title={uiText("Privatmodus und verdeckte Rahmen")}
               busy={busy}
               onClose={close}
             >
@@ -169,17 +170,14 @@ export function BoardPrivacy({
               )}
               {expired && (
                 <p role="status">
-                  Die Sammelphase ist beendet. Ungespeicherte Texte bleiben hier
-                  zum Markieren und Kopieren erhalten.
+                  {uiText("Die Sammelphase ist beendet. Ungespeicherte Texte bleiben hier zum Markieren und Kopieren erhalten.")}
                 </p>
               )}
               {state.active || expired ? (
                 <>
-                  <h3>Meine privaten Notizen</h3>
+                  <h3>{uiText("Meine privaten Notizen")}</h3>
                   <p>
-                    Bis zum gemeinsamen Aufdecken sieht jede Person nur ihre
-                    eigenen gespeicherten Notizen – auch die Moderation. Das
-                    gemeinsame Board pausiert währenddessen.
+                    {uiText("Bis zum gemeinsamen Aufdecken sieht jede Person nur ihre eigenen gespeicherten Notizen – auch die Moderation. Das gemeinsame Board pausiert währenddessen.")}
                   </p>
                   {state.canCollect || expired ? (
                     <>
@@ -187,7 +185,7 @@ export function BoardPrivacy({
                         {notes.map((n, index) => (
                           <div className="private-note" key={n.id}>
                             <label htmlFor={`private-${n.id}`}>
-                              Notiz {index + 1}
+                              {uiText("Notiz")} {index + 1}
                             </label>
                             <textarea
                               id={`private-${n.id}`}
@@ -206,7 +204,7 @@ export function BoardPrivacy({
                               }}
                             />
                             <button
-                              aria-label={`Notiz ${index + 1} entfernen`}
+                              aria-label={uiText("Notiz {0} entfernen", index + 1)}
                               disabled={busy || expired}
                               onClick={() => {
                                 setNotes(notes.filter((v) => v.id !== n.id));
@@ -232,28 +230,27 @@ export function BoardPrivacy({
                           }}
                         >
                           <Plus size={16} />
-                          Notiz hinzufügen
+                          {uiText("Notiz hinzufügen")}
                         </button>
                         <button
                           className="primary"
                           disabled={busy || expired || !dirty}
                           onClick={() => void save()}
                         >
-                          Meine Notizen speichern
+                          {uiText("Meine Notizen speichern")}
                         </button>
                       </div>
                       <small role="status">
                         {dirty
-                          ? "Noch nicht gespeichert"
+                          ? uiText("Noch nicht gespeichert")
                           : draft
-                            ? `${draft.notes.length} private Notizen gespeichert`
-                            : "Notizen werden geladen …"}
+                            ? uiText("{0} private Notizen gespeichert", draft.notes.length)
+                            : uiText("Notizen werden geladen …")}
                       </small>
                     </>
                   ) : (
                     <p>
-                      Du hast Leserechte. Nach dem Aufdecken siehst du die
-                      gesammelten Ideen.
+                      {uiText("Du hast Leserechte. Nach dem Aufdecken siehst du die gesammelten Ideen.")}
                     </p>
                   )}
                   {dirty && (
@@ -265,17 +262,14 @@ export function BoardPrivacy({
                         setError("");
                       }}
                     >
-                      Änderungen verwerfen
+                      {uiText("Änderungen verwerfen")}
                     </button>
                   )}
                   {state.canManage && state.active && (
                     <div className="privacy-section">
-                      <h3>Gemeinsam aufdecken</h3>
+                      <h3>{uiText("Gemeinsam aufdecken")}</h3>
                       <p>
-                        Alle gespeicherten Notizen werden als normale
-                        Notizzettel unterhalb des bisherigen Boardinhalts
-                        eingefügt. Bitte vorher alle Teilnehmenden bitten, ihre
-                        Notizen zu speichern.
+                        {uiText("Alle gespeicherten Notizen werden als normale Notizzettel unterhalb des bisherigen Boardinhalts eingefügt. Bitte vorher alle Teilnehmenden bitten, ihre Notizen zu speichern.")}
                       </p>
                       {confirmReveal ? (
                         <div className="privacy-actions">
@@ -284,13 +278,13 @@ export function BoardPrivacy({
                             disabled={busy || dirty}
                             onClick={() => void command("reveal")}
                           >
-                            Jetzt alle gespeicherten Notizen aufdecken
+                            {uiText("Jetzt alle gespeicherten Notizen aufdecken")}
                           </button>
                           <button
                             disabled={busy}
                             onClick={() => setConfirmReveal(false)}
                           >
-                            Abbrechen
+                            {uiText("Abbrechen")}
                           </button>
                         </div>
                       ) : (
@@ -299,16 +293,13 @@ export function BoardPrivacy({
                           onClick={() => setConfirmReveal(true)}
                         >
                           <Eye size={16} />
-                          Aufdecken …
+                          {uiText("Aufdecken …")}
                         </button>
                       )}
                       <details className="privacy-section">
-                        <summary>Phase ohne Veröffentlichung beenden</summary>
+                        <summary>{uiText("Phase ohne Veröffentlichung beenden")}</summary>
                         <p>
-                          Alle gespeicherten privaten Notizen dieser Phase
-                          werden unwiderruflich gelöscht. Das gemeinsame Board
-                          bleibt erhalten. Dies ist auch möglich, wenn das Board
-                          zum Aufdecken zu voll ist.
+                          {uiText("Alle gespeicherten privaten Notizen dieser Phase werden unwiderruflich gelöscht. Das gemeinsame Board bleibt erhalten. Dies ist auch möglich, wenn das Board zum Aufdecken zu voll ist.")}
                         </p>
                         {confirmCancel ? (
                           <div className="privacy-actions">
@@ -316,13 +307,13 @@ export function BoardPrivacy({
                               disabled={busy || dirty}
                               onClick={() => void command("cancel")}
                             >
-                              Alle privaten Notizen verwerfen und Phase beenden
+                              {uiText("Alle privaten Notizen verwerfen und Phase beenden")}
                             </button>
                             <button
                               disabled={busy}
                               onClick={() => setConfirmCancel(false)}
                             >
-                              Abbrechen
+                              {uiText("Abbrechen")}
                             </button>
                           </div>
                         ) : (
@@ -330,7 +321,7 @@ export function BoardPrivacy({
                             disabled={busy || dirty}
                             onClick={() => setConfirmCancel(true)}
                           >
-                            Notizen verwerfen …
+                            {uiText("Notizen verwerfen …")}
                           </button>
                         )}
                       </details>
@@ -339,11 +330,9 @@ export function BoardPrivacy({
                 </>
               ) : state.canManage ? (
                 <>
-                  <h3>Privat Ideen sammeln</h3>
+                  <h3>{uiText("Privat Ideen sammeln")}</h3>
                   <p>
-                    Teilnehmende mit Bearbeitungsrechten sammeln zunächst eigene
-                    Notizen. Anschließend deckst du alle gespeicherten Ideen
-                    gemeinsam auf.
+                    {uiText("Teilnehmende mit Bearbeitungsrechten sammeln zunächst eigene Notizen. Anschließend deckst du alle gespeicherten Ideen gemeinsam auf.")}
                   </p>
                   <button
                     className="primary"
@@ -351,39 +340,35 @@ export function BoardPrivacy({
                     onClick={() => void command("start")}
                   >
                     <Shield size={16} />
-                    Sammelphase starten
+                    {uiText("Sammelphase starten")}
                   </button>
                   <div className="privacy-section">
-                    <h3>Verdeckte Rahmen</h3>
+                    <h3>{uiText("Verdeckte Rahmen")}</h3>
                     <p>
-                      Nur Team-Besitzer sehen verdeckte Inhalte. Andere sehen
-                      eine neutrale Abdeckung. Bereits gesehene oder
-                      heruntergeladene Inhalte bleiben bekannt. Auch
-                      überlappende, gruppierte und verbundene Elemente können
-                      mitverdeckt werden.
+                      {uiText("Nur Team-Besitzer sehen verdeckte Inhalte. Andere sehen eine neutrale Abdeckung. Bereits gesehene oder heruntergeladene Inhalte bleiben bekannt. Auch überlappende, gruppierte und verbundene Elemente können mitverdeckt werden.")}
                     </p>
                     {frames.length === 0 && (
-                      <p>Lege zuerst einen Rahmen auf dem Board an.</p>
+                      <p>{uiText("Lege zuerst einen Rahmen auf dem Board an.")}</p>
                     )}
                     <div className="privacy-frames">
                       {frames.map((f) => {
                         const hidden = state.hiddenFrames.includes(f.id);
                         return (
                           <div key={f.id}>
-                            <span>{f.text || "Unbenannter Rahmen"}</span>
+                            <span>{f.text || uiText("Unbenannter Rahmen")}</span>
                             <button
                               disabled={busy}
                               onClick={() =>
                                 void command(hidden ? "show" : "hide", f.id)
                               }
-                              aria-label={`${hidden ? "Aufdecken" : "Verdecken"}: ${f.text || "Unbenannter Rahmen"}`}
+                              aria-label={`${hidden ? uiText("Aufdecken") : uiText("Verdecken")}: ${f.text || uiText("Unbenannter Rahmen")}`}
                             >
                               {hidden ? (
                                 <Eye size={16} />
                               ) : (
                                 <EyeOff size={16} />
                               )}{" "}
-                              {hidden ? "Aufdecken" : "Verdecken"}
+                              {hidden ? uiText("Aufdecken") : uiText("Verdecken")}
                             </button>
                           </div>
                         );
@@ -393,15 +378,11 @@ export function BoardPrivacy({
                 </>
               ) : (
                 <p>
-                  Rahmeninhalte sind verdeckt. Die Team-Besitzer können sie
-                  gemeinsam aufdecken.
+                  {uiText("Rahmeninhalte sind verdeckt. Die Team-Besitzer können sie gemeinsam aufdecken.")}
                 </p>
               )}
               <p className="privacy-footnote">
-                Während geschützter Phasen pausieren Boardbearbeitung,
-                Kommentare, Dateien, Export, Versionen und Workshopsteuerung.
-                Schutz gilt innerhalb der App; Administratoren mit Zugriff auf
-                Datenbank oder Sicherungen können die gespeicherten Daten lesen.
+                {uiText("Während geschützter Phasen pausieren Boardbearbeitung, Kommentare, Dateien, Export, Versionen und Workshopsteuerung. Schutz gilt innerhalb der App; Administratoren mit Zugriff auf Datenbank oder Sicherungen können die gespeicherten Daten lesen.")}
               </p>
             </Dialog>
           </div>,

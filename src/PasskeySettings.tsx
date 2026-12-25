@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import { KeyRound, Trash2, LogIn } from "lucide-react";
 import { startRegistration } from "@simplewebauthn/browser";
@@ -11,7 +12,7 @@ type Passkey = {
 };
 type Identity = { issuer: string; email: string; created: number };
 const date = (t: number | null) =>
-  t ? new Date(t).toLocaleDateString("de-DE") : "noch nie";
+  t ? new Date(t).toLocaleDateString(uiLocale()) : uiText("noch nie");
 
 /** Profile section: passkeys of this account and linked sign-in services. */
 export function PasskeySettings() {
@@ -44,9 +45,9 @@ export function PasskeySettings() {
       const n = (e as Error).name;
       setError(
         n === "NotAllowedError" || n === "AbortError"
-          ? "Der Vorgang wurde am Gerät abgebrochen."
+          ? uiText("Der Vorgang wurde am Gerät abgebrochen.")
           : n === "InvalidStateError"
-            ? "Dieses Gerät ist bereits als Passkey eingetragen."
+            ? uiText("Dieses Gerät ist bereits als Passkey eingetragen.")
             : (e as Error).message,
       );
     } finally {
@@ -59,9 +60,7 @@ export function PasskeySettings() {
         <KeyRound size={20} aria-hidden="true" /> Passkeys
       </h2>
       <p>
-        Mit einem Passkey meldest du dich per Fingerabdruck, Gesichtserkennung
-        oder Geräte-PIN an – ohne Passwort. Er bleibt auf deinem Gerät bzw. in
-        deinem Passwortmanager.
+        {uiText("Mit einem Passkey meldest du dich per Fingerabdruck, Gesichtserkennung oder Geräte-PIN an – ohne Passwort. Er bleibt auf deinem Gerät bzw. in deinem Passwortmanager.")}
       </p>
       {keys.length > 0 && (
         <ul className="passkey-list">
@@ -70,14 +69,14 @@ export function PasskeySettings() {
               <span>
                 <strong>{key.name}</strong>
                 <small>
-                  hinzugefügt {date(key.created)} · zuletzt genutzt{" "}
+                  {uiText("hinzugefügt")} {date(key.created)} {uiText("· zuletzt genutzt")}{" "}
                   {date(key.lastUsed)}
                 </small>
               </span>
               <button
                 type="button"
                 disabled={busy}
-                aria-label={`Passkey ${key.name} entfernen`}
+                aria-label={uiText("Passkey {0} entfernen", key.name)}
                 onClick={() =>
                   run(async () => {
                     await api(
@@ -85,11 +84,11 @@ export function PasskeySettings() {
                       "DELETE",
                     );
                     await load();
-                    setNotice(`Passkey „${key.name}“ entfernt.`);
+                    setNotice(uiText("Passkey „{0}“ entfernt.", key.name));
                   })
                 }
               >
-                <Trash2 size={16} aria-hidden="true" /> Entfernen
+                <Trash2 size={16} aria-hidden="true" /> {uiText("Entfernen")}
               </button>
             </li>
           ))}
@@ -116,31 +115,31 @@ export function PasskeySettings() {
               setName("");
               await load();
               setNotice(
-                "Passkey hinzugefügt. Du kannst dich jetzt damit anmelden.",
+                uiText("Passkey hinzugefügt. Du kannst dich jetzt damit anmelden."),
               );
             });
           }}
         >
           <label>
-            Name des Geräts
+            {uiText("Name des Geräts")}
             <input
               value={name}
               maxLength={60}
-              placeholder="z. B. Laptop, iPhone"
+              placeholder={uiText("z. B. Laptop, iPhone")}
               onChange={(e) => setName(e.target.value)}
             />
           </label>
           <button className="primary" disabled={busy}>
-            Passkey hinzufügen
+            {uiText("Passkey hinzufügen")}
           </button>
         </form>
       ) : (
-        <p className="muted">Dieser Browser unterstützt keine Passkeys.</p>
+        <p className="muted">{uiText("Dieser Browser unterstützt keine Passkeys.")}</p>
       )}
       {identities.length > 0 && (
         <>
           <h3>
-            <LogIn size={18} aria-hidden="true" /> Verknüpfte Anmeldedienste
+            <LogIn size={18} aria-hidden="true" /> {uiText("Verknüpfte Anmeldedienste")}
           </h3>
           <ul className="passkey-list">
             {identities.map((i) => (
@@ -148,7 +147,7 @@ export function PasskeySettings() {
                 <span>
                   <strong>{new URL(i.issuer).hostname}</strong>
                   <small>
-                    {i.email} · seit {date(i.created)}
+                    {i.email} {uiText("· seit")} {date(i.created)}
                   </small>
                 </span>
               </li>

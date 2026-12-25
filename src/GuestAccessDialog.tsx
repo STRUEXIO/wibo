@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { api } from "./api";
@@ -6,11 +7,9 @@ import { guestRoleName, type GuestLink } from "./guest-library";
 import { GuestLinkReload } from "./GuestLinkReload";
 
 const descriptions = {
-  viewer: "Board und Dateien ansehen. Keine Kommentare oder Änderungen.",
-  commenter:
-    "Zusätzlich kommentieren, antworten und eigene Beiträge bearbeiten. Keine Änderungen an Boardinhalten oder Dateien.",
-  editor:
-    "Zusätzlich Boardinhalte und Dateien bearbeiten sowie Workshops steuern.",
+  get viewer() { return uiText("Board und Dateien ansehen. Keine Kommentare oder Änderungen."); },
+  get commenter() { return uiText("Zusätzlich kommentieren, antworten und eigene Beiträge bearbeiten. Keine Änderungen an Boardinhalten oder Dateien."); },
+  get editor() { return uiText("Zusätzlich Boardinhalte und Dateien bearbeiten sowie Workshops steuern."); },
 };
 
 export function GuestAccessDialog({
@@ -58,7 +57,7 @@ export function GuestAccessDialog({
   }, [reloaded, busy, stale]);
   return (
     <div className="guest-access-dialog" onKeyDown={(e) => e.stopPropagation()}>
-      <Dialog title="Gastrechte ändern" busy={busy} onClose={onClose}>
+      <Dialog title={uiText("Gastrechte ändern")} busy={busy} onClose={onClose}>
         <p>
           <strong>{invite.label}</strong>
           {context && (
@@ -105,10 +104,10 @@ export function GuestAccessDialog({
           }}
         >
           <p>
-            Bisher: <strong>{guestRoleName(invite.role)}</strong>
+            {uiText("Bisher:")} <strong>{guestRoleName(invite.role)}</strong>
           </p>
           <label>
-            Neuer Gastzugriff
+            {uiText("Neuer Gastzugriff")}
             <select
               ref={field}
               value={role}
@@ -129,14 +128,12 @@ export function GuestAccessDialog({
                 {guestRoleName(invite.role)} → {guestRoleName(role)}
               </strong>
               <br />
-              Diese Änderung gilt für alle Personen mit diesem Link, auch
-              bereits verbundene Gäste. Ihre Ansicht verbindet sich neu und
-              übernimmt die neuen Rechte.
+              {uiText("Diese Änderung gilt für alle Personen mit diesem Link, auch bereits verbundene Gäste. Ihre Ansicht verbindet sich neu und übernimmt die neuen Rechte.")}
             </p>
           )}
           <p>
-            Der Link bleibt derselbe und gilt weiterhin bis{" "}
-            {new Date(invite.expires).toLocaleString("de-DE")}.
+            {uiText("Der Link bleibt derselbe und gilt weiterhin bis")}{" "}
+            {new Date(invite.expires).toLocaleString(uiLocale())}.
           </p>
           {error && (
             <p className="error" role="alert">
@@ -146,10 +143,10 @@ export function GuestAccessDialog({
           {reloaded && (
             <p role="status">
               {expired
-                ? "Dieser Gastlink ist abgelaufen. Seine Rechte können nicht mehr geändert werden."
+                ? uiText("Dieser Gastlink ist abgelaufen. Seine Rechte können nicht mehr geändert werden.")
                 : role === invite.role
-                  ? "Aktueller Stand geladen. Deine Auswahl entspricht bereits den gespeicherten Rechten."
-                  : "Aktueller Stand geladen. Deine Auswahl bleibt erhalten; bitte die Änderung erneut prüfen."}
+                  ? uiText("Aktueller Stand geladen. Deine Auswahl entspricht bereits den gespeicherten Rechten.")
+                  : uiText("Aktueller Stand geladen. Deine Auswahl bleibt erhalten; bitte die Änderung erneut prüfen.")}
             </p>
           )}
           {(stale || error) && (
@@ -181,13 +178,13 @@ export function GuestAccessDialog({
               disabled={busy}
               onClick={review && !stale ? () => setReview(false) : onClose}
             >
-              {review && !stale ? "Zurück" : "Schließen"}
+              {review && !stale ? uiText("Zurück") : uiText("Schließen")}
             </button>
             <button
               className="primary"
               disabled={busy || stale || role === invite.role}
             >
-              {review ? "Rechte speichern" : "Änderung prüfen"}
+              {review ? uiText("Rechte speichern") : uiText("Änderung prüfen")}
             </button>
           </div>
         </form>

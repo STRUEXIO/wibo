@@ -1,3 +1,5 @@
+import { languageMiddleware } from "./language.mjs";
+import { uiText } from "../shared/i18n.mjs";
 import {
   createPrivacy,
   projectBoard,
@@ -118,7 +120,7 @@ export function proxyTrust(value) {
   if (/^\d+$/.test(raw)) return Number(raw);
   if (/^(true|all)$/i.test(raw))
     throw new Error(
-      "WIBO_TRUST_PROXY=true würde gefälschte Clientadressen akzeptieren. Anzahl der Proxys oder Netze angeben.",
+      uiText("WIBO_TRUST_PROXY=true würde gefälschte Clientadressen akzeptieren. Anzahl der Proxys oder Netze angeben."),
     );
   return raw;
 }
@@ -139,7 +141,7 @@ export function createApp(
   } = {},
 ) {
   if (!setupKey || setupKey.length < 16)
-    throw new Error("WIBO_SETUP_KEY muss mindestens 16 Zeichen haben.");
+    throw new Error(uiText("WIBO_SETUP_KEY muss mindestens 16 Zeichen haben."));
   const app = express(),
     server = createServer(app),
     wss = new WebSocketServer({ noServer: true, maxPayload: 4096 });
@@ -186,6 +188,7 @@ export function createApp(
     const id = cookies.wibo || cookies.wibo_guest_profile;
     return id ? "c:" + hash(id).slice(0, 32) : "ip:" + ipKeyGenerator(req.ip);
   };
+  app.use("/api", languageMiddleware);
   app.use("/api", limiter({ windowMs: 60000, limit: 3000 }));
   app.use(
     "/api",
@@ -198,7 +201,7 @@ export function createApp(
       // API clients authenticate with a token header, never with cookies.
       !(bearer(req) && !req.headers.cookie)
     )
-      return res.status(403).json({ error: "Ungültiger Ursprung." });
+      return res.status(403).json({ error: uiText("Ungültiger Ursprung.") });
     next();
   });
   app.use(express.json({ limit: "12mb" }));
@@ -239,14 +242,14 @@ export function createApp(
         if (ws.boardId === id) {
           ws.liveAuth = null;
           ws.liveAuthPending = undefined;
-          transport.close(ws, 1012, "Sichtbarkeit geändert");
+          transport.close(ws, 1012, uiText("Sichtbarkeit geändert"));
         }
     },
   });
   app.use("/api", privacyBarrier());
   app.use("/api", privacy.guard);
   const needUser = (req, res, next) =>
-    req.user ? next() : res.status(401).json({ error: "Bitte anmelden." });
+    req.user ? next() : res.status(401).json({ error: uiText("Bitte anmelden.") });
   async function session(res, user) {
     const t = token();
     const c = await db.connect();
@@ -262,7 +265,7 @@ export function createApp(
           (current.password !== user.password ||
             current.revision !== user.revision))
       )
-        throw Object.assign(new Error("Bitte erneut anmelden."), {
+        throw Object.assign(new Error(uiText("Bitte erneut anmelden.")), {
           status: 401,
         });
       await c.query("INSERT INTO sessions VALUES ($1,$2,$3)", [
@@ -377,7 +380,7 @@ export function createApp(
       await recordAudit(db, {
         action: "storage.cleanup",
         actor: req.user,
-        target: { id: "files", name: "Dateiablage" },
+        target: { id: "files", name: uiText("Dateiablage") },
         fields: [],
       });
     res.setHeader("Cache-Control", "no-store");
@@ -466,14 +469,14 @@ export function createApp(
       .object({ name, email, password, key: z.string() })
       .parse(req.body);
     if (hash(input.key) !== hash(setupKey))
-      return res.status(403).json({ error: "Einrichtungsschlüssel ungültig." });
+      return res.status(403).json({ error: uiText("Einrichtungsschlüssel ungültig.") });
     const client = await db.connect();
     try {
       await client.query("BEGIN");
       await client.query("LOCK TABLE users IN EXCLUSIVE MODE");
       if ((await client.query("SELECT id FROM users LIMIT 1")).rows.length) {
         await client.query("ROLLBACK");
-        return res.status(409).json({ error: "Bereits eingerichtet." });
+        return res.status(409).json({ error: uiText("Bereits eingerichtet.") });
       }
       const user = { id: randomUUID(), ...input, admin: true };
       await client.query(
@@ -483,7 +486,7 @@ export function createApp(
       const team = randomUUID();
       await client.query("INSERT INTO teams VALUES ($1,$2)", [
         team,
-        "Unser Team",
+        uiText("Unser Team"),
       ]);
       await client.query(
         "INSERT INTO members (team_id,user_id,role) VALUES ($1,$2,$3)",
@@ -492,7 +495,7 @@ export function createApp(
       await recordAudit(client, {
         action: "instance.created",
         actor: user,
-        target: { id: "instance", name: "Instanz" },
+        target: { id: "instance", name: uiText("Instanz") },
         fields: [],
       });
       await client.query("COMMIT");
@@ -513,7 +516,7 @@ export function createApp(
     if (!u || u.disabled || !(await verify(input.password, u.password)))
       return res
         .status(401)
-        .json({ error: "E-Mail oder Passwort stimmt nicht." });
+        .json({ error: uiText("E-Mail oder Passwort stimmt nicht.") });
     await session(res, u);
     res.json(safe(u));
   });
@@ -565,7 +568,7 @@ export function createApp(
       await c.query("BEGIN");
       await c.query("SELECT id FROM account_guard WHERE id=1 FOR UPDATE");
       if (!(await identity(req)))
-        throw Object.assign(new Error("Bitte erneut anmelden."), {
+        throw Object.assign(new Error(uiText("Bitte erneut anmelden.")), {
           status: 401,
         });
       await c.query("INSERT INTO teams VALUES ($1,$2)", [id, input.name]);
@@ -655,7 +658,7 @@ export function createApp(
       const actor = await identity(req, c);
       if (!actor?.admin)
         throw Object.assign(
-          new Error("Administrationszugriff nicht mehr verfügbar."),
+          new Error(uiText("Administrationszugriff nicht mehr verfügbar.")),
           { status: 403 },
         );
       await c.query(
@@ -733,7 +736,7 @@ export function createApp(
     )
       return res
         .status(422)
-        .json({ error: "Das Projekt gehört nicht zu diesem Team." });
+        .json({ error: uiText("Das Projekt gehört nicht zu diesem Team.") });
     await query(
       "INSERT INTO boards (id,team_id,title,updated,project_id) VALUES ($1,$2,$3,$4,$5)",
       [id, req.params.id, input.title, Date.now(), input.projectId || null],
@@ -790,7 +793,7 @@ export function createApp(
   const boardAccess = async (req, res, next) => {
     req.access = await access(req, req.params.id);
     if (!req.access)
-      return res.status(403).json({ error: "Kein Zugriff auf dieses Board." });
+      return res.status(403).json({ error: uiText("Kein Zugriff auf dieses Board.") });
     if (!req.user) req.guestProfile = guests.read(req);
     next();
   };
@@ -799,7 +802,7 @@ export function createApp(
   const requireCapability = (key) => (req, res, next) =>
     req.access.capabilities[key]
       ? next()
-      : res.status(403).json({ error: "Dieses Board ist schreibgeschützt." });
+      : res.status(403).json({ error: uiText("Dieses Board ist schreibgeschützt.") });
   const edit = requireCapability("content"),
     manageFiles = requireCapability("files"),
     workshop = requireCapability("workshop");
@@ -811,7 +814,7 @@ export function createApp(
     const current = await access(req, req.params.id, c);
     if (!current || !current.capabilities[key])
       throw Object.assign(
-        new Error("Für diese Aktion fehlen die Boardrechte."),
+        new Error(uiText("Für diese Aktion fehlen die Boardrechte.")),
         { status: 403 },
       );
   }
@@ -856,7 +859,7 @@ export function createApp(
     if (req.user)
       return res
         .status(403)
-        .json({ error: "Bitte deinen Kontonamen unter Mein Konto ändern." });
+        .json({ error: uiText("Bitte deinen Kontonamen unter Mein Konto ändern.") });
     const profile = guests.update(req, res, req.body);
     for (const ws of wss.clients) {
       if (!ws.req.user && guests.read(ws.req)?.id === profile.id) {
@@ -870,7 +873,7 @@ export function createApp(
     if (err instanceof z.ZodError)
       return res.status(400).json({
         error:
-          "Bitte einen Namen mit höchstens 60 Zeichen ohne Steuerzeichen eingeben oder das Feld leer lassen.",
+          uiText("Bitte einen Namen mit höchstens 60 Zeichen ohne Steuerzeichen eingeben oder das Feld leer lassen."),
       });
     next(err);
   });
@@ -929,7 +932,7 @@ export function createApp(
       if (!command.success)
         return res.status(400).json({
           error:
-            "Abstimmung prüfen: 2 bis 100 Objekte und 1 bis 20 Punkte pro Person.",
+            uiText("Abstimmung prüfen: 2 bis 100 Objekte und 1 bis 20 Punkte pro Person."),
         });
       const actor = votingActor(req, res),
         c = await db.connect();
@@ -991,7 +994,7 @@ export function createApp(
     if (!command.success)
       return res.status(400).json({
         error:
-          "Kommentar prüfen: 1 bis 2.000 Zeichen und eine gültige Diskussion angeben.",
+          uiText("Kommentar prüfen: 1 bis 2.000 Zeichen und eine gültige Diskussion angeben."),
       });
     const c = await db.connect();
     let comments;
@@ -1006,7 +1009,7 @@ export function createApp(
           ? currentAccess.capabilities.workshop
           : currentAccess.capabilities.comments)
       )
-        throw Object.assign(new Error("Dieses Board ist schreibgeschützt."), {
+        throw Object.assign(new Error(uiText("Dieses Board ist schreibgeschützt.")), {
           status: 403,
         });
       const board = (
@@ -1063,7 +1066,7 @@ export function createApp(
             threadId: thread.id,
             objectId: thread.objectId ?? null,
             body: message.body,
-            author: message.author ?? req.user?.name ?? "Gast",
+            author: message.author ?? req.user?.name ?? uiText("Gast"),
             reply: command.data.action === "reply",
           },
         });
@@ -1081,7 +1084,7 @@ export function createApp(
     if (!command.success)
       return res.status(400).json({
         error:
-          "Timer-Eingabe prüfen: 10 Sekunden bis 120 Minuten und eine gültige Aktion.",
+          uiText("Timer-Eingabe prüfen: 10 Sekunden bis 120 Minuten und eine gültige Aktion."),
       });
     const c = await db.connect();
     let timer;
@@ -1143,7 +1146,7 @@ export function createApp(
     admin: async (req, res, next) =>
       (await identity(req))?.admin
         ? next()
-        : res.status(403).json({ error: "Nur für die Administration." }),
+        : res.status(403).json({ error: uiText("Nur für die Administration.") }),
   });
   registerWebhooks(app, {
     db,
@@ -1165,7 +1168,7 @@ export function createApp(
     const command = flowCommand.safeParse(req.body);
     if (!command.success)
       return res.status(400).json({
-        error: "Ablauf-Eingabe prüfen: Abschnitt, Datum oder Uhrzeit.",
+        error: uiText("Ablauf-Eingabe prüfen: Abschnitt, Datum oder Uhrzeit."),
       });
     const c = await db.connect();
     let flow, timer;
@@ -1277,7 +1280,7 @@ export function createApp(
           job.req.user = await identity(job.req, c);
           const current = await access(job.req, id, c);
           if (!current || !current.capabilities.content)
-            throw statusError(403, "Für diese Aktion fehlen die Boardrechte.");
+            throw statusError(403, uiText("Für diese Aktion fehlen die Boardrechte."));
           const next = mergeScene(scene, job.incoming);
           if (
             job.incoming.elements.some((i) => isAssetItem(i) && !i.isDeleted)
@@ -1300,13 +1303,13 @@ export function createApp(
             )
               throw statusError(
                 422,
-                "Eine Bild- oder Mediendatei fehlt, hat den falschen Typ oder gehört zu einem anderen Board.",
+                uiText("Eine Bild- oder Mediendatei fehlt, hat den falschen Typ oder gehört zu einem anderen Board."),
               );
           }
           if (next.elements.length > 10000)
             throw statusError(
               413,
-              "Board-Limit erreicht. Bitte ein weiteres Board verwenden.",
+              uiText("Board-Limit erreicht. Bitte ein weiteres Board verwenden."),
             );
           scene = next;
           job.accepted = true;
@@ -1325,7 +1328,7 @@ export function createApp(
           await c.query("ROLLBACK");
           const error = statusError(
             413,
-            "Board-Limit erreicht. Bitte ein weiteres Board verwenden.",
+            uiText("Board-Limit erreicht. Bitte ein weiteres Board verwenden."),
           );
           for (const job of batch) job.reject(job.error || error);
           return;
@@ -1518,7 +1521,7 @@ export function createApp(
       if (!parsed.success)
         return res.status(400).json({
           error:
-            "Dateinamen prüfen: 1 bis 180 Zeichen, keine Pfad- oder Steuerzeichen. Ein aktueller Änderungsstand ist erforderlich.",
+            uiText("Dateinamen prüfen: 1 bis 180 Zeichen, keine Pfad- oder Steuerzeichen. Ein aktueller Änderungsstand ist erforderlich."),
         });
       const c = await db.connect();
       let result;
@@ -1531,7 +1534,7 @@ export function createApp(
         req.user = await identity(req, c);
         const currentAccess = await access(req, req.params.id, c);
         if (!currentAccess || !currentAccess.capabilities.files)
-          fail("Dieses Board ist schreibgeschützt.", 403);
+          fail(uiText("Dieses Board ist schreibgeschützt."), 403);
         await c.query("SELECT id FROM boards WHERE id=$1 FOR UPDATE", [
           req.params.id,
         ]);
@@ -1541,10 +1544,10 @@ export function createApp(
             [req.params.file, req.params.id],
           )
         ).rows[0];
-        if (!previous) fail("Datei nicht mehr vorhanden.", 404);
+        if (!previous) fail(uiText("Datei nicht mehr vorhanden."), 404);
         if (previous.revision !== parsed.data.revision)
           fail(
-            "Diese Datei wurde inzwischen umbenannt. Bitte den aktuellen Namen laden und erneut bearbeiten.",
+            uiText("Diese Datei wurde inzwischen umbenannt. Bitte den aktuellen Namen laden und erneut bearbeiten."),
             409,
           );
         let name;
@@ -1552,7 +1555,7 @@ export function createApp(
           name = renamedFileName(previous.name, parsed.data.stem);
         } catch {
           fail(
-            "Dateinamen prüfen: maximal 180 Zeichen einschließlich unveränderter Dateiendung.",
+            uiText("Dateinamen prüfen: maximal 180 Zeichen einschließlich unveränderter Dateiendung."),
             400,
           );
         }
@@ -1625,7 +1628,7 @@ export function createApp(
           await c.query("ROLLBACK");
           return res.status(409).json({
             error:
-              "Diese Datei wird im Board oder im Wiederherstellungsverlauf verwendet und kann noch nicht entfernt werden.",
+              uiText("Diese Datei wird im Board oder im Wiederherstellungsverlauf verwendet und kann noch nicht entfernt werden."),
           });
         }
         if (input.revision !== undefined) {
@@ -1639,7 +1642,7 @@ export function createApp(
             await c.query("ROLLBACK");
             return res.status(409).json({
               error:
-                "Die Datei wurde inzwischen umbenannt. Bitte die Löschung mit dem aktuellen Namen erneut öffnen.",
+                uiText("Die Datei wurde inzwischen umbenannt. Bitte die Löschung mit dem aktuellen Namen erneut öffnen."),
             });
           }
         }
@@ -1727,7 +1730,7 @@ export function createApp(
     );
     for (const ws of wss.clients)
       if (ws.req.user?.id === user && ids.has(ws.boardId))
-        transport.close(ws, 1012, "Teamrechte geändert");
+        transport.close(ws, 1012, uiText("Teamrechte geändert"));
   }
   async function recheck() {
     for (const ws of wss.clients) {
@@ -1743,7 +1746,7 @@ export function createApp(
               current.capabilities[key] !== ws.req.access.capabilities[key],
           )
         )
-          transport.close(ws, 1012, "Boardrechte geändert");
+          transport.close(ws, 1012, uiText("Boardrechte geändert"));
       } catch {
         transport.close(ws, 1011);
       }
@@ -1781,7 +1784,7 @@ export function createApp(
   }, 15000);
   interval.unref();
   app.use("/api", (req, res) =>
-    res.status(404).json({ error: "Nicht gefunden." }),
+    res.status(404).json({ error: uiText("Nicht gefunden.") }),
   );
   app.use(express.static("dist"));
   app.get("/{*path}", (req, res) =>
@@ -1792,10 +1795,10 @@ export function createApp(
     if (err instanceof z.ZodError)
       return res.status(400).json({
         error:
-          "Eingaben prüfen. Passwort mindestens 12 Zeichen; gültige E-Mail erforderlich.",
+          uiText("Eingaben prüfen. Passwort mindestens 12 Zeichen; gültige E-Mail erforderlich."),
       });
     if (err.code === "23505")
-      return res.status(409).json({ error: "Eintrag existiert bereits." });
+      return res.status(409).json({ error: uiText("Eintrag existiert bereits.") });
     if (err.status === 409)
       return res
         .status(409)
@@ -1803,13 +1806,13 @@ export function createApp(
     if (err.storage || err.expose)
       return res.status(err.status).json({ error: err.message });
     if (err.status === 413)
-      return res.status(413).json({ error: "Datei oder Board zu groß." });
+      return res.status(413).json({ error: uiText("Datei oder Board zu groß.") });
     if (err.status === 422) return res.status(422).json({ error: err.message });
     if (err.status === 404) return res.status(404).json({ error: err.message });
     if (err.status === 401 || err.status === 403)
       return res.status(err.status).json({ error: err.message });
     console.error("Request failed", err.message);
-    res.status(500).json({ error: "Serverfehler. Bitte erneut versuchen." });
+    res.status(500).json({ error: uiText("Serverfehler. Bitte erneut versuchen.") });
   });
   return {
     app,

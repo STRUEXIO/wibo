@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { imageItem, type ImageAsset } from "./images.ts";
 import type { BoardFile } from "./file-library.ts";
 import type { Item } from "./model.ts";
@@ -53,7 +54,7 @@ export function placementAssets(
   files: BoardFile[],
 ): ImageAsset[] {
   if (!ids.length || ids.length > 20 || new Set(ids).size !== ids.length)
-    throw new Error("Bitte 1 bis 20 verschiedene Boardbilder auswählen.");
+    throw new Error(uiText("Bitte 1 bis 20 verschiedene Boardbilder auswählen."));
   return ids.map((id) => {
     const file = files.find((file) => file.id === id);
     if (
@@ -69,7 +70,7 @@ export function placementAssets(
       file.height > 4096
     )
       throw new Error(
-        "Ein ausgewähltes Boardbild ist nicht mehr verfügbar. Bitte die Dateiliste aktualisieren.",
+        uiText("Ein ausgewähltes Boardbild ist nicht mehr verfügbar. Bitte die Dateiliste aktualisieren."),
       );
     return {
       id: file.id,
@@ -87,9 +88,9 @@ export function planImagePlacement(assets: ImageAsset[], columns: number) {
     assets.length > 20 ||
     new Set(assets.map((a) => a.id)).size !== assets.length
   )
-    throw new Error("Bitte 1 bis 20 verschiedene Boardbilder auswählen.");
+    throw new Error(uiText("Bitte 1 bis 20 verschiedene Boardbilder auswählen."));
   if (!Number.isInteger(columns) || columns < 1 || columns > 5)
-    throw new Error("Bitte 1 bis 5 Spalten wählen.");
+    throw new Error(uiText("Bitte 1 bis 5 Spalten wählen."));
   if (
     assets.some(
       (a) =>
@@ -101,7 +102,7 @@ export function planImagePlacement(assets: ImageAsset[], columns: number) {
         a.height > 4096,
     )
   )
-    throw new Error("Ungültige Bildabmessungen.");
+    throw new Error(uiText("Ungültige Bildabmessungen."));
   const sizes = assets.map((a) => {
     const scale = Math.max(
       1 / Math.min(a.width, a.height),
@@ -142,11 +143,11 @@ export function imagePlacementItems(
   const plan = planImagePlacement(assets, columns);
   if (existing.length + assets.length > 10000)
     throw new Error(
-      "Das Board hat nicht mehr genug Platz (maximal 10.000 Objekte einschließlich Verlauf).",
+      uiText("Das Board hat nicht mehr genug Platz (maximal 10.000 Objekte einschließlich Verlauf)."),
     );
   const topZ = Math.max(0, ...existing.map((item) => item.z ?? 0));
   if (![center.x, center.y, topZ].every(Number.isFinite))
-    throw new Error("Ungültige Platzierung.");
+    throw new Error(uiText("Ungültige Platzierung."));
   const items = assets.map((asset, index) => ({
     ...imageItem(asset, { x: 0, y: 0 }),
     ...plan.positions[index],
@@ -156,7 +157,7 @@ export function imagePlacementItems(
   }));
   if (!sceneSchema.safeParse({ elements: items, files: {} }).success)
     throw new Error(
-      "Die Bilder können hier nicht eingefügt werden. Bitte näher zur Boardmitte navigieren.",
+      uiText("Die Bilder können hier nicht eingefügt werden. Bitte näher zur Boardmitte navigieren."),
     );
   return items;
 }

@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { api } from "./api";
@@ -60,7 +61,7 @@ export function GuestExpiryDialog({
     expires <= Date.now() + maxGuestDays * 86400000;
   return (
     <div onKeyDown={(e) => e.stopPropagation()}>
-      <Dialog title="Laufzeit ändern" busy={busy} onClose={onClose}>
+      <Dialog title={uiText("Laufzeit ändern")} busy={busy} onClose={onClose}>
         <p>
           <strong>{invite.label}</strong>
           {context && (
@@ -73,8 +74,8 @@ export function GuestExpiryDialog({
           {guestRoleName(invite.role)}
         </p>
         <p>
-          Bisher gültig bis{" "}
-          <strong>{new Date(invite.expires).toLocaleString("de-DE")}</strong>.
+          {uiText("Bisher gültig bis")}{" "}
+          <strong>{new Date(invite.expires).toLocaleString(uiLocale())}</strong>.
         </p>
         <form
           onSubmit={(e) => {
@@ -112,7 +113,7 @@ export function GuestExpiryDialog({
           }}
         >
           <label>
-            Neuer Ablauf
+            {uiText("Neuer Ablauf")}
             <input
               ref={field}
               type="datetime-local"
@@ -126,7 +127,7 @@ export function GuestExpiryDialog({
             <div
               className="actions"
               role="group"
-              aria-label="Laufzeit ab jetzt"
+              aria-label={uiText("Laufzeit ab jetzt")}
             >
               {[7, 30, 90, 365].map((days) => (
                 <button
@@ -137,25 +138,22 @@ export function GuestExpiryDialog({
                     setValue(localDate(Date.now() + days * 86400000))
                   }
                 >
-                  {days} Tage ab jetzt
+                  {days} {uiText("Tage ab jetzt")}
                 </button>
               ))}
             </div>
           )}
           {!review && (
             <small>
-              Zukünftiges Datum in deiner lokalen Zeitzone wählen, höchstens{" "}
-              {maxGuestDays.toLocaleString("de-DE")} Tage ab jetzt.
+              {uiText("Zukünftiges Datum in deiner lokalen Zeitzone wählen, höchstens")}{" "}
+              {maxGuestDays.toLocaleString(uiLocale())} {uiText("Tage ab jetzt.")}
             </small>
           )}
           {review && (
             <p>
-              Neu gültig bis{" "}
-              <strong>{new Date(expires).toLocaleString("de-DE")}</strong>. Die
-              Laufzeit wird{" "}
-              {expires > invite.expires ? "verlängert" : "verkürzt"}. Der
-              bestehende Link und seine Rechte bleiben erhalten; alle Personen
-              mit diesem Link sind betroffen.
+              {uiText("Neu gültig bis")}{" "}
+              <strong>{new Date(expires).toLocaleString(uiLocale())}</strong>{uiText(". Die Laufzeit wird")}{" "}
+              {expires > invite.expires ? uiText("verlängert") : uiText("verkürzt")}{uiText(". Der bestehende Link und seine Rechte bleiben erhalten; alle Personen mit diesem Link sind betroffen.")}
             </p>
           )}
           {error && (
@@ -166,10 +164,10 @@ export function GuestExpiryDialog({
           {reloaded && (
             <p role="status">
               {expired
-                ? "Dieser Gastlink ist abgelaufen. Seine Laufzeit kann nicht mehr geändert werden."
+                ? uiText("Dieser Gastlink ist abgelaufen. Seine Laufzeit kann nicht mehr geändert werden.")
                 : value === initial
-                  ? "Aktueller Stand geladen. Dein Entwurf entspricht bereits dem gespeicherten Ablauf."
-                  : "Aktueller Stand geladen. Dein Datum bleibt erhalten; bitte die Änderung erneut prüfen."}
+                  ? uiText("Aktueller Stand geladen. Dein Entwurf entspricht bereits dem gespeicherten Ablauf.")
+                  : uiText("Aktueller Stand geladen. Dein Datum bleibt erhalten; bitte die Änderung erneut prüfen.")}
             </p>
           )}
           {(stale || error) && (
@@ -201,13 +199,13 @@ export function GuestExpiryDialog({
               disabled={busy}
               onClick={review && !stale ? () => setReview(false) : onClose}
             >
-              {review && !stale ? "Zurück" : "Schließen"}
+              {review && !stale ? uiText("Zurück") : uiText("Schließen")}
             </button>
             <button
               className="primary"
               disabled={busy || stale || !valid || value === initial}
             >
-              {review ? "Laufzeit speichern" : "Änderung prüfen"}
+              {review ? uiText("Laufzeit speichern") : uiText("Änderung prüfen")}
             </button>
           </div>
         </form>

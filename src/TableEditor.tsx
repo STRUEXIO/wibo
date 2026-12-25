@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import type { Item } from "./model";
@@ -18,14 +19,14 @@ export type TableChange = {
   widths?: number[];
 };
 type Grid = { cells: string[][]; colors: string[][]; widths?: number[] };
-const cellColors = [
-  ["", "Keine"],
-  ["#e6f3ed", "Grün"],
-  ["#fff6c7", "Gelb"],
-  ["#ffe0d6", "Rot"],
-  ["#dcebff", "Blau"],
-  ["#ece3ff", "Lila"],
-  ["#eeeeee", "Grau"],
+const cellColors = () => [
+  ["", uiText("Keine")],
+  ["#e6f3ed", uiText("Grün")],
+  ["#fff6c7", uiText("Gelb")],
+  ["#ffe0d6", uiText("Rot")],
+  ["#dcebff", uiText("Blau")],
+  ["#ece3ff", uiText("Lila")],
+  ["#eeeeee", uiText("Grau")],
 ] as const;
 const average = (w: number[]) => w.reduce((a, b) => a + b, 0) / w.length;
 const gridOps = {
@@ -125,7 +126,7 @@ export default function TableEditor({
   }
   const { row, column } = focus;
   return (
-    <Dialog title="Tabelle bearbeiten" busy={false} onClose={onClose}>
+    <Dialog title={uiText("Tabelle bearbeiten")} busy={false} onClose={onClose}>
       <form
         className="table-editor"
         onKeyDown={(e) => {
@@ -151,7 +152,7 @@ export default function TableEditor({
         <div
           className="table-editor-tools"
           role="toolbar"
-          aria-label="Zeilen und Spalten"
+          aria-label={uiText("Zeilen und Spalten")}
         >
           <button
             type="button"
@@ -159,7 +160,7 @@ export default function TableEditor({
               edit(() => ({ grid: gridOps.insertRow(grid, row), row }))
             }
           >
-            Zeile darüber
+            {uiText("Zeile darüber")}
           </button>
           <button
             type="button"
@@ -170,14 +171,14 @@ export default function TableEditor({
               }))
             }
           >
-            Zeile darunter
+            {uiText("Zeile darunter")}
           </button>
           <button
             type="button"
             disabled={cells.length === 1}
             onClick={() => edit(() => ({ grid: gridOps.removeRow(grid, row) }))}
           >
-            Zeile löschen
+            {uiText("Zeile löschen")}
           </button>
           <button
             type="button"
@@ -185,7 +186,7 @@ export default function TableEditor({
               edit(() => ({ grid: gridOps.insertColumn(grid, column), column }))
             }
           >
-            Spalte links
+            {uiText("Spalte links")}
           </button>
           <button
             type="button"
@@ -196,7 +197,7 @@ export default function TableEditor({
               }))
             }
           >
-            Spalte rechts
+            {uiText("Spalte rechts")}
           </button>
           <button
             type="button"
@@ -205,21 +206,21 @@ export default function TableEditor({
               edit(() => ({ grid: gridOps.removeColumn(grid, column) }))
             }
           >
-            Spalte löschen
+            {uiText("Spalte löschen")}
           </button>
         </div>
         <div
           className="table-editor-colors"
           role="group"
-          aria-label="Farbe der ausgewählten Zelle"
+          aria-label={uiText("Farbe der ausgewählten Zelle")}
         >
-          <span>Zellfarbe:</span>
-          {cellColors.map(([value, name]) => (
+          <span>{uiText("Zellfarbe:")}</span>
+          {cellColors().map(([value, name]) => (
             <button
               key={name}
               type="button"
               title={name}
-              aria-label={`Zellfarbe ${name}`}
+              aria-label={uiText("Zellfarbe {0}", name)}
               aria-pressed={(grid.colors[row]?.[column] ?? "") === value}
               style={{ background: value || "#ffffff" }}
               onClick={() => {
@@ -254,7 +255,7 @@ export default function TableEditor({
                     >
                       <textarea
                         data-cell={`${r}-${c}`}
-                        aria-label={`Zeile ${r + 1}, Spalte ${c + 1}`}
+                        aria-label={uiText("Zeile {0}, Spalte {1}", r + 1, c + 1)}
                         rows={1}
                         maxLength={TABLE_MAX_CELL}
                         value={value}
@@ -307,12 +308,10 @@ export default function TableEditor({
             checked={header}
             onChange={(e) => setHeader(e.target.checked)}
           />{" "}
-          Erste Zeile als Kopfzeile hervorheben
+          {uiText("Erste Zeile als Kopfzeile hervorheben")}
         </label>
         <small className="muted">
-          Tab: nächste Zelle · Enter: Zelle darunter · Umschalt+Enter:
-          Zeilenumbruch · Aus Excel oder Calc kopierte Bereiche lassen sich
-          direkt einfügen.
+          {uiText("Tab: nächste Zelle · Enter: Zelle darunter · Umschalt+Enter: Zeilenumbruch · Aus Excel oder Calc kopierte Bereiche lassen sich direkt einfügen.")}
         </small>
         {error && (
           <p className="error" role="alert">
@@ -321,10 +320,10 @@ export default function TableEditor({
         )}
         <div className="actions">
           <button type="button" onClick={onClose}>
-            Abbrechen
+            {uiText("Abbrechen")}
           </button>
           <button type="submit" className="primary">
-            Übernehmen
+            {uiText("Übernehmen")}
           </button>
         </div>
       </form>

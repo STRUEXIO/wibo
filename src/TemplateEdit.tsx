@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import type { TemplateInfo } from "../shared/templates.mjs";
@@ -77,7 +78,7 @@ export function TemplateEdit({
     }
   }
   return (
-    <Dialog title="Vorlagendetails bearbeiten" busy={busy} onClose={onClose}>
+    <Dialog title={uiText("Vorlagendetails bearbeiten")} busy={busy} onClose={onClose}>
       <form
         className="template-edit"
         onSubmit={(e) => {
@@ -89,11 +90,10 @@ export function TemplateEdit({
         }}
       >
         <p>
-          Name und Beschreibung helfen eurem Team, den passenden Ablauf zu
-          finden. Objekte und Bilder der Vorlage bleiben erhalten.
+          {uiText("Name und Beschreibung helfen eurem Team, den passenden Ablauf zu finden. Objekte und Bilder der Vorlage bleiben erhalten.")}
         </p>
         <label>
-          Vorlagenname
+          {uiText("Vorlagenname")}
           <input
             ref={name}
             value={title}
@@ -104,7 +104,7 @@ export function TemplateEdit({
           />
         </label>
         <label>
-          Beschreibung
+          {uiText("Beschreibung")}
           <textarea
             value={description}
             rows={5}
@@ -114,15 +114,13 @@ export function TemplateEdit({
           />
         </label>
         <small>
-          {description.length}/500 Zeichen ·{" "}
-          {baseline.archived ? "Archivierte Vorlage" : "Verfügbare Vorlage"}
+          {description.length}{uiText("/500 Zeichen ·")}{" "}
+          {baseline.archived ? uiText("Archivierte Vorlage") : uiText("Verfügbare Vorlage")}
         </small>
         {stale && (
           <div className="library-conflict" role="status">
             <p>
-              Diese Vorlage wurde inzwischen geändert oder ist nicht mehr
-              verfügbar. Dein Entwurf bleibt erhalten. Lade den aktuellen Stand,
-              bevor du erneut speicherst.
+              {uiText("Diese Vorlage wurde inzwischen geändert oder ist nicht mehr verfügbar. Dein Entwurf bleibt erhalten. Lade den aktuellen Stand, bevor du erneut speicherst.")}
             </p>
             <button
               type="button"
@@ -132,7 +130,7 @@ export function TemplateEdit({
                   const next = await onRefresh();
                   if (!alive.current) return;
                   if (!next)
-                    throw new Error("Die Vorlage ist nicht mehr verfügbar.");
+                    throw new Error(uiText("Die Vorlage ist nicht mehr verfügbar."));
                   setBaseline(next);
                   setTitle(next.title);
                   setDescription(next.description);
@@ -141,7 +139,7 @@ export function TemplateEdit({
                 })
               }
             >
-              Aktuellen Stand laden und Entwurf ersetzen
+              {uiText("Aktuellen Stand laden und Entwurf ersetzen")}
             </button>
           </div>
         )}
@@ -152,10 +150,10 @@ export function TemplateEdit({
         )}
         <div className="actions">
           <button type="button" disabled={busy} onClick={onClose}>
-            Abbrechen
+            {uiText("Abbrechen")}
           </button>
           <button className="primary" disabled={busy || stale || !valid}>
-            {busy ? "Bitte warten …" : "Änderungen speichern"}
+            {busy ? uiText("Bitte warten …") : uiText("Änderungen speichern")}
           </button>
         </div>
       </form>

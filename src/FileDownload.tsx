@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { loadBlob, saveBlob } from "./api";
@@ -67,14 +68,14 @@ export function FileDownload({
       current.signal.throwIfAborted();
       if (alive.current) {
         saveBlob(blob, "WiBo-Dateien.zip");
-        setNotice("ZIP-Download gestartet.");
+        setNotice(uiText("ZIP-Download gestartet."));
       }
     } catch (error) {
       if (alive.current)
         setNotice(
           current.signal.aborted
-            ? "Download abgebrochen. Es wurde kein Archiv heruntergeladen."
-            : `${(error as Error).message} Es wurde kein Archiv heruntergeladen.`,
+            ? uiText("Download abgebrochen. Es wurde kein Archiv heruntergeladen.")
+            : uiText("{0} Es wurde kein Archiv heruntergeladen.", (error as Error).message),
         );
     } finally {
       controller.current = null;
@@ -89,11 +90,10 @@ export function FileDownload({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Dateien herunterladen" busy={busy} onClose={onClose}>
+      <Dialog title={uiText("Dateien herunterladen")} busy={busy} onClose={onClose}>
         <div className="batch-upload">
           <p>
-            Bis zu 20 Dateien und 50 MB als ZIP. Die aktuellen Dateifilter
-            gelten auch hier.
+            {uiText("Bis zu 20 Dateien und 50 MB als ZIP. Die aktuellen Dateifilter gelten auch hier.")}
           </p>
           <div className="batch-upload-actions">
             <button
@@ -108,7 +108,7 @@ export function FileDownload({
                 setNotice("");
               }}
             >
-              Erste {Math.min(20, limit, files.length)} auswählen
+              {uiText("Erste")} {Math.min(20, limit, files.length)} {uiText("auswählen")}
             </button>
             <button
               disabled={busy || !selected.length}
@@ -117,7 +117,7 @@ export function FileDownload({
                 setNotice("");
               }}
             >
-              Auswahl aufheben
+              {uiText("Auswahl aufheben")}
             </button>
           </div>
           <ul className="file-download-list">
@@ -145,7 +145,7 @@ export function FileDownload({
                     <small>{fileSize(Number(file.size))}</small>
                     {selected.includes(file.id) &&
                       names[chosen.indexOf(file)] !== file.name && (
-                        <small>Im ZIP: {names[chosen.indexOf(file)]}</small>
+                        <small>{uiText("Im ZIP:")} {names[chosen.indexOf(file)]}</small>
                       )}
                   </span>
                 </label>
@@ -154,13 +154,13 @@ export function FileDownload({
           </ul>
           {files.length > limit && (
             <button disabled={busy} onClick={() => setLimit((n) => n + 20)}>
-              Weitere Dateien anzeigen
+              {uiText("Weitere Dateien anzeigen")}
             </button>
           )}
           <p role="status">
-            {chosen.length} ausgewählt ·{" "}
+            {chosen.length} {uiText("ausgewählt ·")}{" "}
             {fileSize(chosen.reduce((n, f) => n + Number(f.size), 0))}
-            {busy ? ` · ${completed} / ${chosen.length} geladen` : ""}
+            {busy ? uiText(" · {0} / {1} geladen", completed, chosen.length) : ""}
           </p>
           {issue && chosen.length > 0 && (
             <p role="alert" className="error">
@@ -171,7 +171,7 @@ export function FileDownload({
           <div className="batch-upload-actions">
             {busy ? (
               <button onClick={() => controller.current?.abort()}>
-                Download abbrechen
+                {uiText("Download abbrechen")}
               </button>
             ) : (
               <button
@@ -179,20 +179,17 @@ export function FileDownload({
                 disabled={!!issue}
                 onClick={() => void start()}
               >
-                ZIP herunterladen
+                {uiText("ZIP herunterladen")}
               </button>
             )}
             <button disabled={busy} onClick={onClose}>
-              Schließen
+              {uiText("Schließen")}
             </button>
           </div>
           <details>
-            <summary>Hinweise zum ZIP</summary>
+            <summary>{uiText("Hinweise zum ZIP")}</summary>
             <small>
-              Gleichnamige Dateien erhalten im ZIP einen Namenszusatz. Bei
-              fehlenden Dateien oder entzogenem Zugriff wird der gesamte
-              Download abgebrochen. Namen entsprechen der Liste beim Öffnen
-              dieses Dialogs. Die Dateien werden ohne Komprimierung gebündelt.
+              {uiText("Gleichnamige Dateien erhalten im ZIP einen Namenszusatz. Bei fehlenden Dateien oder entzogenem Zugriff wird der gesamte Download abgebrochen. Namen entsprechen der Liste beim Öffnen dieses Dialogs. Die Dateien werden ohne Komprimierung gebündelt.")}
             </small>
           </details>
         </div>

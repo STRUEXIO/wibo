@@ -1,9 +1,10 @@
+import { uiText } from "../shared/i18n.mjs";
 import sharp from "sharp";
 export async function prepareImage(input) {
   const invalid = (message, status = 422) =>
     Object.assign(new Error(message), { status });
   if (input.length > 5 * 1024 * 1024)
-    throw invalid("Maximal 5 MB pro Bild.", 413);
+    throw invalid(uiText("Maximal 5 MB pro Bild."), 413);
   const raster =
     input
       .subarray(0, 8)
@@ -11,7 +12,7 @@ export async function prepareImage(input) {
     (input[0] === 255 && input[1] === 216 && input[2] === 255) ||
     (input.toString("ascii", 0, 4) === "RIFF" &&
       input.toString("ascii", 8, 12) === "WEBP");
-  if (!raster) throw invalid("Bitte ein PNG-, JPEG- oder WebP-Bild verwenden.");
+  if (!raster) throw invalid(uiText("Bitte ein PNG-, JPEG- oder WebP-Bild verwenden."));
   try {
     const image = sharp(input, {
       limitInputPixels: 20_000_000,
@@ -38,7 +39,7 @@ export async function prepareImage(input) {
     };
   } catch {
     throw invalid(
-      "Bild nicht lesbar oder zu groß. Maximal 20 Megapixel; keine Animationen.",
+      uiText("Bild nicht lesbar oder zu groß. Maximal 20 Megapixel; keine Animationen."),
     );
   }
 }

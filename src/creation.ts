@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { newItem, type Item } from "./model.ts";
 import { type Point } from "./editor.ts";
 import { makeStroke } from "./geometry.ts";
@@ -42,7 +43,7 @@ export function beginCreation(
       "pen",
     ].includes(type)
   )
-    throw new Error("Bitte ein Zeichenwerkzeug auswählen.");
+    throw new Error(uiText("Bitte ein Zeichenwerkzeug auswählen."));
   const base = newItem(type as Item["type"], start.x, start.y);
   if (type === "pen" && penStyle) Object.assign(base, penStyle);
   if (shapeTools.includes(tool))
@@ -84,7 +85,7 @@ export function creationPreview(
     ) ||
     options.zoom <= 0
   )
-    throw new Error("Die Zeichenposition ist ungültig. Bitte erneut beginnen.");
+    throw new Error(uiText("Die Zeichenposition ist ungültig. Bitte erneut beginnen."));
   const { base, tool } = draft;
   const distance =
     Math.hypot(end.x - draft.start.x, end.y - draft.start.y) * options.zoom;
@@ -187,10 +188,10 @@ export function creationPreview(
 export function prepareCreatedItem(scene: Item[], item: Item): Item {
   if (scene.length >= 10000)
     throw new Error(
-      "Das Board hat sein Limit von 10.000 Elementen erreicht, einschließlich gelöschter Elemente im Verlauf.",
+      uiText("Das Board hat sein Limit von 10.000 Elementen erreicht, einschließlich gelöschter Elemente im Verlauf."),
     );
   if (scene.some((i) => i.id === item.id))
-    throw new Error("Das Element existiert bereits. Bitte erneut zeichnen.");
+    throw new Error(uiText("Das Element existiert bereits. Bitte erneut zeichnen."));
   const visible = scene.filter((i) => !i.isDeleted);
   const z =
     item.type === "frame"
@@ -199,7 +200,7 @@ export function prepareCreatedItem(scene: Item[], item: Item): Item {
   const result = { ...item, z };
   if (!sceneSchema.safeParse({ elements: [result], files: {} }).success)
     throw new Error(
-      "Die Zeichnung überschreitet die zulässigen Maße oder Positionen. Bitte näher am Boardinhalt oder kleiner zeichnen.",
+      uiText("Die Zeichnung überschreitet die zulässigen Maße oder Positionen. Bitte näher am Boardinhalt oder kleiner zeichnen."),
     );
   return result;
 }

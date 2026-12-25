@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { visiblePolling } from "./visible-polling";
@@ -124,10 +125,10 @@ export function useWorkshopTimer(boardId: string) {
         const status = (e as { status?: number })?.status;
         setCommandError(
           status === 409
-            ? "Der Befehl passt nicht mehr zum aktuellen Timerstand. Bitte den Stand prüfen und danach neu entscheiden."
+            ? uiText("Der Befehl passt nicht mehr zum aktuellen Timerstand. Bitte den Stand prüfen und danach neu entscheiden.")
             : status && status >= 400 && status < 500 && status !== 408
-              ? `${(e as Error).message} Bitte den aktuellen Timerstand prüfen.`
-              : "Die Timeraktion wurde nicht bestätigt und kann bereits ausgeführt worden sein. Sie wird nicht automatisch wiederholt. Bitte den aktuellen Timerstand prüfen.",
+              ? uiText("{0} Bitte den aktuellen Timerstand prüfen.", (e as Error).message)
+              : uiText("Die Timeraktion wurde nicht bestätigt und kann bereits ausgeführt worden sein. Sie wird nicht automatisch wiederholt. Bitte den aktuellen Timerstand prüfen."),
         );
       }
     } finally {

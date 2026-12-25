@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import {
   useEffect,
   useRef,
@@ -10,11 +11,11 @@ import type { Item } from "./model";
 import type { ImageCrop } from "./image-crop";
 import { moveCrop, resizeCrop, type CropCorner } from "./crop-controls";
 
-const corners = [
-  ["nw", "oben links"],
-  ["ne", "oben rechts"],
-  ["sw", "unten links"],
-  ["se", "unten rechts"],
+const corners = () => [
+  ["nw", uiText("oben links")],
+  ["ne", uiText("oben rechts")],
+  ["sw", uiText("unten links")],
+  ["se", uiText("unten rechts")],
 ] as const;
 type Drag = {
   id: number;
@@ -205,7 +206,7 @@ export function CropPreview({
         <svg
           viewBox={`0 0 ${item.width} ${item.height}`}
           role="img"
-          aria-label="Vorschau: Abgedunkelte Bildbereiche werden ausgeblendet"
+          aria-label={uiText("Vorschau: Abgedunkelte Bildbereiche werden ausgeblendet")}
         >
           <BoardImage item={item} boardId={boardId} />
           <g
@@ -223,8 +224,8 @@ export function CropPreview({
         <button
           type="button"
           className="image-crop-move"
-          aria-label="Bildausschnitt verschieben"
-          title="Ziehen oder Pfeiltasten: Ausschnitt verschieben"
+          aria-label={uiText("Bildausschnitt verschieben")}
+          title={uiText("Ziehen oder Pfeiltasten: Ausschnitt verschieben")}
           style={{
             left: `${x * 100}%`,
             top: `${y * 100}%`,
@@ -235,13 +236,13 @@ export function CropPreview({
           onPointerDown={(e) => start(e, "move")}
           onKeyDown={(e) => key(e, "move")}
         />
-        {corners.map(([corner, label]) => (
+        {corners().map(([corner, label]) => (
           <button
             key={corner}
             type="button"
             className={`image-crop-handle ${corner}`}
-            aria-label={`Zuschnitt ${label}`}
-            title="Ziehen oder Pfeiltasten: Ausschnitt ändern"
+            aria-label={uiText("Zuschnitt {0}", label)}
+            title={uiText("Ziehen oder Pfeiltasten: Ausschnitt ändern")}
             style={{
               left: `${(x + (corner.includes("w") ? 0 : w)) * 100}%`,
               top: `${(y + (corner.includes("n") ? 0 : h)) * 100}%`,

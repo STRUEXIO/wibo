@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 const revision = z.string().min(1).max(100);
@@ -24,7 +25,7 @@ export async function keepActiveOwners(c, userId, teamId) {
     ).rows;
     if (!owners.some((u) => u.id !== userId))
       fail(
-        "Mindestens ein aktiver Besitzer muss im Team bleiben. Bitte zuerst ein weiteres aktives Mitglied zum Besitzer ernennen.",
+        uiText("Mindestens ein aktiver Besitzer muss im Team bleiben. Bitte zuerst ein weiteres aktives Mitglied zum Besitzer ernennen."),
       );
   }
 }
@@ -35,7 +36,7 @@ export function registerTeamMembers(
 ) {
   app.get("/api/teams/:id/members", needUser, async (req, res) => {
     if (!(await teamRole(req, req.params.id)))
-      return res.status(403).json({ error: "Kein Zugriff auf dieses Team." });
+      return res.status(403).json({ error: uiText("Kein Zugriff auf dieses Team.") });
     res.setHeader("Cache-Control", "no-store");
     res.json(
       (
@@ -52,14 +53,14 @@ export function registerTeamMembers(
       await c.query("BEGIN");
       await c.query("SELECT id FROM account_guard WHERE id=1 FOR UPDATE");
       const actor = await identity(req);
-      if (!actor) fail("Bitte erneut anmelden.", 401);
+      if (!actor) fail(uiText("Bitte erneut anmelden."), 401);
       const own = (
         await c.query(
           "SELECT role FROM members WHERE team_id=$1 AND user_id=$2",
           [req.params.id, actor.id],
         )
       ).rows[0];
-      if (!own) fail("Kein Zugriff auf dieses Team.", 403);
+      if (!own) fail(uiText("Kein Zugriff auf dieses Team."), 403);
       const result = await fn(c, actor, own.role);
       await c.query("COMMIT");
       return result;
@@ -85,7 +86,7 @@ export function registerTeamMembers(
       .parse(req.body);
     await write(req, async (c, actor, ownRole) => {
       if (ownRole !== "owner")
-        fail("Nur Besitzer können Mitglieder hinzufügen.", 403);
+        fail(uiText("Nur Besitzer können Mitglieder hinzufügen."), 403);
       const user = (
         await c.query(
           "SELECT id FROM users WHERE email=$1 AND disabled=false",
@@ -94,7 +95,7 @@ export function registerTeamMembers(
       ).rows[0];
       if (!user)
         fail(
-          "Ein aktives Konto muss in der Benutzerverwaltung vorhanden sein.",
+          uiText("Ein aktives Konto muss in der Benutzerverwaltung vorhanden sein."),
           404,
         );
       const existing = (
@@ -105,7 +106,7 @@ export function registerTeamMembers(
       ).rows[0];
       if (existing)
         fail(
-          "Dieses Konto ist bereits Mitglied. Seine Rolle kann unter „Rolle ändern“ angepasst werden.",
+          uiText("Dieses Konto ist bereits Mitglied. Seine Rolle kann unter „Rolle ändern“ angepasst werden."),
           409,
         );
       await c.query(
@@ -123,22 +124,22 @@ export function registerTeamMembers(
       .parse(req.body);
     await write(req, async (c, actor, ownRole) => {
       if (ownRole !== "owner" && !(remove && actor.id === req.params.user))
-        fail("Nur Besitzer können andere Mitgliedschaften verwalten.", 403);
+        fail(uiText("Nur Besitzer können andere Mitgliedschaften verwalten."), 403);
       const member = (
         await c.query(
           "SELECT m.role,m.revision,u.disabled FROM members m JOIN users u ON u.id=m.user_id WHERE m.team_id=$1 AND m.user_id=$2",
           [req.params.id, req.params.user],
         )
       ).rows[0];
-      if (!member) fail("Mitgliedschaft nicht gefunden.", 404);
+      if (!member) fail(uiText("Mitgliedschaft nicht gefunden."), 404);
       if (member.revision !== input.revision)
         fail(
-          "Die Mitgliedschaft wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+          uiText("Die Mitgliedschaft wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           409,
           req.params.user,
         );
       if (!remove && input.role === "owner" && member.disabled)
-        fail("Ein deaktiviertes Konto kann nicht zum Besitzer ernannt werden.");
+        fail(uiText("Ein deaktiviertes Konto kann nicht zum Besitzer ernannt werden."));
       if (member.role === "owner" && (remove || input.role !== "owner"))
         await keepActiveOwners(c, req.params.user, req.params.id);
       if (remove) {

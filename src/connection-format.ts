@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { update, type Item } from "./model.ts";
 import { editable } from "./editor.ts";
 import { sceneSchema } from "../shared/scene-schema.mjs";
@@ -15,7 +16,7 @@ export function validateConnectionPatch(patch: ConnectionPatch) {
     Object.values(patch).some((value) => value === undefined)
   )
     throw new Error(
-      "Bitte eine Linienbreite von 1 bis 12 in 0,5-Schritten und gültige Linien- und Endsymbole wählen.",
+      uiText("Bitte eine Linienbreite von 1 bis 12 in 0,5-Schritten und gültige Linien- und Endsymbole wählen."),
     );
   return result.data;
 }
@@ -39,13 +40,13 @@ export function formatConnections(
         !editable(item)
       )
         throw new Error(
-          "Eine Verbindung wurde entfernt, geändert oder gesperrt. Bitte den Dialog erneut öffnen.",
+          uiText("Eine Verbindung wurde entfernt, geändert oder gesperrt. Bitte den Dialog erneut öffnen."),
         );
       const before = connectionStyle(original),
         now = connectionStyle(item);
       if (keys.some((key) => before[key] !== now[key]))
         throw new Error(
-          "Die Liniengestaltung wurde inzwischen geändert. Bitte den Dialog mit dem aktuellen Stand erneut öffnen.",
+          uiText("Die Liniengestaltung wurde inzwischen geändert. Bitte den Dialog mit dem aktuellen Stand erneut öffnen."),
         );
       return keys.some((key) => now[key] !== patch[key])
         ? update(item, patch)
@@ -53,6 +54,6 @@ export function formatConnections(
     })
     .filter((item): item is Item => !!item);
   if (!sceneSchema.safeParse({ elements: changed, files: {} }).success)
-    throw new Error("Die Liniengestaltung konnte nicht übernommen werden.");
+    throw new Error(uiText("Die Liniengestaltung konnte nicht übernommen werden."));
   return changed;
 }

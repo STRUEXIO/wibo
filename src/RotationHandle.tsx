@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import type { Item } from "./model";
 import { centerOf, rotatePoint, normalizeAngle } from "../shared/rotation.mjs";
@@ -43,7 +44,7 @@ export function RotationHandle({
       className="rotation-handle"
       role="button"
       tabIndex={0}
-      aria-label={`Drehen: ${angle ?? item.rotation ?? 0} Grad`}
+      aria-label={uiText("Drehen: {0} Grad", angle ?? item.rotation ?? 0)}
       transform={`translate(${p.x},${p.y})`}
       onDoubleClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => {
@@ -108,8 +109,7 @@ export function RotationHandle({
       }}
     >
       <title>
-        Ziehen: drehen · Umschalt: 15°-Schritte · Pfeiltasten: 1°, Umschalt: 15°
-        · Pos1: zurücksetzen
+        {uiText("Ziehen: drehen · Umschalt: 15°-Schritte · Pfeiltasten: 1°, Umschalt: 15° · Pos1: zurücksetzen")}
       </title>
       <circle r={20 / zoom} fill="transparent" />
       <circle

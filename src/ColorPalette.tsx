@@ -1,21 +1,22 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 
-export const surfaceColors = [
-  ["Gelb", "#fff0ab"],
-  ["Pfirsich", "#ffd5c5"],
-  ["Flieder", "#d9ccff"],
+export const surfaceColors = () => [
+  [uiText("Gelb"), "#fff0ab"],
+  [uiText("Pfirsich"), "#ffd5c5"],
+  [uiText("Flieder"), "#d9ccff"],
   ["Mint", "#c8eadb"],
-  ["Hellblau", "#cce6ff"],
-  ["Weiß", "#ffffff"],
+  [uiText("Hellblau"), "#cce6ff"],
+  [uiText("Weiß"), "#ffffff"],
 ] as const;
-export const inkColors = [
-  ["Dunkelgrün", "#283e32"],
-  ["Schwarz", "#111111"],
-  ["Weiß", "#ffffff"],
-  ["Violett", "#734ba1"],
-  ["Blau", "#2459a6"],
-  ["Rot", "#b23a38"],
+export const inkColors = () => [
+  [uiText("Dunkelgrün"), "#283e32"],
+  [uiText("Schwarz"), "#111111"],
+  [uiText("Weiß"), "#ffffff"],
+  [uiText("Violett"), "#734ba1"],
+  [uiText("Blau"), "#2459a6"],
+  [uiText("Rot"), "#b23a38"],
 ] as const;
 
 export function ColorPalette({
@@ -39,7 +40,7 @@ export function ColorPalette({
     try {
       const normalized = color.trim();
       if (!/^#[0-9a-f]{6}$/i.test(normalized))
-        throw new Error("Hexfarbe mit sechs Stellen eingeben, z. B. #2459a6.");
+        throw new Error(uiText("Hexfarbe mit sechs Stellen eingeben, z. B. #2459a6."));
       onApply(normalized.toLowerCase());
       setHex(normalized.toLowerCase());
       setError("");
@@ -52,12 +53,12 @@ export function ColorPalette({
       <div className="quick-color-heading">
         <span>
           {label}
-          {value === undefined && <small> · Gemischt</small>}
+          {value === undefined && <small> {uiText("· Gemischt")}</small>}
         </span>
         <input
           type="color"
-          aria-label={`Eigene ${label}`}
-          title={`Eigene ${label}`}
+          aria-label={uiText("Eigene {0}", label)}
+          title={uiText("Eigene {0}", label)}
           value={value ?? "#34564c"}
           onChange={(e) => apply(e.target.value)}
         />
@@ -65,7 +66,7 @@ export function ColorPalette({
       <div
         className="selection-color-grid"
         role="group"
-        aria-label={`${label} wählen`}
+        aria-label={uiText("{0} wählen", label)}
       >
         {colors.map(([name, color]) => (
           <button
@@ -82,7 +83,7 @@ export function ColorPalette({
       </div>
       <div className="quick-color-value">
         <input
-          aria-label={`${label} als Hexwert`}
+          aria-label={uiText("{0} als Hexwert", label)}
           placeholder="#RRGGBB"
           value={hex}
           spellCheck={false}
@@ -101,8 +102,8 @@ export function ColorPalette({
         />
         <button
           type="button"
-          title={`${label} übernehmen`}
-          aria-label={`${label} übernehmen`}
+          title={uiText("{0} übernehmen", label)}
+          aria-label={uiText("{0} übernehmen", label)}
           onClick={() => apply(hex)}
         >
           <Check size={17} />

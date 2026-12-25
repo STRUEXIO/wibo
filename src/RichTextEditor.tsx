@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   Bold,
@@ -99,7 +100,7 @@ export function RichTextEditor({
     next = normalizeRuns(next);
     if (!richTextSchema.safeParse(next).success) {
       setMessage(
-        "Höchstens 5.000 Zeichen. Die letzte Eingabe wurde nicht übernommen.",
+        uiText("Höchstens 5.000 Zeichen. Die letzte Eingabe wurde nicht übernommen."),
       );
       writeRuns(inputRef.current!, runs.current);
       restore(Math.min(start, plainText(runs.current).length));
@@ -229,13 +230,13 @@ export function RichTextEditor({
       <div
         className="rich-text-toolbar"
         role="toolbar"
-        aria-label="Textauswahl formatieren"
+        aria-label={uiText("Textauswahl formatieren")}
       >
         {(
           [
-            ["bold", "Fett", Bold],
-            ["italic", "Kursiv", Italic],
-            ["underline", "Unterstrichen", Underline],
+            ["bold", uiText("Fett"), Bold],
+            ["italic", uiText("Kursiv"), Italic],
+            ["underline", uiText("Unterstrichen"), Underline],
           ] as const
         ).map(([key, title, Icon]) => (
           <button
@@ -249,10 +250,10 @@ export function RichTextEditor({
             <Icon size={18} />
           </button>
         ))}
-        <label title="Textfarbe" className="rich-text-color">
-          <span className="visually-hidden">Textfarbe</span>
+        <label title={uiText("Textfarbe")} className="rich-text-color">
+          <span className="visually-hidden">{uiText("Textfarbe")}</span>
           <input
-            aria-label="Textfarbe der Auswahl"
+            aria-label={uiText("Textfarbe der Auswahl")}
             type="color"
             defaultValue={base.textColor}
             onChange={(e) => format({ color: e.target.value })}
@@ -260,8 +261,8 @@ export function RichTextEditor({
         </label>
         <button
           type="button"
-          title="Aufzählung"
-          aria-label="Aufzählung"
+          title={uiText("Aufzählung")}
+          aria-label={uiText("Aufzählung")}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => list("bullet")}
         >
@@ -269,8 +270,8 @@ export function RichTextEditor({
         </button>
         <button
           type="button"
-          title="Nummerierung"
-          aria-label="Nummerierung"
+          title={uiText("Nummerierung")}
+          aria-label={uiText("Nummerierung")}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => list("number")}
         >
@@ -278,8 +279,8 @@ export function RichTextEditor({
         </button>
         <button
           type="button"
-          title="Teilformatierung entfernen"
-          aria-label="Teilformatierung entfernen"
+          title={uiText("Teilformatierung entfernen")}
+          aria-label={uiText("Teilformatierung entfernen")}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() =>
             format({
@@ -298,7 +299,7 @@ export function RichTextEditor({
         contentEditable
         suppressContentEditableWarning
         role="textbox"
-        aria-label="Text"
+        aria-label={uiText("Text")}
         aria-multiline="true"
         className="rich-text-input"
         style={{
@@ -345,8 +346,8 @@ export function RichTextEditor({
       />
       <small>
         {range.start === range.end
-          ? "Ohne Markierung gilt die Formatierung für den gesamten Text."
-          : "Formatierung gilt für den markierten Text."}
+          ? uiText("Ohne Markierung gilt die Formatierung für den gesamten Text.")
+          : uiText("Formatierung gilt für den markierten Text.")}
       </small>
       {message && (
         <p className="error" role="alert">

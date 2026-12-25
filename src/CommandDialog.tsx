@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useId, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { findCommands, stepCommand, type BoardCommand } from "./board-commands";
@@ -33,17 +34,17 @@ export default function CommandDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Schnellaktionen" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Schnellaktionen")} busy={false} onClose={onClose}>
         <div className="command-dialog">
           <label>
-            Aktion suchen
+            {uiText("Aktion suchen")}
             <input
               role="combobox"
               aria-autocomplete="list"
               aria-expanded="true"
               aria-controls={listId}
               aria-activedescendant={current ? optionId(current.id) : undefined}
-              placeholder="Zum Beispiel: Ebenen, Raster, Stift …"
+              placeholder={uiText("Zum Beispiel: Ebenen, Raster, Stift …")}
               maxLength={200}
               value={query}
               onChange={(e) => {
@@ -76,18 +77,17 @@ export default function CommandDialog({
             />
           </label>
           <small>
-            Pfeiltasten wählen · Enter ausführen · Esc schließen. Strg/Cmd+K
-            öffnet diesen Schnellzugriff außerhalb von Texteingaben.
+            {uiText("Pfeiltasten wählen · Enter ausführen · Esc schließen. Strg/Cmd+K öffnet diesen Schnellzugriff außerhalb von Texteingaben.")}
           </small>
           <output aria-live="polite">
-            {results.length} {results.length === 1 ? "Aktion" : "Aktionen"} ·{" "}
-            {results.filter((c) => !c.disabledReason).length} verfügbar
+            {results.length} {results.length === 1 ? uiText("Aktion") : uiText("Aktionen")} ·{" "}
+            {results.filter((c) => !c.disabledReason).length} {uiText("verfügbar")}
           </output>
           <div
             ref={list}
             id={listId}
             role="listbox"
-            aria-label="Boardaktionen"
+            aria-label={uiText("Boardaktionen")}
             className="command-results"
           >
             {results.map((command) => (
@@ -115,7 +115,7 @@ export default function CommandDialog({
             ))}
           </div>
           {!results.length && (
-            <p>Keine passende Aktion. Versuche einen anderen Suchbegriff.</p>
+            <p>{uiText("Keine passende Aktion. Versuche einen anderen Suchbegriff.")}</p>
           )}
           <button
             type="button"
@@ -123,7 +123,7 @@ export default function CommandDialog({
             disabled={!current}
             onClick={() => current && onChoose(current.id)}
           >
-            {current ? `Ausführen: ${current.title}` : "Keine Aktion verfügbar"}
+            {current ? uiText("Ausführen: {0}", current.title) : uiText("Keine Aktion verfügbar")}
           </button>
         </div>
       </Dialog>

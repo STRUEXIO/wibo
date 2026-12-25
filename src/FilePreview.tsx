@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { loadBlob } from "./api";
@@ -7,7 +8,7 @@ import { recoverableLazy } from "./RecoverableFeature";
 const PdfPreview = recoverableLazy(
   () => import("./PdfPreview"),
   "PdfPreview",
-  "PDF-Vorschau",
+  () => uiText("PDF-Vorschau"),
   true,
 );
 
@@ -37,14 +38,14 @@ function PreviewContent({
     void (async () => {
       try {
         if (Number(file.size) > 5 * 1024 * 1024)
-          throw new Error("Maximal 5 MB pro Vorschau.");
+          throw new Error(uiText("Maximal 5 MB pro Vorschau."));
         const loaded = await loadBlob(
           `/boards/${boardId}/files/${file.id}`,
           abort.signal,
         );
         if (disposed) return;
         if (loaded.size > 5 * 1024 * 1024)
-          throw new Error("Maximal 5 MB pro Vorschau.");
+          throw new Error(uiText("Maximal 5 MB pro Vorschau."));
         if (kind === "text") {
           const decoded = decodeTextPreview(
             new Uint8Array(await loaded.arrayBuffer()),
@@ -61,7 +62,7 @@ function PreviewContent({
         if (!disposed)
           setError(
             timedOut
-              ? "Die Vorschau konnte nicht rechtzeitig geladen werden."
+              ? uiText("Die Vorschau konnte nicht rechtzeitig geladen werden.")
               : (e as Error).message,
           );
       } finally {
@@ -81,10 +82,10 @@ function PreviewContent({
         {error}
       </p>
     );
-  if (!blob) return <p role="status">Dateivorschau wird geladen …</p>;
+  if (!blob) return <p role="status">{uiText("Dateivorschau wird geladen …")}</p>;
   if (kind === "pdf")
     return (
-      <Suspense fallback={<p role="status">PDF-Vorschau wird geladen …</p>}>
+      <Suspense fallback={<p role="status">{uiText("PDF-Vorschau wird geladen …")}</p>}>
         <PdfPreview blob={blob} onClose={onClose} />
       </Suspense>
     );
@@ -93,14 +94,14 @@ function PreviewContent({
       <div
         className="file-preview-surface"
         role="region"
-        aria-label="Bildvorschau"
+        aria-label={uiText("Bildvorschau")}
         tabIndex={0}
       >
         <img
           src={url}
           alt={file.name}
           onError={() =>
-            setError("Das Boardbild konnte nicht angezeigt werden.")
+            setError(uiText("Das Boardbild konnte nicht angezeigt werden."))
           }
         />
       </div>
@@ -109,25 +110,23 @@ function PreviewContent({
     return (
       <>
         <small>
-          Textvorschau (UTF-8). Formatierungen und Links werden als Text
-          angezeigt.
+          {uiText("Textvorschau (UTF-8). Formatierungen und Links werden als Text angezeigt.")}
         </small>
         {text.truncated && (
           <p role="status">
-            Gekürzte Vorschau: höchstens 100 KB und 1.000 Zeilen. Die
-            vollständige Datei steht als Download bereit.
+            {uiText("Gekürzte Vorschau: höchstens 100 KB und 1.000 Zeilen. Die vollständige Datei steht als Download bereit.")}
           </p>
         )}
         <pre
           className="file-preview-text"
           tabIndex={0}
-          aria-label="Dateiinhalt"
+          aria-label={uiText("Dateiinhalt")}
         >
-          {text.text || "(Leere Datei)"}
+          {text.text || uiText("(Leere Datei)")}
         </pre>
       </>
     );
-  return <p>Für diesen Dateityp ist keine Vorschau verfügbar.</p>;
+  return <p>{uiText("Für diesen Dateityp ist keine Vorschau verfügbar.")}</p>;
 }
 
 export default function FilePreview({
@@ -166,12 +165,12 @@ export default function FilePreview({
     setDownloadNotice("");
     try {
       await onDownload(controller.signal);
-      if (active.current) setDownloadNotice("Download gestartet.");
+      if (active.current) setDownloadNotice(uiText("Download gestartet."));
     } catch (e) {
       if (active.current) {
         if (controller.signal.aborted)
           setDownloadNotice(
-            "Download abgebrochen. Es wurde keine Datei heruntergeladen.",
+            uiText("Download abgebrochen. Es wurde keine Datei heruntergeladen."),
           );
         else setDownloadError((e as Error).message);
       }
@@ -182,19 +181,19 @@ export default function FilePreview({
   }
   return (
     <div className={`file-preview-modal${enlarged ? " is-enlarged" : ""}`}>
-      <Dialog title="Dateivorschau" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Dateivorschau")} busy={false} onClose={onClose}>
         <p className="file-preview-name">{file?.name ?? name}</p>
         {file && ["image", "pdf"].includes(previewKind(file) || "") && (
           <button
             aria-pressed={enlarged}
             onClick={() => setEnlarged((value) => !value)}
           >
-            {enlarged ? "Ganze Seite einpassen" : "Größere Ansicht"}
+            {enlarged ? uiText("Ganze Seite einpassen") : uiText("Größere Ansicht")}
           </button>
         )}
         {!file ? (
           <p role="alert">
-            Die Datei ist nicht mehr in der aktuellen Dateiliste verfügbar.
+            {uiText("Die Datei ist nicht mehr in der aktuellen Dateiliste verfügbar.")}
           </p>
         ) : (
           <PreviewContent
@@ -212,21 +211,21 @@ export default function FilePreview({
         {downloadNotice && <p role="status">{downloadNotice}</p>}
         <div className="file-preview-actions">
           <button disabled={!file} onClick={() => setAttempt((n) => n + 1)}>
-            Vorschau neu laden
+            {uiText("Vorschau neu laden")}
           </button>
           <button disabled={!file || downloading} onClick={() => void save()}>
             {downloading
-              ? "Download wird vorbereitet …"
-              : "Datei herunterladen"}
+              ? uiText("Download wird vorbereitet …")
+              : uiText("Datei herunterladen")}
           </button>
           {downloading && (
             <button onClick={() => pending.current?.abort()}>
-              Download abbrechen
+              {uiText("Download abbrechen")}
             </button>
           )}
-          <button onClick={onClose}>Vorschau schließen</button>
+          <button onClick={onClose}>{uiText("Vorschau schließen")}</button>
         </div>
-        <small>Die Vorschau verändert weder Datei noch Board.</small>
+        <small>{uiText("Die Vorschau verändert weder Datei noch Board.")}</small>
       </Dialog>
     </div>
   );

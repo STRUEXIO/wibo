@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { richLines } from "./rich-layout.ts";
 import { localRotation } from "../shared/rotation.mjs";
 import type { Item, Scene } from "./model.ts";
@@ -40,9 +41,9 @@ export function exportItems(scene: Item[], selected?: string[]): Item[] {
     .filter((i) => !i.isDeleted && (!include || include.has(i.id)))
     .sort((a, b) => (a.z ?? 0) - (b.z ?? 0) || a.index.localeCompare(b.index));
   if (!items.length)
-    throw new Error("Keine Objekte zum Exportieren ausgewählt.");
+    throw new Error(uiText("Keine Objekte zum Exportieren ausgewählt."));
   if (items.length > 2000)
-    throw new Error("Bitte höchstens 2.000 Objekte auf einmal exportieren.");
+    throw new Error(uiText("Bitte höchstens 2.000 Objekte auf einmal exportieren."));
   return items;
 }
 export function exportBounds(items: Item[], scene: Item[]): Box {
@@ -111,7 +112,7 @@ export function renderSvg(
   const live = validated.elements;
   const selectedIds = new Set(items.map((i) => i.id));
   items = exportItems(live.filter((i) => selectedIds.has(i.id)));
-  if (!items.length) throw new Error("Keine Objekte zum Exportieren.");
+  if (!items.length) throw new Error(uiText("Keine Objekte zum Exportieren."));
   const box = viewport ?? exportBounds(items, live);
   const defs: string[] = [];
   const parts: string[] = [];
@@ -130,12 +131,12 @@ export function renderSvg(
         !/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(data)
       )
         throw new Error(
-          "Ein Bild ist nicht verfügbar. Der Export wurde abgebrochen.",
+          uiText("Ein Bild ist nicht verfügbar. Der Export wurde abgebrochen."),
         );
       const viewport = imageViewport(i);
       body = `<svg width="${i.width}" height="${i.height}" viewBox="${viewport.viewBox}" overflow="hidden"><image width="${viewport.width}" height="${viewport.height}" preserveAspectRatio="xMidYMid meet" href="${data}"/></svg>`;
     } else if (i.type === "audio" || i.type === "video") {
-      body = `<rect width="${i.width}" height="${i.height}" rx="10" fill="#edf2f0" stroke="#34564c"/><text x="16" y="30" font-size="16" fill="#283e32">${i.type === "video" ? "Video" : "Audio"} · ${xml(i.text.slice(0, 60))}</text><text x="16" y="54" font-size="12" fill="#34564c">Auf dem Board abspielen</text>`;
+      body = `<rect width="${i.width}" height="${i.height}" rx="10" fill="#edf2f0" stroke="#34564c"/><text x="16" y="30" font-size="16" fill="#283e32">${i.type === "video" ? "Video" : uiText("Audio")} · ${xml(i.text.slice(0, 60))}</text><text x="16" y="54" font-size="12" fill="#34564c">Auf dem Board abspielen</text>`;
     } else if (isConnector(i)) {
       const route = connectorPath(i, live);
       const label = connectionLabel(i, route);
@@ -200,7 +201,7 @@ export function renderSvg(
         body += `<text clip-path="url(#text${n})" font-family="${xml(exportFont)}" font-size="${size}" font-weight="${weight}" font-style="${italic ? "italic" : "normal"}" text-anchor="${align === "center" ? "middle" : align === "right" ? "end" : "start"}" fill="${style.textColor}" xml:space="preserve">${lines.map((runs, row) => `<tspan x="${tx}" y="${y + offset + size + row * size * 1.4}">${runs.map((r) => `<tspan${r.bold === undefined ? "" : ` font-weight="${r.bold ? 700 : 400}"`}${r.italic === undefined ? "" : ` font-style="${r.italic ? "italic" : "normal"}"`}${r.underline ? ` text-decoration="underline"` : ""}${r.color ? ` fill="${r.color}"` : ""}>${xml(r.text)}</tspan>`).join("")}</tspan>`).join("")}</text>`;
       } else {
         const lines = wrapText(
-          i.text || (frame ? "Rahmen" : ""),
+          i.text || (frame ? uiText("Rahmen") : ""),
           width,
           frame ? 1 : Math.ceil(height / (size * 1.4)),
           (t) => measure(t, size, weight, italic),
@@ -226,7 +227,7 @@ export function renderSvg(
     bytes += new TextEncoder().encode(body).length;
     if (bytes > 40 * 1024 * 1024)
       throw new Error(
-        "Der Export ist zu groß (maximal 40 MB). Bitte eine kleinere Auswahl exportieren.",
+        uiText("Der Export ist zu groß (maximal 40 MB). Bitte eine kleinere Auswahl exportieren."),
       );
     parts.push(
       `<g transform="translate(${b.x},${b.y})${localRotation(i) ? " " + localRotation(i) : ""}">${body}</g>`,
@@ -245,7 +246,7 @@ function kanbanSvg(frame: Item, stroke: string, measure: Measure) {
   return columns
     .map((column, index) => {
       const x = index * width;
-      const title = wrapText(column.title || "Spalte", width - 28, 1, (t) =>
+      const title = wrapText(column.title || uiText("Spalte"), width - 28, 1, (t) =>
         measure(t, 13, 650, false),
       )[0];
       return (

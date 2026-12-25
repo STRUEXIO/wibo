@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { z } from "zod";
 import {
   auditActions,
@@ -93,13 +94,13 @@ export function registerAudit(app, { db, needUser, identity }) {
     res.setHeader("Cache-Control", "no-store");
     if (!(await identity(req))?.admin)
       return res.status(403).json({
-        error: "Nur die Administration darf das Aktivitätsprotokoll lesen.",
+        error: uiText("Nur die Administration darf das Aktivitätsprotokoll lesen."),
       });
     const parsed = queryInput.safeParse(req.query);
     if (!parsed.success)
       return res.status(400).json({
         error:
-          "Protokollfilter prüfen: gültigen Zeitraum, Ereignis und Suchtext wählen.",
+          uiText("Protokollfilter prüfen: gültigen Zeitraum, Ereignis und Suchtext wählen."),
       });
     const input = parsed.data;
     const values = [Date.now() - auditRetentionDays * 86400000];

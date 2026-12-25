@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 export type Account = {
   id: string;
   name: string;
@@ -15,12 +16,12 @@ export const cleanAccountGuard: AccountDraftGuard = {
   dirty: false,
   busy: false,
 };
-const collator = new Intl.Collator("de", {
+const collator = new Intl.Collator(uiLocale(), {
   numeric: true,
   sensitivity: "base",
 });
 const searchable = (text: string) =>
-  text.normalize("NFC").toLocaleLowerCase("de-DE");
+  text.normalize("NFC").toLocaleLowerCase(uiLocale());
 
 export function accountResults(
   accounts: Account[],
@@ -64,20 +65,20 @@ export function accountChanges(before: AccountInput, draft: AccountInput) {
   const after = accountInput(draft);
   const changes: { field: string; before: string; after: string }[] = [];
   if (before.name !== after.name)
-    changes.push({ field: "Name", before: before.name, after: after.name });
+    changes.push({ field: uiText("Name"), before: before.name, after: after.name });
   if (before.email !== after.email)
-    changes.push({ field: "E-Mail", before: before.email, after: after.email });
+    changes.push({ field: uiText("E-Mail"), before: before.email, after: after.email });
   if (before.admin !== after.admin)
     changes.push({
-      field: "Instanzrolle",
-      before: before.admin ? "Administration" : "Mitglied",
-      after: after.admin ? "Administration" : "Mitglied",
+      field: uiText("Instanzrolle"),
+      before: before.admin ? "Administration" : uiText("Mitglied"),
+      after: after.admin ? "Administration" : uiText("Mitglied"),
     });
   if (before.disabled !== after.disabled)
     changes.push({
-      field: "Kontostatus",
-      before: before.disabled ? "Deaktiviert" : "Aktiv",
-      after: after.disabled ? "Deaktiviert" : "Aktiv",
+      field: uiText("Kontostatus"),
+      before: before.disabled ? uiText("Deaktiviert") : uiText("Aktiv"),
+      after: after.disabled ? uiText("Deaktiviert") : uiText("Aktiv"),
     });
   return changes;
 }

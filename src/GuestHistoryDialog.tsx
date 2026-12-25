@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Dialog } from "./Dialog";
@@ -69,22 +70,21 @@ export function GuestHistoryDialog({
       className="guest-history-dialog"
       onKeyDown={(e) => e.stopPropagation()}
     >
-      <Dialog title="Gastlinkverlauf" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Gastlinkverlauf")} busy={false} onClose={onClose}>
         <p>
           <strong>{target.name}</strong>
         </p>
         <p>
-          Erfasste Änderungen der letzten {auditRetentionDays} Tage. Namen, Team
-          und Board zeigen den Stand zum Zeitpunkt der jeweiligen Änderung.
+          {uiText("Erfasste Änderungen der letzten")} {auditRetentionDays} {uiText("Tage. Namen, Team und Board zeigen den Stand zum Zeitpunkt der jeweiligen Änderung.")}
         </p>
         <div className="actions">
           <button disabled={loading} onClick={() => void read()}>
-            <RefreshCw size={17} /> Verlauf aktualisieren
+            <RefreshCw size={17} /> {uiText("Verlauf aktualisieren")}
           </button>
           <span role="status">
             {loading
-              ? "Verlauf wird geladen …"
-              : `${entries.length} Einträge geladen`}
+              ? uiText("Verlauf wird geladen …")
+              : uiText("{0} Einträge geladen", entries.length)}
           </span>
         </div>
         {error && (
@@ -94,19 +94,18 @@ export function GuestHistoryDialog({
         )}
         {!loading && !error && !entries.length && (
           <p>
-            In diesem Zeitraum sind keine Änderungen erfasst. Frühere Aktionen
-            wurden nicht rückwirkend protokolliert.
+            {uiText("In diesem Zeitraum sind keine Änderungen erfasst. Frühere Aktionen wurden nicht rückwirkend protokolliert.")}
           </p>
         )}
         <ol
           className="guest-history-list"
-          aria-label="Gastlinkänderungen"
+          aria-label={uiText("Gastlinkänderungen")}
           aria-busy={loading}
         >
           {entries.map((entry) => (
             <li key={entry.id}>
               <time dateTime={new Date(entry.created).toISOString()}>
-                {new Date(entry.created).toLocaleString("de-DE")}
+                {new Date(entry.created).toLocaleString(uiLocale())}
               </time>
               <strong>{auditActions[entry.action] || entry.action}</strong>
               <span>
@@ -118,7 +117,7 @@ export function GuestHistoryDialog({
         </ol>
         {next && (
           <button disabled={loading} onClick={() => void read(true)}>
-            Weitere 50 Änderungen laden
+            {uiText("Weitere 50 Änderungen laden")}
           </button>
         )}
       </Dialog>

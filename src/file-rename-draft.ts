@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { fileNameParts, renamedFileName } from "../shared/file-names.mjs";
 import type { BoardFile } from "./file-library.ts";
 
@@ -48,14 +49,14 @@ export function confirmedFileRename(draft: FileRenameDraft, value: unknown) {
     result.name !== name ||
     result.revision !== revision
   )
-    throw new Error("Die Bestätigung der Umbenennung ist unvollständig.");
+    throw new Error(uiText("Die Bestätigung der Umbenennung ist unvollständig."));
   return { id: draft.file.id, name, revision };
 }
 
 /** A fresh read reports the current name, not which request or person set it. */
 export function checkedFileRename(draft: FileRenameDraft, value: unknown) {
   if (!Array.isArray(value))
-    throw new Error("Der aktuelle Dateistand konnte nicht geprüft werden.");
+    throw new Error(uiText("Der aktuelle Dateistand konnte nicht geprüft werden."));
   const matches = value.filter((file) => file?.id === draft.file.id);
   if (!matches.length) return "missing";
   const file = matches[0];
@@ -69,7 +70,7 @@ export function checkedFileRename(draft: FileRenameDraft, value: unknown) {
     (file.revision === draft.file.revision && file.name !== draft.file.name)
   )
     throw new Error(
-      "Der aktuelle Dateistand konnte nicht sicher bestätigt werden. Bitte erneut prüfen.",
+      uiText("Der aktuelle Dateistand konnte nicht sicher bestätigt werden. Bitte erneut prüfen."),
     );
   if (file.name === renamedFileName(draft.file.name, draft.stem))
     return "saved";

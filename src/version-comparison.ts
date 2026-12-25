@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import type { Item, Scene } from "./model.ts";
 import { labels } from "./geometry.ts";
 import { orderedFrames } from "./frame-order.ts";
@@ -7,10 +8,10 @@ import { textRuns, type TextRun } from "../shared/rich-text.mjs";
 
 export type ChangeKind = "added" | "removed" | "changed" | "unchanged";
 export const changeLabels: Record<ChangeKind, string> = {
-  added: "Hinzugefügt",
-  removed: "Entfernt",
-  changed: "Geändert",
-  unchanged: "Unverändert",
+  get added() { return uiText("Hinzugefügt"); },
+  get removed() { return uiText("Entfernt"); },
+  get changed() { return uiText("Geändert"); },
+  get unchanged() { return uiText("Unverändert"); },
 };
 export type FieldChange = { label: string; before: string; after: string };
 export type VersionChange = {
@@ -22,7 +23,7 @@ export type VersionChange = {
   fields: FieldChange[];
 };
 const normalize = (value: string) =>
-  value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("de-DE");
+  value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase(uiLocale());
 export function findVersionChanges(
   rows: VersionChange[],
   query: string,
@@ -56,26 +57,26 @@ const display = (value: unknown): string => {
   return String(value);
 };
 const words: Record<string, string> = {
-  none: "Ohne",
-  all: "Vollständig gesperrt",
-  position: "Nur verschieben",
-  solid: "Durchgezogen / gefüllt",
-  dashed: "Gestrichelt",
-  dotted: "Gepunktet",
-  auto: "Automatisch",
-  arrow: "Pfeil",
-  circle: "Kreis",
-  diamond: "Raute",
-  straight: "Gerade",
-  orthogonal: "Rechtwinklig",
+  get none() { return uiText("Ohne"); },
+  get all() { return uiText("Vollständig gesperrt"); },
+  get position() { return uiText("Nur verschieben"); },
+  get solid() { return uiText("Durchgezogen / gefüllt"); },
+  get dashed() { return uiText("Gestrichelt"); },
+  get dotted() { return uiText("Gepunktet"); },
+  get auto() { return uiText("Automatisch"); },
+  get arrow() { return uiText("Pfeil"); },
+  get circle() { return uiText("Kreis"); },
+  get diamond() { return uiText("Raute"); },
+  get straight() { return uiText("Gerade"); },
+  get orthogonal() { return uiText("Rechtwinklig"); },
   normal: "Normal",
-  italic: "Kursiv",
-  left: "Links",
-  right: "Rechts",
-  center: "Zentriert",
-  top: "Oben",
-  middle: "Mittig",
-  bottom: "Unten",
+  get italic() { return uiText("Kursiv"); },
+  get left() { return uiText("Links"); },
+  get right() { return uiText("Rechts"); },
+  get center() { return uiText("Zentriert"); },
+  get top() { return uiText("Oben"); },
+  get middle() { return uiText("Mittig"); },
+  get bottom() { return uiText("Unten"); },
 };
 const valueLabel = (value: unknown) =>
   typeof value === "string" ? words[value] || display(value) : display(value);
@@ -112,7 +113,7 @@ export function compareVersionScenes(
           (item) => item.groupPath || [],
         ),
       ),
-    ].map((id, n) => [id, `Gruppe ${n + 1}`]),
+    ].map((id, n) => [id, uiText("Gruppe {0}", n + 1)]),
   );
   const assets = new Map(
     [
@@ -121,7 +122,7 @@ export function compareVersionScenes(
           item.assetId ? [item.assetId] : [],
         ),
       ),
-    ].map((id, n) => [id, `Bildreferenz ${n + 1}`]),
+    ].map((id, n) => [id, uiText("Bildreferenz {0}", n + 1)]),
   );
   const ranks = (items: Item[]) =>
     new Map(
@@ -135,7 +136,7 @@ export function compareVersionScenes(
     newFrames = ranks(orderedFrames([...after.values()]));
   const binding = (value: Item["startBinding"]) =>
     value
-      ? `Objekt ${numbers.get(value.id) || "entfernt"} · ${valueLabel(value.side)}`
+      ? uiText("Objekt {0} · {1}", numbers.get(value.id) || "entfernt", valueLabel(value.side))
       : "—";
   return ids.map((id, index) => {
     const a = before.get(id),
@@ -146,42 +147,42 @@ export function compareVersionScenes(
         if (JSON.stringify(x) !== JSON.stringify(y))
           fields.push({ label, before: format(x), after: format(y) });
       };
-      add("Objekttyp", a.type, b.type, (v) => labels[v as Item["type"]]);
-      add("Text / Beschriftung", a.text, b.text);
+      add(uiText("Objekttyp"), a.type, b.type, (v) => labels[v as Item["type"]]);
+      add(uiText("Text / Beschriftung"), a.text, b.text);
       for (const [key, label] of [
         ["x", "Position X"],
         ["y", "Position Y"],
-        ["width", "Breite"],
-        ["height", "Höhe"],
+        ["width", uiText("Breite")],
+        ["height", uiText("Höhe")],
       ] as const)
         add(label, a[key], b[key]);
-      add("Farbe", a.color.toLowerCase(), b.color.toLowerCase());
+      add(uiText("Farbe"), a.color.toLowerCase(), b.color.toLowerCase());
       add(
-        "Konturfarbe",
+        uiText("Konturfarbe"),
         (a.stroke ?? "#34564c").toLowerCase(),
         (b.stroke ?? "#34564c").toLowerCase(),
       );
       add(
-        "Konturbreite",
+        uiText("Konturbreite"),
         a.strokeWidth ?? defaultStrokeWidth(a),
         b.strokeWidth ?? defaultStrokeWidth(b),
       );
       for (const [key, label, fallback] of [
-        ["strokeStyle", "Linienmuster", "solid"],
-        ["fillStyle", "Füllung", "solid"],
-        ["startMarker", "Startsymbol", "auto"],
-        ["endMarker", "Endsymbol", "auto"],
-        ["routing", "Verbindungsverlauf", "straight"],
-        ["lock", "Sperre", "none"],
+        ["strokeStyle", uiText("Linienmuster"), "solid"],
+        ["fillStyle", uiText("Füllung"), "solid"],
+        ["startMarker", uiText("Startsymbol"), "auto"],
+        ["endMarker", uiText("Endsymbol"), "auto"],
+        ["routing", uiText("Verbindungsverlauf"), "straight"],
+        ["lock", uiText("Sperre"), "none"],
       ] as const)
         add(label, a[key] ?? fallback, b[key] ?? fallback, valueLabel);
       const textLabels = {
-        fontSize: "Schriftgröße",
-        fontWeight: "Schriftgewicht",
-        fontStyle: "Schriftstil",
-        textAlign: "Textausrichtung",
-        verticalAlign: "Vertikale Textausrichtung",
-        textColor: "Textfarbe",
+        fontSize: uiText("Schriftgröße"),
+        fontWeight: uiText("Schriftgewicht"),
+        fontStyle: uiText("Schriftstil"),
+        textAlign: uiText("Textausrichtung"),
+        verticalAlign: uiText("Vertikale Textausrichtung"),
+        textColor: uiText("Textfarbe"),
       };
       for (const key of Object.keys(
         textStyleDefaults,
@@ -195,36 +196,36 @@ export function compareVersionScenes(
           valueLabel,
         );
       }
-      add("Drehung", a.rotation || 0, b.rotation || 0, (value) => `${value}°`);
+      add(uiText("Drehung"), a.rotation || 0, b.rotation || 0, (value) => `${value}°`);
       if (a.richText || b.richText)
-        add("Teilformatierung", textRuns(a), textRuns(b), (value) =>
+        add(uiText("Teilformatierung"), textRuns(a), textRuns(b), (value) =>
           (value as TextRun[])
             .map((run) => {
               const marks = [
-                run.bold === undefined ? "" : run.bold ? "fett" : "normal",
+                run.bold === undefined ? "" : run.bold ? uiText("fett") : "normal",
                 run.italic === undefined
                   ? ""
                   : run.italic
-                    ? "kursiv"
-                    : "aufrecht",
-                run.underline ? "unterstrichen" : "",
+                    ? uiText("kursiv")
+                    : uiText("aufrecht"),
+                run.underline ? uiText("unterstrichen") : "",
                 run.color || "",
               ].filter(Boolean);
               return `„${run.text}“${marks.length ? ` (${marks.join(", ")})` : ""}`;
             })
             .join(" · "),
         );
-      add("Gruppierung", a.groupPath || [], b.groupPath || [], (value) =>
+      add(uiText("Gruppierung"), a.groupPath || [], b.groupPath || [], (value) =>
         display((value as string[]).map((group) => groups.get(group))),
       );
       add("Weblink", a.link || "", b.link || "");
       add(
-        "Bildausschnitt",
+        uiText("Bildausschnitt"),
         a.crop ?? { x: 0, y: 0, width: 1, height: 1 },
         b.crop ?? { x: 0, y: 0, width: 1, height: 1 },
       );
       add(
-        "Bildreferenz",
+        uiText("Bildreferenz"),
         a.assetId || "",
         b.assetId || "",
         (value) => assets.get(String(value)) || "—",
@@ -232,13 +233,13 @@ export function compareVersionScenes(
       const canonicalBinding = (value: Item["startBinding"]) =>
         value ? { id: value.id, side: value.side } : null;
       add(
-        "Verbindungsanfang",
+        uiText("Verbindungsanfang"),
         canonicalBinding(a.startBinding),
         canonicalBinding(b.startBinding),
         (value) => binding(value as Item["startBinding"]),
       );
       add(
-        "Verbindungsende",
+        uiText("Verbindungsende"),
         canonicalBinding(a.endBinding),
         canonicalBinding(b.endBinding),
         (value) => binding(value as Item["endBinding"]),
@@ -246,25 +247,25 @@ export function compareVersionScenes(
       const points = (item: Item) =>
         (item.points || []).map(({ x, y }) => [x, y]);
       add(
-        "Freihandpunkte",
+        uiText("Freihandpunkte"),
         points(a),
         points(b),
         (value) =>
-          `${(value as number[][]).length} Punkte: ${(value as number[][]).map((point) => `(${point.join(", ")})`).join(" ")}`,
+          uiText("{0} Punkte: {1}", (value as number[][]).length, (value as number[][]).map((point) => `(${point.join(", ")})`).join(" ")),
       );
-      add("Geplante Minuten", a.frameMinutes ?? null, b.frameMinutes ?? null);
+      add(uiText("Geplante Minuten"), a.frameMinutes ?? null, b.frameMinutes ?? null);
       add(
-        "Rahmenanleitung",
+        uiText("Rahmenanleitung"),
         a.frameDescription || "",
         b.frameDescription || "",
       );
       add(
-        "Stapelreihenfolge unter gemeinsamen Objekten",
+        uiText("Stapelreihenfolge unter gemeinsamen Objekten"),
         oldStack.get(id),
         newStack.get(id),
       );
       add(
-        "Agendareihenfolge unter gemeinsamen Rahmen",
+        uiText("Agendareihenfolge unter gemeinsamen Rahmen"),
         oldFrames.get(id),
         newFrames.get(id),
       );

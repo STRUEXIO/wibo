@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { validateUploadBatch, type UploadRow } from "./file-upload.ts";
 import type { ImageAsset } from "./images.ts";
 
@@ -14,7 +15,7 @@ export function validateImageBatch(
     )
   )
     throw new Error(
-      "Bitte nur PNG-, JPEG- oder WebP-Bilder auswählen. Leere Dateien sind keine Bilder.",
+      uiText("Bitte nur PNG-, JPEG- oder WebP-Bilder auswählen. Leere Dateien sind keine Bilder."),
     );
 }
 export function importedImageName(name: string) {
@@ -40,7 +41,7 @@ export function confirmedImage(value: unknown): ImageAsset {
     a.height > 4096
   )
     throw new Error(
-      "Die Bestätigung des Bildimports ist unvollständig. Bitte die Dateiliste prüfen.",
+      uiText("Die Bestätigung des Bildimports ist unvollständig. Bitte die Dateiliste prüfen."),
     );
   return {
     id: a.id,
@@ -56,7 +57,7 @@ export function confirmedImages<T>(
   assets: ReadonlyMap<T, ImageAsset>,
 ) {
   if (files.length !== rows.length)
-    throw new Error("Die Importliste ist unvollständig.");
+    throw new Error(uiText("Die Importliste ist unvollständig."));
   return files.flatMap((file, index) =>
     rows[index].state === "saved" ? [confirmedImage(assets.get(file))] : [],
   );

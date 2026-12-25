@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { api } from "./api";
@@ -81,23 +82,19 @@ export function GuestCleanupDialog({
   return (
     <div onKeyDown={(e) => e.stopPropagation()}>
       <Dialog
-        title="Abgelaufene Gastlinks aufräumen"
+        title={uiText("Abgelaufene Gastlinks aufräumen")}
         busy={busy}
         onClose={error ? onReload : onClose}
       >
         <p>
-          <strong>{entries.length} abgelaufene Gastlinks</strong> werden
-          endgültig widerrufen und aus der Übersicht entfernt. Dadurch werden
-          Plätze für neue Freigaben frei. Ihr Änderungsverlauf bleibt im Rahmen
-          der 90-Tage-Aufbewahrung erhalten.
+          <strong>{entries.length} {uiText("abgelaufene Gastlinks")}</strong> {uiText("werden endgültig widerrufen und aus der Übersicht entfernt. Dadurch werden Plätze für neue Freigaben frei. Ihr Änderungsverlauf bleibt im Rahmen der 90-Tage-Aufbewahrung erhalten.")}
         </p>
         <p>
-          Prüfe die Auswahl. Falls inzwischen ein Link geändert, ersetzt oder
-          entfernt wurde, wird die gesamte Aktion abgebrochen.
+          {uiText("Prüfe die Auswahl. Falls inzwischen ein Link geändert, ersetzt oder entfernt wurde, wird die gesamte Aktion abgebrochen.")}
         </p>
         <ol
           className="guest-cleanup-list"
-          aria-label="Ausgewählte abgelaufene Gastlinks"
+          aria-label={uiText("Ausgewählte abgelaufene Gastlinks")}
         >
           {entries.map((entry) => (
             <li key={entry.id}>
@@ -110,8 +107,8 @@ export function GuestCleanupDialog({
                 </span>
               )}
               <small>
-                {guestRoleName(entry.role)} · Abgelaufen am{" "}
-                {new Date(entry.expires).toLocaleString("de-DE")}
+                {guestRoleName(entry.role)} {uiText("· Abgelaufen am")}{" "}
+                {new Date(entry.expires).toLocaleString(uiLocale())}
               </small>
             </li>
           ))}
@@ -123,26 +120,24 @@ export function GuestCleanupDialog({
             </p>
             {uncertain && (
               <p>
-                Bei einer unterbrochenen Verbindung kann die Aktion bereits
-                gespeichert sein. Lade vor einem weiteren Versuch die Liste neu
-                und prüfe die verbleibenden Freigaben.
+                {uiText("Bei einer unterbrochenen Verbindung kann die Aktion bereits gespeichert sein. Lade vor einem weiteren Versuch die Liste neu und prüfe die verbleibenden Freigaben.")}
               </p>
             )}
             <button disabled={busy} onClick={onReload}>
-              Liste aktualisieren und neu auswählen
+              {uiText("Liste aktualisieren und neu auswählen")}
             </button>
           </>
         )}
         <div className="actions">
           <button disabled={busy} onClick={error ? onReload : onClose}>
-            {error ? "Schließen und aktualisieren" : "Zurück zur Auswahl"}
+            {error ? uiText("Schließen und aktualisieren") : uiText("Zurück zur Auswahl")}
           </button>
           <button
             className="primary"
             disabled={busy || Boolean(error)}
             onClick={() => void save()}
           >
-            Ausgewählte Links widerrufen
+            {uiText("Ausgewählte Links widerrufen")}
           </button>
         </div>
       </Dialog>

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Circle, CircleOff } from "lucide-react";
 import type { Item } from "./model";
@@ -52,18 +53,18 @@ export function QuickAppearanceTools({
       <fieldset className="settings-fields" disabled={locked}>
         {!!surfaces.length && (
           <ColorPalette
-            label="Objektfarbe"
+            label={uiText("Objektfarbe")}
             value={common(surfaces.map((i) => i.color.toLowerCase()))}
-            colors={surfaceColors}
+            colors={surfaceColors()}
             onApply={onColor}
           />
         )}
         {!!shapes.length && (
-          <div className="quick-text-row" role="group" aria-label="Füllung">
+          <div className="quick-text-row" role="group" aria-label={uiText("Füllung")}>
             <button
               type="button"
-              title="Gefüllt"
-              aria-label="Gefüllt"
+              title={uiText("Gefüllt")}
+              aria-label={uiText("Gefüllt")}
               aria-pressed={fill === "solid"}
               onClick={() => apply({ fillStyle: "solid" })}
             >
@@ -71,8 +72,8 @@ export function QuickAppearanceTools({
             </button>
             <button
               type="button"
-              title="Ohne Füllung"
-              aria-label="Ohne Füllung"
+              title={uiText("Ohne Füllung")}
+              aria-label={uiText("Ohne Füllung")}
               aria-pressed={fill === "none"}
               onClick={() => apply({ fillStyle: "none" })}
             >
@@ -83,24 +84,24 @@ export function QuickAppearanceTools({
         {!!strokes.length && (
           <>
             <ColorPalette
-              label="Konturfarbe"
+              label={uiText("Konturfarbe")}
               value={common(styles.map((s) => s.stroke.toLowerCase()))}
-              colors={inkColors}
+              colors={inkColors()}
               onApply={(color) => contour({ stroke: color })}
             />
             <div
               className="quick-text-row"
               role="group"
-              aria-label="Kontur gestalten"
+              aria-label={uiText("Kontur gestalten")}
             >
               <select
-                aria-label="Konturbreite"
-                title="Konturbreite"
+                aria-label={uiText("Konturbreite")}
+                title={uiText("Konturbreite")}
                 value={width ?? ""}
                 onChange={(e) => apply({ strokeWidth: Number(e.target.value) })}
               >
                 <option value="" disabled>
-                  Gemischt
+                  {uiText("Gemischt")}
                 </option>
                 {Array.from({ length: 23 }, (_, i) => 1 + i * 0.5).map(
                   (size) => (
@@ -112,9 +113,9 @@ export function QuickAppearanceTools({
               </select>
               {(
                 [
-                  ["solid", "Durchgezogen"],
-                  ["dashed", "Gestrichelt"],
-                  ["dotted", "Gepunktet"],
+                  ["solid", uiText("Durchgezogen")],
+                  ["dashed", uiText("Gestrichelt")],
+                  ["dotted", uiText("Gepunktet")],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -151,9 +152,9 @@ export function QuickAppearanceTools({
           </>
         )}
       </fieldset>
-      {locked && <small>Auswahl enthält gesperrte Elemente.</small>}
+      {locked && <small>{uiText("Auswahl enthält gesperrte Elemente.")}</small>}
       {items.some((i) => i.type === "image") && (
-        <small>Bilder bleiben unverändert.</small>
+        <small>{uiText("Bilder bleiben unverändert.")}</small>
       )}
       {error && (
         <p className="error" role="alert">

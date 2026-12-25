@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { secretBox } from "./settings.mjs";
@@ -5,7 +6,7 @@ import { maxGuestDays } from "../shared/invite-duration.mjs";
 import { recordAudit } from "./audit.mjs";
 import { registerAdminInvites } from "./admin-invites.mjs";
 const settings = {
-  label: z.string().trim().min(1).max(100).default("Gastzugang"),
+  label: z.string().trim().min(1).max(100).default(() => uiText("Gastzugang")),
   role: z.enum(["viewer", "commenter", "editor"]),
   hours: z
     .number()
@@ -75,7 +76,7 @@ export function registerInvites(
   }
   async function owner(c, req) {
     const actor = await identity(req, c);
-    if (!actor) fail("Bitte erneut anmelden.", 401);
+    if (!actor) fail(uiText("Bitte erneut anmelden."), 401);
     const row = (
       await c.query(
         "SELECT b.id,m.role FROM boards b JOIN members m ON m.team_id=b.team_id WHERE b.id=$1 AND m.user_id=$2",
@@ -83,7 +84,7 @@ export function registerInvites(
       )
     ).rows[0];
     if (row?.role !== "owner")
-      fail("Nur Team-Besitzer dürfen Gastlinks verwalten.", 403);
+      fail(uiText("Nur Team-Besitzer dürfen Gastlinks verwalten."), 403);
     return actor;
   }
   app.get("/api/boards/:id/invites", needUser, async (req, res) => {
@@ -128,7 +129,7 @@ export function registerInvites(
             [req.params.invite, req.params.id],
           )
         ).rows[0];
-        if (!row) fail("Dieser Gastlink ist nicht mehr vorhanden.", 404);
+        if (!row) fail(uiText("Dieser Gastlink ist nicht mehr vorhanden."), 404);
         return { invite: meta(row), now: Date.now() };
       },
       authorize,
@@ -156,19 +157,19 @@ export function registerInvites(
             req.params.id,
           ])
         ).rows[0];
-        if (!row) fail("Gastlink nicht gefunden.", 404);
+        if (!row) fail(uiText("Gastlink nicht gefunden."), 404);
         if (row.revision !== revision)
           fail(
-            "Dieser Gastlink wurde inzwischen geändert. Bitte die Liste aktualisieren.",
+            uiText("Dieser Gastlink wurde inzwischen geändert. Bitte die Liste aktualisieren."),
           );
         if (Number(row.expires) <= Date.now())
           fail(
-            "Dieser Gastlink ist abgelaufen. Bitte bei Bedarf ersetzen.",
+            uiText("Dieser Gastlink ist abgelaufen. Bitte bei Bedarf ersetzen."),
             410,
           );
         if (!row.sealed_token)
           fail(
-            "Dieser ältere Gastlink wurde ohne wiederherstellbaren Schlüssel angelegt. Bitte einmal ersetzen; danach kannst du ihn jederzeit erneut kopieren.",
+            uiText("Dieser ältere Gastlink wurde ohne wiederherstellbaren Schlüssel angelegt. Bitte einmal ersetzen; danach kannst du ihn jederzeit erneut kopieren."),
             422,
           );
         let value;
@@ -176,13 +177,13 @@ export function registerInvites(
           value = box.open(row.sealed_token);
         } catch {
           fail(
-            "Der gespeicherte Gastlink kann nicht entschlüsselt werden. Bitte den Link ersetzen.",
+            uiText("Der gespeicherte Gastlink kann nicht entschlüsselt werden. Bitte den Link ersetzen."),
             422,
           );
         }
         if (!value || hash(value) !== row.token)
           fail(
-            "Der gespeicherte Gastlink ist nicht lesbar. Bitte den Link ersetzen.",
+            uiText("Der gespeicherte Gastlink ist nicht lesbar. Bitte den Link ersetzen."),
             422,
           );
         return { ...meta(row), token: value };
@@ -203,7 +204,7 @@ export function registerInvites(
       ).rows;
       if (rows.length >= 50)
         fail(
-          "Maximal 50 Gastlinks pro Board. Bitte nicht mehr benötigte oder abgelaufene Links widerrufen.",
+          uiText("Maximal 50 Gastlinks pro Board. Bitte nicht mehr benötigte oder abgelaufene Links widerrufen."),
           422,
         );
       const row = {
@@ -257,10 +258,10 @@ export function registerInvites(
             [req.params.invite, req.params.id],
           )
         ).rows[0];
-        if (!row) fail("Gastlink nicht gefunden.", 404);
+        if (!row) fail(uiText("Gastlink nicht gefunden."), 404);
         if (row.revision !== input.revision)
           fail(
-            "Dieser Gastlink wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+            uiText("Dieser Gastlink wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           );
         const updated = (
           await c.query(
@@ -302,22 +303,22 @@ export function registerInvites(
             [req.params.invite, req.params.id],
           )
         ).rows[0];
-        if (!row) fail("Gastlink nicht gefunden.", 404);
+        if (!row) fail(uiText("Gastlink nicht gefunden."), 404);
         if (row.revision !== input.revision)
           fail(
-            "Dieser Gastlink wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+            uiText("Dieser Gastlink wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           );
         const now = Date.now();
         if (Number(row.expires) <= now)
           fail(
-            "Dieser Gastlink ist bereits abgelaufen. Bitte einen neuen Link erstellen oder den alten ersetzen.",
+            uiText("Dieser Gastlink ist bereits abgelaufen. Bitte einen neuen Link erstellen oder den alten ersetzen."),
           );
         if (
           input.expires <= now ||
           input.expires > now + maxGuestDays * 86400000
         )
           fail(
-            `Bitte einen zukünftigen Ablauf innerhalb der nächsten ${maxGuestDays} Tage wählen.`,
+            uiText("Bitte einen zukünftigen Ablauf innerhalb der nächsten {0} Tage wählen.", maxGuestDays),
             422,
           );
         if (Number(row.expires) === input.expires) return row;
@@ -357,14 +358,14 @@ export function registerInvites(
             [req.params.invite, req.params.id],
           )
         ).rows[0];
-        if (!row) fail("Gastlink nicht gefunden.", 404);
+        if (!row) fail(uiText("Gastlink nicht gefunden."), 404);
         if (row.revision !== input.revision)
           fail(
-            "Dieser Gastlink wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+            uiText("Dieser Gastlink wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           );
         if (Number(row.expires) <= Date.now())
           fail(
-            "Dieser Gastlink ist bereits abgelaufen. Bitte einen neuen Link erstellen oder den alten ersetzen.",
+            uiText("Dieser Gastlink ist bereits abgelaufen. Bitte einen neuen Link erstellen oder den alten ersetzen."),
           );
         if (row.role === input.role) return row;
         const updated = (
@@ -403,10 +404,10 @@ export function registerInvites(
             [req.params.invite, req.params.id],
           )
         ).rows[0];
-        if (!row) fail("Gastlink nicht gefunden.", 404);
+        if (!row) fail(uiText("Gastlink nicht gefunden."), 404);
         if (row.revision !== input.revision)
           fail(
-            "Dieser Gastlink wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+            uiText("Dieser Gastlink wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           );
         if (row.label === input.label) return row;
         const updated = (
@@ -447,7 +448,7 @@ export function registerInvites(
         if (!row) return;
         if (row.revision !== input.revision)
           fail(
-            "Dieser Gastlink wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+            uiText("Dieser Gastlink wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           );
         await c.query("DELETE FROM invites WHERE id=$1 AND board_id=$2", [
           req.params.invite,
@@ -492,7 +493,7 @@ export function registerInvites(
     )
       return res.status(400).json({
         error:
-          "Bitte 1–50 verschiedene abgelaufene Gastlinks mit aktuellem Stand auswählen.",
+          uiText("Bitte 1–50 verschiedene abgelaufene Gastlinks mit aktuellem Stand auswählen."),
       });
     const entries = parsed.data.entries;
     const boardIds = [...new Set(entries.map((row) => row.boardId))].sort();
@@ -506,7 +507,7 @@ export function registerInvites(
         entries.some((entry) => entry.boardId !== req.params.id)
       )
         fail(
-          "Es können nur abgelaufene Gastlinks dieses Boards aufgeräumt werden.",
+          uiText("Es können nur abgelaufene Gastlinks dieses Boards aufgeräumt werden."),
           403,
         );
       for (const boardId of boardIds)
@@ -528,7 +529,7 @@ export function registerInvites(
           Number(row.expires) > now
         )
           fail(
-            "Mindestens ein Gastlink wurde inzwischen geändert, entfernt oder ist noch aktiv. Es wurde nichts widerrufen. Bitte die Liste aktualisieren und neu auswählen.",
+            uiText("Mindestens ein Gastlink wurde inzwischen geändert, entfernt oder ist noch aktiv. Es wurde nichts widerrufen. Bitte die Liste aktualisieren und neu auswählen."),
           );
         rows.push({ ...row, boardId: entry.boardId });
       }
@@ -583,7 +584,7 @@ export function registerInvites(
       if (err instanceof z.ZodError)
         return res.status(400).json({
           error:
-            "Bitte Name (1–100 Zeichen), Zugriff, Gültigkeit und aktuellen Stand des Gastlinks prüfen.",
+            uiText("Bitte Name (1–100 Zeichen), Zugriff, Gültigkeit und aktuellen Stand des Gastlinks prüfen."),
         });
       next(err);
     },

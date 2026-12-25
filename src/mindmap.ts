@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { newItem, update, type Item } from "./model.ts";
 import { makeStroke } from "./geometry.ts";
 
@@ -171,7 +172,7 @@ export function newMindmap(point: { x: number; y: number }): Item {
     ...newItem("ellipse", Math.round(point.x - 110), Math.round(point.y - 50)),
     width: 220,
     height: 100,
-    text: "Zentrales Thema",
+    text: uiText("Zentrales Thema"),
     color: "#2f7a64",
     textColor: "#ffffff",
     fontWeight: 700,
@@ -208,15 +209,15 @@ export function addTopic(
   if (!parent || !isMindmapNode(parent))
     throw new Error(
       mode === "sibling"
-        ? "Das zentrale Thema hat keine Nachbarthemen. Bitte ein Unterthema anlegen."
-        : "Bitte ein Thema der Mindmap auswählen.",
+        ? uiText("Das zentrale Thema hat keine Nachbarthemen. Bitte ein Unterthema anlegen.")
+        : uiText("Bitte ein Thema der Mindmap auswählen."),
     );
   const root = mindmapRoot(scene, parent.id, idx);
-  if (!root) throw new Error("Dieses Thema gehört zu keiner Mindmap mehr.");
+  if (!root) throw new Error(uiText("Dieses Thema gehört zu keiner Mindmap mehr."));
   const kids = idx.children.get(parent.id) ?? [];
-  if (kids.length >= 50) throw new Error("Höchstens 50 Unterthemen je Thema.");
+  if (kids.length >= 50) throw new Error(uiText("Höchstens 50 Unterthemen je Thema."));
   if (subtree(scene, root.id, idx).length >= 500)
-    throw new Error("Eine Mindmap hat höchstens 500 Themen.");
+    throw new Error(uiText("Eine Mindmap hat höchstens 500 Themen."));
   let side: "left" | "right";
   if (parent.mindmapRoot) {
     // Balance first-level topics between both sides; siblings stay on theirs.
@@ -252,7 +253,7 @@ export function addTopic(
     ),
     width: depth === 0 ? 180 : 160,
     height: depth === 0 ? 64 : 56,
-    text: depth === 0 ? "Thema" : "Unterthema",
+    text: depth === 0 ? uiText("Thema") : uiText("Unterthema"),
     color: branch,
     textAlign: "center",
     verticalAlign: "middle",
@@ -474,10 +475,10 @@ export function mindmapFromOutline(
       return { indent, label };
     })
     .filter((row) => row.label);
-  if (!rows.length) throw new Error("Bitte mindestens eine Zeile eingeben.");
-  if (rows.length > 500) throw new Error("Höchstens 500 Themen je Mindmap.");
+  if (!rows.length) throw new Error(uiText("Bitte mindestens eine Zeile eingeben."));
+  if (rows.length > 500) throw new Error(uiText("Höchstens 500 Themen je Mindmap."));
   if (rows.some((row) => row.label.length > 5000))
-    throw new Error("Eine Zeile ist zu lang (höchstens 5.000 Zeichen).");
+    throw new Error(uiText("Eine Zeile ist zu lang (höchstens 5.000 Zeichen)."));
   const root = { ...newMindmap(point), text: rows[0].label };
   let scene: Item[] = [root];
   const stack: { indent: number; id: string }[] = [{ indent: -1, id: root.id }];

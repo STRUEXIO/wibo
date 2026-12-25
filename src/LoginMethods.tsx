@@ -1,3 +1,5 @@
+import { uiText } from "../shared/i18n.mjs";
+import { useLanguage } from "./language";
 import { useEffect, useState } from "react";
 import { KeyRound, LogIn } from "lucide-react";
 import { startAuthentication } from "@simplewebauthn/browser";
@@ -10,18 +12,14 @@ export type AuthMethods = {
 };
 
 const loginErrors: Record<string, string> = {
-  no_account:
-    "Für dieses Konto gibt es hier noch keinen Zugang. Bitte die Administration um eine Einladung bitten.",
-  domain:
-    "Mit dieser E-Mail-Domain ist keine Anmeldung über Single Sign-on vorgesehen.",
-  unverified:
-    "Der Anmeldedienst hat die E-Mail-Adresse nicht bestätigt. Bitte die Administration ansprechen.",
-  no_email: "Der Anmeldedienst hat keine E-Mail-Adresse übermittelt.",
-  disabled: "Dieses Konto ist gesperrt oder Single Sign-on ist abgeschaltet.",
-  denied: "Die Anmeldung wurde beim Anmeldedienst abgebrochen.",
-  expired: "Die Anmeldung hat zu lange gedauert. Bitte erneut versuchen.",
-  provider:
-    "Der Anmeldedienst ist gerade nicht erreichbar oder falsch eingerichtet. Bitte später erneut versuchen.",
+  get no_account() { return uiText("Für dieses Konto gibt es hier noch keinen Zugang. Bitte die Administration um eine Einladung bitten."); },
+  get domain() { return uiText("Mit dieser E-Mail-Domain ist keine Anmeldung über Single Sign-on vorgesehen."); },
+  get unverified() { return uiText("Der Anmeldedienst hat die E-Mail-Adresse nicht bestätigt. Bitte die Administration ansprechen."); },
+  get no_email() { return uiText("Der Anmeldedienst hat keine E-Mail-Adresse übermittelt."); },
+  get disabled() { return uiText("Dieses Konto ist gesperrt oder Single Sign-on ist abgeschaltet."); },
+  get denied() { return uiText("Die Anmeldung wurde beim Anmeldedienst abgebrochen."); },
+  get expired() { return uiText("Die Anmeldung hat zu lange gedauert. Bitte erneut versuchen."); },
+  get provider() { return uiText("Der Anmeldedienst ist gerade nicht erreichbar oder falsch eingerichtet. Bitte später erneut versuchen."); },
 };
 
 /** Reads and removes a single sign-on error passed back in the address. */
@@ -35,7 +33,7 @@ export function takeLoginError() {
     "",
     location.pathname + (params.size ? "?" + params : "") + location.hash,
   );
-  return loginErrors[code] || "Die Anmeldung ist fehlgeschlagen.";
+  return loginErrors[code] || uiText("Die Anmeldung ist fehlgeschlagen.");
 }
 
 export function useAuthMethods() {
@@ -62,6 +60,7 @@ export function LoginMethods({
   onError: (message: string) => void;
 }) {
   const [working, setWorking] = useState(false);
+  const { t } = useLanguage();
   const passkeys =
     methods?.passkeys &&
     typeof window !== "undefined" &&
@@ -97,7 +96,7 @@ export function LoginMethods({
               const name = (e as Error).name;
               onError(
                 name === "NotAllowedError" || name === "AbortError"
-                  ? "Die Anmeldung mit Passkey wurde abgebrochen."
+                  ? uiText("Die Anmeldung mit Passkey wurde abgebrochen.")
                   : (e as Error).message,
               );
             } finally {
@@ -106,7 +105,7 @@ export function LoginMethods({
           }}
         >
           <KeyRound size={18} aria-hidden="true" />{" "}
-          {working ? "Passkey wird geprüft …" : "Mit Passkey anmelden"}
+          {working ? t("Passkey wird geprüft …") : t("Mit Passkey anmelden")}
         </button>
       )}
     </div>

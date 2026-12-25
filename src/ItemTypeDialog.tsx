@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { Drawing } from "./Drawing";
@@ -37,7 +38,7 @@ export default function ItemTypeDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Objekttyp ändern" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Objekttyp ändern")} busy={false} onClose={onClose}>
         <form
           className="item-type-form"
           onSubmit={(e) => {
@@ -51,13 +52,10 @@ export default function ItemTypeDialog({
           }}
         >
           <p>
-            {items.length} ausgewählte Elemente. Text, Textgestaltung, Größe,
-            Position, Ebenen und Gruppierung bleiben erhalten. Bestehende
-            Verbindungen behalten ihre Ziele. Rahmen, Bilder, Linien und
-            Freihand sind nicht umwandelbar.
+            {items.length} {uiText("ausgewählte Elemente. Text, Textgestaltung, Größe, Position, Ebenen und Gruppierung bleiben erhalten. Bestehende Verbindungen behalten ihre Ziele. Rahmen, Bilder, Linien und Freihand sind nicht umwandelbar.")}
           </p>
           <label>
-            Neuer Objekttyp
+            {uiText("Neuer Objekttyp")}
             <select
               value={type}
               onChange={(e) => {
@@ -74,20 +72,19 @@ export default function ItemTypeDialog({
           </label>
           <p role="status">
             {affected.length}{" "}
-            {affected.length === 1 ? "Element wird" : "Elemente werden"}{" "}
-            geändert · {items.length - affected.length} bereits vom gewählten
-            Typ.
+            {affected.length === 1 ? uiText("Element wird") : uiText("Elemente werden")}{" "}
+            {uiText("geändert ·")} {items.length - affected.length} {uiText("bereits vom gewählten Typ.")}
           </p>
           <div className="item-type-preview">
             {[sample, preview].map((item, index) => (
               <figure key={index}>
                 <figcaption>
-                  {index ? "Nachher" : "Vorher"}: {labels[item.type]}
+                  {index ? uiText("Nachher") : uiText("Vorher")}: {labels[item.type]}
                 </figcaption>
                 <svg
                   viewBox={`-12 -12 ${item.width + 24} ${item.height + 24}`}
                   role="img"
-                  aria-label={`${index ? "Nachher" : "Vorher"}: ${labels[item.type]}`}
+                  aria-label={`${index ? uiText("Nachher") : uiText("Vorher")}: ${labels[item.type]}`}
                 >
                   <Drawing item={item} items={[item]} boardId="" />
                 </svg>
@@ -95,27 +92,21 @@ export default function ItemTypeDialog({
             ))}
           </div>
           <small>
-            Beispiel eines ausgewählten Elements. Der verfügbare Textbereich
-            kann sich ändern, besonders bei Rauten. Text wird nicht gekürzt; die
-            Schriftgröße bleibt gleich.
+            {uiText("Beispiel eines ausgewählten Elements. Der verfügbare Textbereich kann sich ändern, besonders bei Rauten. Text wird nicht gekürzt; die Schriftgröße bleibt gleich.")}
           </small>
           {removingPaint && (
             <p role="status">
-              Notizzettel und Textfelder unterstützen keine Formkonturbreite,
-              Linienmuster oder transparente Formfüllung. Diese Eigenschaften
-              entfallen beim Umwandeln; Rückgängig stellt sie wieder her. Farben
-              bleiben gespeichert.
+              {uiText("Notizzettel und Textfelder unterstützen keine Formkonturbreite, Linienmuster oder transparente Formfüllung. Diese Eigenschaften entfallen beim Umwandeln; Rückgängig stellt sie wieder her. Farben bleiben gespeichert.")}
             </p>
           )}
           {locked && (
             <p role="alert" className="error">
-              Die Auswahl enthält gesperrte Elemente. Auch „Nur verschieben“
-              verhindert das Umwandeln.
+              {uiText("Die Auswahl enthält gesperrte Elemente. Auch „Nur verschieben“ verhindert das Umwandeln.")}
             </p>
           )}
           {items.length > 200 && (
             <p role="alert" className="error">
-              Bitte höchstens 200 Elemente gleichzeitig umwandeln.
+              {uiText("Bitte höchstens 200 Elemente gleichzeitig umwandeln.")}
             </p>
           )}
           {error && (
@@ -125,14 +116,14 @@ export default function ItemTypeDialog({
           )}
           <div className="actions">
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               className="primary"
               disabled={!affected.length || locked || items.length > 200}
               type="submit"
             >
-              Objekttyp übernehmen
+              {uiText("Objekttyp übernehmen")}
             </button>
           </div>
         </form>

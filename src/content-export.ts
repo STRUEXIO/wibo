@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { columnsOf, kanbanCards } from "./kanban.ts";
 import { tableMarkdown, tableText } from "./table.ts";
 import type { Scene } from "./model.ts";
@@ -53,35 +54,35 @@ export function contentExport(
     );
   const scope =
     options.scope === "board"
-      ? "Gesamtes Board"
-      : "Erfasste Auswahl einschließlich Gruppen und Rahmeninhalten";
+      ? uiText("Gesamtes Board")
+      : uiText("Erfasste Auswahl einschließlich Gruppen und Rahmeninhalten");
   const kind =
-    options.kind === "notes" ? "Nur Haftnotizen" : "Alle Objekttypen";
+    options.kind === "notes" ? uiText("Nur Haftnotizen") : uiText("Alle Objekttypen");
   const order =
     options.order === "position"
-      ? "Oben nach unten, dann links nach rechts"
-      : "Ebenenreihenfolge von hinten nach vorne";
+      ? uiText("Oben nach unten, dann links nach rechts")
+      : uiText("Ebenenreihenfolge von hinten nach vorne");
   const time = new Date(snapshot.capturedAt).toISOString();
   const lock = (value: string | undefined) =>
     value === "all"
-      ? "Vollständig gesperrt"
+      ? uiText("Vollständig gesperrt")
       : value === "position"
-        ? "Nur verschieben"
-        : "Entsperrt";
+        ? uiText("Nur verschieben")
+        : uiText("Entsperrt");
   let text: string;
   if (options.format === "csv") {
     const rows = [
       [
         "Board",
-        "Erfasst (UTC)",
-        "Umfang",
-        "Nummer",
-        "Objekttyp",
-        "Text",
-        "Rahmenanleitung",
-        "Farbe",
-        "Sperre",
-        "Objekt-ID",
+        uiText("Erfasst (UTC)"),
+        uiText("Umfang"),
+        uiText("Nummer"),
+        uiText("Objekttyp"),
+        uiText("Text"),
+        uiText("Rahmenanleitung"),
+        uiText("Farbe"),
+        uiText("Sperre"),
+        uiText("Objekt-ID"),
       ],
     ];
     entries.forEach(({ item }, index) =>
@@ -105,25 +106,25 @@ export function contentExport(
   } else {
     text = [
       snapshot.title,
-      `Erfasst (UTC): ${time}`,
-      `Umfang: ${scope}`,
-      `Objekte: ${kind}`,
-      `Reihenfolge: ${order}`,
-      `Anzahl: ${entries.length}`,
+      uiText("Erfasst (UTC): {0}", time),
+      uiText("Umfang: {0}", scope),
+      uiText("Objekte: {0}", kind),
+      uiText("Reihenfolge: {0}", order),
+      uiText("Anzahl: {0}", entries.length),
       "",
       ...entries.flatMap(({ item }, index) => [
         `--- ${index + 1} · ${labels[item.type]} ---`,
         item.type === "table" ? tableMarkdown(item) : item.text,
         ...(item.type === "frame" && item.frameDescription
-          ? ["", "Rahmenanleitung:", item.frameDescription]
+          ? ["", uiText("Rahmenanleitung:"), item.frameDescription]
           : []),
         ...(item.type === "frame" && columnsOf(item).length
           ? [
               "",
-              item.timeline ? "Zeitleiste:" : "Spalten:",
+              item.timeline ? uiText("Zeitleiste:") : uiText("Spalten:"),
               ...kanbanCards(item, snapshot.scene.elements).flatMap(
                 (cards, index) => [
-                  `${columnsOf(item)[index].title || "Spalte"} (${cards.length})`,
+                  `${columnsOf(item)[index].title || uiText("Spalte")} (${cards.length})`,
                   ...cards.map(
                     (card) =>
                       `  - ${card.text.replace(/\s*\n\s*/g, " ").trim() || labels[card.type]}`,
@@ -145,7 +146,7 @@ export function contentExport(
     text,
     count: entries.length,
     expandedCount: all.length,
-    name: `${base} - ${options.scope === "selection" ? "Auswahl" : "Inhalte"}.${options.format === "csv" ? "csv" : "txt"}`,
+    name: `${base} - ${options.scope === "selection" ? uiText("Auswahl") : uiText("Inhalte")}.${options.format === "csv" ? "csv" : "txt"}`,
     mime:
       options.format === "csv"
         ? "text/csv;charset=utf-8"

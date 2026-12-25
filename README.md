@@ -17,13 +17,15 @@ Run a workshop on a whiteboard your team hosts. Gather ideas on sticky notes, gr
 
 [Feature map](docs/guide/features.md) · [Proxy examples](docs/guide/proxy.md) · [Editor](docs/EDITOR.en.md)
 
-![Sailboat retrospective](docs/assets/retro.png)
+![Sailboat retrospective](docs/images/en/retro.png)
 
 | Collect ideas and vote | Plan work in Kanban |
 | --- | --- |
-| ![Voting](docs/assets/voting.png) | ![Kanban](docs/assets/kanban.png) |
+| ![Voting](docs/images/en/voting.png) | ![Kanban](docs/images/en/board.png) |
 
-The **Quellcode (AGPL)** link downloads the source archive for the running build. Screenshots show the German interface.
+Choose **English** or **Deutsch** at sign-in or in your account menu. [Set up WiBo](docs/getting-started.en.md) or [follow the illustrated workshop guide](docs/workspace.en.md).
+
+The **Source code (AGPL)** link downloads the source archive for the running build.
 
 ## Run locally
 

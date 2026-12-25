@@ -1,21 +1,22 @@
+import { uiText } from "../shared/i18n.mjs";
 import { newItem, type Item } from "./model.ts";
 import { connectionLabel } from "./connection-label.ts";
 import { centerOf, rotatePoint, visualBox } from "../shared/rotation.mjs";
 export type Point = { x: number; y: number };
 export const labels: Record<Item["type"], string> = {
-  rectangle: "Notizzettel",
-  ellipse: "Ellipse",
-  text: "Text",
-  arrow: "Pfeil",
-  box: "Rechteck",
-  diamond: "Raute",
-  pen: "Freihand",
-  line: "Linie",
-  frame: "Rahmen",
-  image: "Bild",
-  audio: "Audio",
+  get rectangle() { return uiText("Notizzettel"); },
+  get ellipse() { return uiText("Ellipse"); },
+  get text() { return uiText("Text"); },
+  get arrow() { return uiText("Pfeil"); },
+  get box() { return uiText("Rechteck"); },
+  get diamond() { return uiText("Raute"); },
+  get pen() { return uiText("Freihand"); },
+  get line() { return uiText("Linie"); },
+  get frame() { return uiText("Rahmen"); },
+  get image() { return uiText("Bild"); },
+  get audio() { return uiText("Audio"); },
   video: "Video",
-  table: "Tabelle",
+  get table() { return uiText("Tabelle"); },
 };
 export const isConnector = (item: Item) =>
   item.type === "arrow" || item.type === "line";

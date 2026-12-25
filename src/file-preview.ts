@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { BoardFile } from "./file-library.ts";
 
 export function previewKind(file: Pick<BoardFile, "name" | "media_type">) {
@@ -31,12 +32,12 @@ export function decodeTextPreview(bytes: Uint8Array) {
     });
   } catch {
     throw new Error(
-      "Die Textvorschau unterstützt UTF-8. Bitte die Datei herunterladen.",
+      uiText("Die Textvorschau unterstützt UTF-8. Bitte die Datei herunterladen."),
     );
   }
   if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(text))
     throw new Error(
-      "Diese Datei enthält Binärdaten und kann nicht als Text angezeigt werden.",
+      uiText("Diese Datei enthält Binärdaten und kann nicht als Text angezeigt werden."),
     );
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
   return {

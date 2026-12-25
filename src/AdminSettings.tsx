@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { useAppearance, contrastText } from "./Appearance";
@@ -52,10 +53,10 @@ export function AdminSettings({
       if (controller.signal.aborted)
         throw new Error(
           method === "GET"
-            ? "Einstellungen konnten nicht rechtzeitig geladen werden. Bitte erneut versuchen."
+            ? uiText("Einstellungen konnten nicht rechtzeitig geladen werden. Bitte erneut versuchen.")
             : path.endsWith("/test")
-              ? "Keine Versandbestätigung erhalten. Bitte vor einem erneuten Test den Posteingang prüfen."
-              : "Speichern konnte nicht bestätigt werden. Bitte den gespeicherten Stand laden und vergleichen.",
+              ? uiText("Keine Versandbestätigung erhalten. Bitte vor einem erneuten Test den Posteingang prüfen.")
+              : uiText("Speichern konnte nicht bestätigt werden. Bitte den gespeicherten Stand laden und vergleichen."),
         );
       throw error;
     } finally {
@@ -131,11 +132,11 @@ export function AdminSettings({
   return (
     <section className="admin-settings">
       <span className="eyebrow">ADMINISTRATION</span>
-      <h1>{section === "smtp" ? "Mailversand" : "Gestaltung"}</h1>
+      <h1>{section === "smtp" ? uiText("Mailversand") : uiText("Gestaltung")}</h1>
       <p>
         {section === "smtp"
-          ? "SMTP-Verbindung und Absender für eure Instanz einrichten."
-          : "Logo, Farben und Darstellung für eure Instanz anpassen."}
+          ? uiText("SMTP-Verbindung und Absender für eure Instanz einrichten.")
+          : uiText("Logo, Farben und Darstellung für eure Instanz anpassen.")}
       </p>
       {error && (
         <p className="error" role="alert">
@@ -148,7 +149,7 @@ export function AdminSettings({
                 : void load()
             }
           >
-            Gespeicherten Stand laden
+            {uiText("Gespeicherten Stand laden")}
           </button>
         </p>
       )}
@@ -162,28 +163,27 @@ export function AdminSettings({
           <span>
             {busy
               ? loading
-                ? "Einstellungen werden geladen …"
-                : "Vorgang läuft …"
+                ? uiText("Einstellungen werden geladen …")
+                : uiText("Vorgang läuft …")
               : dirty[section]
-                ? "Ungespeicherte Änderungen"
-                : "Alle Änderungen gespeichert"}
+                ? uiText("Ungespeicherte Änderungen")
+                : uiText("Alle Änderungen gespeichert")}
           </span>
           <button
             type="button"
             disabled={busy || !dirty[section]}
             onClick={() => setConfirm(section)}
           >
-            Änderungen verwerfen
+            {uiText("Änderungen verwerfen")}
           </button>
         </div>
       )}
       {!data ? (
         loading ? (
-          <p role="status">Einstellungen werden geladen …</p>
+          <p role="status">{uiText("Einstellungen werden geladen …")}</p>
         ) : (
           <p>
-            Einstellungen konnten nicht geladen werden. Bitte versuche es
-            erneut.
+            {uiText("Einstellungen konnten nicht geladen werden. Bitte versuche es erneut.")}
           </p>
         )
       ) : section === "appearance" ? (
@@ -203,12 +203,12 @@ export function AdminSettings({
               );
               setSaved(next);
               setAppearance(next.appearance);
-              setNotice("Gestaltung gespeichert.");
+              setNotice(uiText("Gestaltung gespeichert."));
             });
           }}
         >
           <fieldset disabled={busy} className="settings-fields">
-            <h2>Logo & Farben</h2>
+            <h2>{uiText("Logo & Farben")}</h2>
             <div
               className="brand-preview"
               style={{
@@ -217,7 +217,7 @@ export function AdminSettings({
               }}
             >
               {data.appearance.logo && (
-                <img src={data.appearance.logo} alt="Logo-Vorschau" />
+                <img src={data.appearance.logo} alt={uiText("Logo-Vorschau")} />
               )}
               <strong>{data.appearance.name}</strong>
               <span
@@ -226,11 +226,11 @@ export function AdminSettings({
                   color: contrastText(data.appearance.primary),
                 }}
               >
-                Gemeinsam gestalten
+                {uiText("Gemeinsam gestalten")}
               </span>
             </div>
             <label>
-              Name der Instanz
+              {uiText("Name der Instanz")}
               <input
                 value={data.appearance.name}
                 maxLength={60}
@@ -244,7 +244,7 @@ export function AdminSettings({
               />
             </label>
             <label>
-              Logo hochladen · PNG, JPEG oder WebP, maximal 500 KB
+              {uiText("Logo hochladen · PNG, JPEG oder WebP, maximal 500 KB")}
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -253,7 +253,7 @@ export function AdminSettings({
                   e.target.value = "";
                   if (!file) return;
                   if (file.size > 512000) {
-                    setError("Logo maximal 500 KB.");
+                    setError(uiText("Logo maximal 500 KB."));
                     return;
                   }
                   if (pending.current) return;
@@ -276,7 +276,7 @@ export function AdminSettings({
                   };
                   reader.onerror = () => {
                     if (alive.current)
-                      setError("Logo konnte nicht gelesen werden.");
+                      setError(uiText("Logo konnte nicht gelesen werden."));
                   };
                   reader.onloadend = () => {
                     readerRef.current = null;
@@ -297,14 +297,14 @@ export function AdminSettings({
                   })
                 }
               >
-                Logo entfernen
+                {uiText("Logo entfernen")}
               </button>
             )}
             <div className="settings-grid">
               {(
                 [
-                  ["primary", "Hauptfarbe"],
-                  ["accent", "Akzentfläche"],
+                  ["primary", uiText("Hauptfarbe")],
+                  ["accent", uiText("Akzentfläche")],
                 ] as const
               ).map(([key, label]) => (
                 <label key={key}>
@@ -325,7 +325,7 @@ export function AdminSettings({
                 </label>
               ))}
               <label>
-                Standarddarstellung
+                {uiText("Standarddarstellung")}
                 <select
                   value={data.appearance.theme}
                   onChange={(e) =>
@@ -335,19 +335,17 @@ export function AdminSettings({
                     })
                   }
                 >
-                  <option value="system">Wie das Gerät</option>
-                  <option value="light">Hell</option>
-                  <option value="dark">Dunkel</option>
+                  <option value="system">{uiText("Wie das Gerät")}</option>
+                  <option value="light">{uiText("Hell")}</option>
+                  <option value="dark">{uiText("Dunkel")}</option>
                 </select>
               </label>
             </div>
             <p>
-              Die persönliche Auswahl im Profilmenü hat Vorrang. Farben der
-              Boardobjekte bleiben erhalten; die Zeichenfläche bleibt für
-              unveränderte Kontraste hell.
+              {uiText("Die persönliche Auswahl im Profilmenü hat Vorrang. Farben der Boardobjekte bleiben erhalten; die Zeichenfläche bleibt für unveränderte Kontraste hell.")}
             </p>
             <button className="primary" disabled={busy || !dirty.appearance}>
-              Gestaltung speichern
+              {uiText("Gestaltung speichern")}
             </button>
           </fieldset>
         </form>
@@ -373,12 +371,12 @@ export function AdminSettings({
                 setSaved(next);
                 setPassword("");
                 setClearPassword(false);
-                setNotice("Mailversand gespeichert.");
+                setNotice(uiText("Mailversand gespeichert."));
               });
             }}
           >
             <fieldset disabled={busy} className="settings-fields">
-              <h2>SMTP-Verbindung</h2>
+              <h2>{uiText("SMTP-Verbindung")}</h2>
               <label className="check-label">
                 <input
                   type="checkbox"
@@ -390,15 +388,15 @@ export function AdminSettings({
                     })
                   }
                 />{" "}
-                Mailversand aktivieren
+                {uiText("Mailversand aktivieren")}
               </label>
               <div className="settings-grid">
                 {(
                   [
-                    ["host", "SMTP-Server"],
-                    ["user", "Benutzername"],
-                    ["from", "Absenderadresse"],
-                    ["fromName", "Absendername"],
+                    ["host", uiText("SMTP-Server")],
+                    ["user", uiText("Benutzername")],
+                    ["from", uiText("Absenderadresse")],
+                    ["fromName", uiText("Absendername")],
                   ] as const
                 ).map(([key, label]) => (
                   <label key={key}>
@@ -432,7 +430,7 @@ export function AdminSettings({
                   />
                 </label>
                 <label>
-                  Verschlüsselung
+                  {uiText("Verschlüsselung")}
                   <select
                     value={data.smtp.security}
                     onChange={(e) =>
@@ -442,22 +440,22 @@ export function AdminSettings({
                       })
                     }
                   >
-                    <option value="starttls">STARTTLS · meist Port 587</option>
-                    <option value="tls">TLS · meist Port 465</option>
-                    <option value="none">Ohne TLS · nur internes Relay</option>
+                    <option value="starttls">{uiText("STARTTLS · meist Port 587")}</option>
+                    <option value="tls">{uiText("TLS · meist Port 465")}</option>
+                    <option value="none">{uiText("Ohne TLS · nur internes Relay")}</option>
                   </select>
                 </label>
               </div>
               <label>
-                SMTP-Passwort
+                {uiText("SMTP-Passwort")}
                 <input
                   type="password"
                   autoComplete="new-password"
                   value={password}
                   placeholder={
                     data.smtp.hasPassword
-                      ? "Gespeichert · leer lassen zum Beibehalten"
-                      : "Passwort"
+                      ? uiText("Gespeichert · leer lassen zum Beibehalten")
+                      : uiText("Passwort")
                   }
                   disabled={clearPassword}
                   onChange={(e) => setPassword(e.target.value)}
@@ -473,16 +471,15 @@ export function AdminSettings({
                     if (e.target.checked) setPassword("");
                   }}
                 />{" "}
-                Gespeichertes Passwort entfernen
+                {uiText("Gespeichertes Passwort entfernen")}
               </label>
               {data.smtp.security === "none" && (
                 <p>
-                  Ohne TLS werden Nachricht und Zugangsdaten unverschlüsselt an
-                  das Relay übertragen.
+                  {uiText("Ohne TLS werden Nachricht und Zugangsdaten unverschlüsselt an das Relay übertragen.")}
                 </p>
               )}
               <button className="primary" disabled={busy || !dirty.smtp}>
-                SMTP speichern
+                {uiText("SMTP speichern")}
               </button>
             </fieldset>
           </form>
@@ -495,22 +492,21 @@ export function AdminSettings({
                 await request("/admin/smtp/test", "POST", { to: recipient });
                 if (!alive.current) return;
                 setNotice(
-                  "Testmail vom SMTP-Server angenommen. Bitte Posteingang prüfen.",
+                  uiText("Testmail vom SMTP-Server angenommen. Bitte Posteingang prüfen."),
                 );
               });
             }}
           >
             <fieldset disabled={busy} className="settings-fields">
-              <h2>Verbindung testen</h2>
-              <p>Der Test verwendet die zuletzt gespeicherten Einstellungen.</p>
+              <h2>{uiText("Verbindung testen")}</h2>
+              <p>{uiText("Der Test verwendet die zuletzt gespeicherten Einstellungen.")}</p>
               {dirty.smtp && (
                 <p>
-                  Bitte die Änderungen am Mailversand zuerst speichern oder
-                  verwerfen.
+                  {uiText("Bitte die Änderungen am Mailversand zuerst speichern oder verwerfen.")}
                 </p>
               )}
               <label>
-                Empfänger
+                {uiText("Empfänger")}
                 <input
                   type="email"
                   required
@@ -519,7 +515,7 @@ export function AdminSettings({
                 />
               </label>
               <button disabled={busy || dirty.smtp || !saved?.smtp.enabled}>
-                Testmail senden
+                {uiText("Testmail senden")}
               </button>
             </fieldset>
           </form>
@@ -529,20 +525,20 @@ export function AdminSettings({
         <Dialog
           title={
             confirm === "reload"
-              ? "Gespeicherten Stand laden?"
-              : "Änderungen verwerfen?"
+              ? uiText("Gespeicherten Stand laden?")
+              : uiText("Änderungen verwerfen?")
           }
           busy={busy}
           onClose={() => setConfirm(null)}
         >
           <p>
             {confirm === "reload"
-              ? "Ungespeicherte Änderungen an Gestaltung und Mailversand werden durch den aktuellen Serverstand ersetzt."
-              : `Ungespeicherte Änderungen an ${confirm === "appearance" ? "der Gestaltung" : "dem Mailversand"} werden verworfen. Entwürfe im anderen Bereich bleiben erhalten.`}
+              ? uiText("Ungespeicherte Änderungen an Gestaltung und Mailversand werden durch den aktuellen Serverstand ersetzt.")
+              : uiText("Ungespeicherte Änderungen an {0} werden verworfen. Entwürfe im anderen Bereich bleiben erhalten.", confirm === "appearance" ? uiText("der Gestaltung") : uiText("dem Mailversand"))}
           </p>
           <div className="settings-actions">
             <button onClick={() => setConfirm(null)} disabled={busy}>
-              Weiter bearbeiten
+              {uiText("Weiter bearbeiten")}
             </button>
             <button
               onClick={() => {
@@ -558,15 +554,15 @@ export function AdminSettings({
                     setClearPassword(false);
                   }
                   setError("");
-                  setNotice("Änderungen verworfen.");
+                  setNotice(uiText("Änderungen verworfen."));
                 }
                 setConfirm(null);
               }}
               disabled={busy}
             >
               {confirm === "reload"
-                ? "Entwürfe ersetzen und laden"
-                : "Änderungen verwerfen"}
+                ? uiText("Entwürfe ersetzen und laden")
+                : uiText("Änderungen verwerfen")}
             </button>
           </div>
         </Dialog>

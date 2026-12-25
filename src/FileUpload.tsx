@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useId, useRef, useState } from "react";
 import { ImageOff, Image as ImageIcon } from "lucide-react";
 import { useLocalImagePreviews } from "./useLocalImagePreviews";
@@ -19,12 +20,12 @@ import {
 } from "./file-upload";
 
 const names = {
-  pending: "Ausstehend",
-  uploading: "Wird hochgeladen …",
-  saved: "Hochgeladen",
-  failed: "Fehlgeschlagen",
-  unknown: "Bestätigung unklar",
-  excluded: "Nicht ausgewählt",
+  get pending() { return uiText("Ausstehend"); },
+  get uploading() { return uiText("Wird hochgeladen …"); },
+  get saved() { return uiText("Hochgeladen"); },
+  get failed() { return uiText("Fehlgeschlagen"); },
+  get unknown() { return uiText("Bestätigung unklar"); },
+  get excluded() { return uiText("Nicht ausgewählt"); },
 };
 export function FileUpload({
   files,
@@ -112,7 +113,7 @@ export function FileUpload({
               reader.onload = () =>
                 resolve(String(reader.result).split(",")[1]);
               reader.onerror = reader.onabort = () =>
-                reject(new Error("Datei konnte nicht gelesen werden."));
+                reject(new Error(uiText("Datei konnte nicht gelesen werden.")));
               reader.readAsDataURL(file);
             }),
           send: async (file, data) => {
@@ -157,13 +158,13 @@ export function FileUpload({
       onPaste={(e) => e.stopPropagation()}
     >
       <Dialog
-        title={imageMode ? "Bilder importieren" : "Dateien hochladen"}
+        title={imageMode ? uiText("Bilder importieren") : uiText("Dateien hochladen")}
         busy={busy}
         onClose={onClose}
       >
         <div className={"batch-upload" + (imageMode ? " image-upload" : "")}>
           <p>
-            {files.length - excluded} von {files.length} ausgewählt ·{" "}
+            {files.length - excluded} {uiText("von")} {files.length} {uiText("ausgewählt ·")}{" "}
             {fileSize(
               files.reduce(
                 (sum, file, index) =>
@@ -173,13 +174,12 @@ export function FileUpload({
             )}
             .{" "}
             {imageMode
-              ? "Nach dem Hochladen kannst du die Bilder gemeinsam anordnen."
-              : "Die Dateien werden als Boardanhänge gespeichert."}
+              ? uiText("Nach dem Hochladen kannst du die Bilder gemeinsam anordnen.")
+              : uiText("Die Dateien werden als Boardanhänge gespeichert.")}
           </p>
           {imageMode && (
             <small>
-              Die Vorschauen entstehen auf deinem Gerät. Erst „Hochladen“
-              überträgt die Bilder.
+              {uiText("Die Vorschauen entstehen auf deinem Gerät. Erst „Hochladen“ überträgt die Bilder.")}
             </small>
           )}
           <div className="batch-upload-actions">
@@ -192,7 +192,7 @@ export function FileUpload({
                 )
               }
             >
-              Offene auswählen
+              {uiText("Offene auswählen")}
             </button>
             <button
               disabled={busy || !writable || pending + failed === 0}
@@ -203,7 +203,7 @@ export function FileUpload({
                 )
               }
             >
-              Offene abwählen
+              {uiText("Offene abwählen")}
             </button>
           </div>
           <ol className="batch-upload-list batch-upload-selection">
@@ -212,7 +212,7 @@ export function FileUpload({
                 <label>
                   <input
                     type="checkbox"
-                    aria-label={`Datei ${index + 1}: ${file.name} auswählen`}
+                    aria-label={uiText("Datei {0}: {1} auswählen", index + 1, file.name)}
                     aria-describedby={`${descriptionId}-${index}`}
                     checked={rows[index].state !== "excluded"}
                     disabled={
@@ -246,16 +246,15 @@ export function FileUpload({
                     </small>
                     {imageMode && previews.get(file) === null && (
                       <small>
-                        Vorschau nicht verfügbar. Der Upload wird separat
-                        geprüft.
+                        {uiText("Vorschau nicht verfügbar. Der Upload wird separat geprüft.")}
                       </small>
                     )}
                     {warnings[index].onBoard && (
-                      <small>Dieser Name ist bereits im Board vorhanden.</small>
+                      <small>{uiText("Dieser Name ist bereits im Board vorhanden.")}</small>
                     )}
                     {warnings[index].inBatch && (
                       <small>
-                        Dieser Name kommt mehrfach in der Auswahl vor.
+                        {uiText("Dieser Name kommt mehrfach in der Auswahl vor.")}
                       </small>
                     )}
                     {rows[index].message && (
@@ -267,31 +266,28 @@ export function FileUpload({
             ))}
           </ol>
           <p role="status">
-            {saved} hochgeladen · {pending} ausstehend
-            {failed ? ` · ${failed} fehlgeschlagen` : ""}
-            {unknown ? ` · ${unknown} unklar` : ""}
-            {excluded ? ` · ${excluded} abgewählt` : ""}
-            {busy ? " · Upload läuft" : ""}
+            {saved} {uiText("hochgeladen ·")} {pending} {uiText("ausstehend")}
+            {failed ? uiText(" · {0} fehlgeschlagen", failed) : ""}
+            {unknown ? uiText(" · {0} unklar", unknown) : ""}
+            {excluded ? uiText(" · {0} abgewählt", excluded) : ""}
+            {busy ? uiText(" · Upload läuft") : ""}
           </p>
           {unknown > 0 && (
             <p role="alert" className="error">
-              Bei {unknown} {unknown === 1 ? "Datei fehlt" : "Dateien fehlt"}{" "}
-              die Speicherbestätigung. Sie könnten bereits vorhanden sein. Prüfe
-              die Dateiliste, bevor du sie erneut auswählst. Diese Einträge
-              werden nicht erneut gesendet.
+              {uiText("Bei")} {unknown} {unknown === 1 ? uiText("Datei fehlt") : uiText("Dateien fehlt")}{" "}
+              {uiText("die Speicherbestätigung. Sie könnten bereits vorhanden sein. Prüfe die Dateiliste, bevor du sie erneut auswählst. Diese Einträge werden nicht erneut gesendet.")}
             </p>
           )}
           {!writable && (
             <p role="alert">
-              Du hast derzeit keine Rechte zum Hochladen. Ausstehende Dateien
-              bleiben in dieser Liste.
+              {uiText("Du hast derzeit keine Rechte zum Hochladen. Ausstehende Dateien bleiben in dieser Liste.")}
             </p>
           )}
           {stopping && (busy || pending > 0) && (
             <p>
               {busy
-                ? "Die laufende Datei wird noch abgeschlossen. Danach bleibt der Upload angehalten."
-                : "Upload angehalten. Ausstehende Dateien können fortgesetzt werden."}
+                ? uiText("Die laufende Datei wird noch abgeschlossen. Danach bleibt der Upload angehalten.")
+                : uiText("Upload angehalten. Ausstehende Dateien können fortgesetzt werden.")}
             </p>
           )}
           <div
@@ -307,7 +303,7 @@ export function FileUpload({
                   setStopping(true);
                 }}
               >
-                Nach dieser Datei stoppen
+                {uiText("Nach dieser Datei stoppen")}
               </button>
             ) : (
               <>
@@ -317,12 +313,12 @@ export function FileUpload({
                     disabled={!writable || pending === 0}
                     onClick={() => void run()}
                   >
-                    {started ? "Ausstehende fortsetzen" : "Hochladen"}
+                    {started ? uiText("Ausstehende fortsetzen") : uiText("Hochladen")}
                   </button>
                 )}
                 {failed > 0 && (
                   <button disabled={!writable} onClick={() => void run(true)}>
-                    Fehlgeschlagene erneut versuchen
+                    {uiText("Fehlgeschlagene erneut versuchen")}
                   </button>
                 )}
                 {imageMode && saved > 0 && (
@@ -335,33 +331,27 @@ export function FileUpload({
                       )
                     }
                   >
-                    {saved} hochgeladene{" "}
-                    {saved === 1 ? "Bild anordnen" : "Bilder anordnen"}
+                    {saved} {uiText("hochgeladene")}{" "}
+                    {saved === 1 ? uiText("Bild anordnen") : uiText("Bilder anordnen")}
                   </button>
                 )}
                 <button onClick={onClose}>
                   {started
                     ? imageMode
-                      ? "Schließen"
-                      : "Zur Dateiliste"
-                    : "Abbrechen"}
+                      ? uiText("Schließen")
+                      : uiText("Zur Dateiliste")
+                    : uiText("Abbrechen")}
                 </button>
               </>
             )}
           </div>
           <details>
-            <summary>Hinweise zum Upload</summary>
+            <summary>{uiText("Hinweise zum Upload")}</summary>
             <small>
-              Bereits hochgeladene Dateien bleiben erhalten. Beim Schließen
-              werden offene Einträge verworfen; du kannst die Dateien später
-              erneut auswählen. Maximal 20 Dateien, 5 MB je Datei und 50 MB
-              insgesamt. Abgewählte Dateien bleiben in der Liste und können
-              wieder ausgewählt werden. Gleiche Namen sind nur ein Hinweis, kein
-              Inhaltsvergleich: Dateien werden weder ersetzt noch automatisch
-              übersprungen.{" "}
+              {uiText("Bereits hochgeladene Dateien bleiben erhalten. Beim Schließen werden offene Einträge verworfen; du kannst die Dateien später erneut auswählen. Maximal 20 Dateien, 5 MB je Datei und 50 MB insgesamt. Abgewählte Dateien bleiben in der Liste und können wieder ausgewählt werden. Gleiche Namen sind nur ein Hinweis, kein Inhaltsvergleich: Dateien werden weder ersetzt noch automatisch übersprungen.")}{" "}
               {imageMode
-                ? "PNG, JPEG und WebP werden als Boardbilder gespeichert. Erst die anschließende Anordnung fügt Objekte ein. Ein Abbruch löscht bereits importierte Bilder nicht. Aus der Anordnung kannst du zu dieser Uploadliste zurückkehren."
-                : "Bilder und PDFs werden hier nicht auf der Zeichenfläche platziert."}
+                ? uiText("PNG, JPEG und WebP werden als Boardbilder gespeichert. Erst die anschließende Anordnung fügt Objekte ein. Ein Abbruch löscht bereits importierte Bilder nicht. Aus der Anordnung kannst du zu dieser Uploadliste zurückkehren.")
+                : uiText("Bilder und PDFs werden hier nicht auf der Zeichenfläche platziert.")}
             </small>
           </details>
         </div>

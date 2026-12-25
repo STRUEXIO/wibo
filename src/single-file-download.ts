@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { BoardFile } from "./file-library.ts";
 import { requestWithDeadline } from "./save-status.ts";
 
@@ -22,7 +23,7 @@ export async function downloadSingleFile(
     size > 5 * 1024 * 1024
   )
     throw new Error(
-      "Die Dateiangaben sind ungültig. Bitte die Dateiliste aktualisieren.",
+      uiText("Die Dateiangaben sind ungültig. Bitte die Dateiliste aktualisieren."),
     );
   const blob = await requestWithDeadline(
     (signal) => options.load(id, signal),
@@ -32,7 +33,7 @@ export async function downloadSingleFile(
   options.signal.throwIfAborted();
   if (blob.size !== size)
     throw new Error(
-      "Die Datei wurde nicht vollständig geladen. Bitte die Dateiliste aktualisieren und erneut versuchen.",
+      uiText("Die Datei wurde nicht vollständig geladen. Bitte die Dateiliste aktualisieren und erneut versuchen."),
     );
   options.save(blob, name);
 }

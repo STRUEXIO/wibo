@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { sceneSchema } from "../shared/scene-schema.mjs";
@@ -152,7 +153,7 @@ export function miroToScene(items, connectors = []) {
     if (item.type === "frame") {
       elements.push(
         base(item, "frame", {
-          text: htmlText(d.title).slice(0, 200) || "Rahmen",
+          text: htmlText(d.title).slice(0, 200) || uiText("Rahmen"),
           color: hex(item.style?.fillColor, "#ffffff"),
           z: -100000 + n,
         }),
@@ -288,23 +289,23 @@ async function miroGet(fetchImpl, url, token) {
   if (response.status === 401 || response.status === 403)
     throw Object.assign(
       new Error(
-        "Miro lehnt den Zugriff ab. Bitte Token und Boardrechte prüfen (Leserecht „boards:read“).",
+        uiText("Miro lehnt den Zugriff ab. Bitte Token und Boardrechte prüfen (Leserecht „boards:read“)."),
       ),
       { status: 422, expose: true },
     );
   if (response.status === 404)
-    throw Object.assign(new Error("Board in Miro nicht gefunden."), {
+    throw Object.assign(new Error(uiText("Board in Miro nicht gefunden.")), {
       status: 422,
       expose: true,
     });
   if (response.status === 429)
     throw Object.assign(
-      new Error("Miro begrenzt gerade die Anfragen. Bitte später erneut."),
+      new Error(uiText("Miro begrenzt gerade die Anfragen. Bitte später erneut.")),
       { status: 503, expose: true },
     );
   if (!response.ok)
     throw Object.assign(
-      new Error(`Miro antwortet mit HTTP ${response.status}.`),
+      new Error(uiText("Miro antwortet mit HTTP {0}.", response.status)),
       {
         status: 502,
         expose: true,
@@ -336,7 +337,7 @@ export async function fetchMiroBoard(
       list.push(...(data.data || []));
       if (list.length > MAX_ITEMS)
         throw Object.assign(
-          new Error("Das Miro-Board ist zu groß (höchstens 9.000 Objekte)."),
+          new Error(uiText("Das Miro-Board ist zu groß (höchstens 9.000 Objekte).")),
           { status: 422, expose: true },
         );
       if (!data.cursor) break;
@@ -345,7 +346,7 @@ export async function fetchMiroBoard(
     return list;
   };
   return {
-    name: String(board.name || "Aus Miro").slice(0, 120),
+    name: String(board.name || uiText("Aus Miro")).slice(0, 120),
     items: await all("items"),
     connectors: await all("connectors"),
   };
@@ -399,16 +400,16 @@ export function registerMiroImport(
     if (!["owner", "editor"].includes(await teamRole(req, req.params.id)))
       return res
         .status(403)
-        .json({ error: "Nur Bearbeiter und Besitzer können Boards anlegen." });
+        .json({ error: uiText("Nur Bearbeiter und Besitzer können Boards anlegen.") });
     const parsed = input.safeParse(req.body);
     if (!parsed.success)
       return res
         .status(400)
-        .json({ error: "Bitte Boardlink und Miro-Token angeben." });
+        .json({ error: uiText("Bitte Boardlink und Miro-Token angeben.") });
     const boardId = miroBoardId(parsed.data.board);
     if (!boardId)
       return res.status(422).json({
-        error: "Der Miro-Link ist ungültig (erwartet …/app/board/<id>/).",
+        error: uiText("Der Miro-Link ist ungültig (erwartet …/app/board/<id>/)."),
       });
     const source = await fetchMiroBoard(boardId, parsed.data.token, {
       fetchImpl,
@@ -458,7 +459,7 @@ export function registerMiroImport(
             ...e,
             type: "box",
             assetId: undefined,
-            text: "Bild aus Miro (nicht übernommen)",
+            text: uiText("Bild aus Miro (nicht übernommen)"),
             color: "#eeeeee",
           }
         : e,
@@ -466,14 +467,14 @@ export function registerMiroImport(
     const scene = sceneSchema.safeParse({ elements: finished, files: {} });
     if (!scene.success)
       return res.status(422).json({
-        error: "Der Inhalt des Miro-Boards konnte nicht übernommen werden.",
+        error: uiText("Der Inhalt des Miro-Boards konnte nicht übernommen werden."),
       });
-    const title = parsed.data.title || source.name || "Aus Miro";
+    const title = parsed.data.title || source.name || uiText("Aus Miro");
     const c = await db.connect();
     try {
       await c.query("BEGIN");
       if (!["owner", "editor"].includes(await teamRole(req, req.params.id, c)))
-        throw Object.assign(Error("Kein Schreibzugriff."), { status: 403 });
+        throw Object.assign(Error(uiText("Kein Schreibzugriff.")), { status: 403 });
       await lockTeam(c, req.params.id);
       await c.query(
         "INSERT INTO boards (id,team_id,title,scene,updated) VALUES ($1,$2,$3,$4,$5)",

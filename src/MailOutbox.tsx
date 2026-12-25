@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Send, RefreshCw } from "lucide-react";
 import { api } from "./api";
@@ -17,22 +18,21 @@ type Entry = {
 };
 type Page = { entries: Entry[]; next: string | null; enabled: boolean };
 const statuses: Record<string, string> = {
-  queued: "Wartet",
-  sending: "Wird gesendet",
-  sent: "Vom SMTP-Server angenommen",
-  failed: "Fehlgeschlagen",
-  expired: "Abgelaufen",
-  cancelled: "Abgebrochen",
+  get queued() { return uiText("Wartet"); },
+  get sending() { return uiText("Wird gesendet"); },
+  get sent() { return uiText("Vom SMTP-Server angenommen"); },
+  get failed() { return uiText("Fehlgeschlagen"); },
+  get expired() { return uiText("Abgelaufen"); },
+  get cancelled() { return uiText("Abgebrochen"); },
 };
 const errors: Record<string, string> = {
-  temporary: "Vorübergehender Versandfehler. Ein weiterer Versuch ist geplant.",
-  smtp: "Versand fehlgeschlagen. Bitte SMTP-Einstellungen prüfen.",
-  configuration:
-    "Nachricht kann mit dem aktuellen Instanzschlüssel nicht geöffnet werden.",
-  invalid: "Link oder Zugriffsrechte sind nicht mehr gültig.",
-  expired: "Die Versandfrist ist abgelaufen.",
+  get temporary() { return uiText("Vorübergehender Versandfehler. Ein weiterer Versuch ist geplant."); },
+  get smtp() { return uiText("Versand fehlgeschlagen. Bitte SMTP-Einstellungen prüfen."); },
+  get configuration() { return uiText("Nachricht kann mit dem aktuellen Instanzschlüssel nicht geöffnet werden."); },
+  get invalid() { return uiText("Link oder Zugriffsrechte sind nicht mehr gültig."); },
+  get expired() { return uiText("Die Versandfrist ist abgelaufen."); },
 };
-const date = (value: number) => new Date(value).toLocaleString("de-DE");
+const date = (value: number) => new Date(value).toLocaleString(uiLocale());
 export function MailOutbox() {
   const [data, setData] = useState<Page>({
       entries: [],
@@ -110,8 +110,8 @@ export function MailOutbox() {
       if (!alive.current) return;
       setNotice(
         confirm.action === "retry"
-          ? "Neuer Versandversuch vorgemerkt."
-          : "Die wartende Nachricht wurde abgebrochen.",
+          ? uiText("Neuer Versandversuch vorgemerkt.")
+          : uiText("Die wartende Nachricht wurde abgebrochen."),
       );
       await read();
     } catch (e) {
@@ -127,21 +127,19 @@ export function MailOutbox() {
   return (
     <section className="admin-settings mail-outbox">
       <h1>
-        <Send size={26} /> Mailausgang
+        <Send size={26} /> {uiText("Mailausgang")}
       </h1>
       <p>
-        Einladungen, Passwort-Hilfe und Sicherungsmeldungen der letzten sieben
-        Tage. Vorübergehende Fehler werden automatisch erneut versucht.
+        {uiText("Einladungen, Passwort-Hilfe und Sicherungsmeldungen der letzten sieben Tage. Vorübergehende Fehler werden automatisch erneut versucht.")}
       </p>
       {!data.enabled && (
         <p className="library-notice" role="status">
-          Der Mailversand ist deaktiviert. Wartende Nachrichten bleiben bis zu
-          ihrer Versandfrist pausiert.
+          {uiText("Der Mailversand ist deaktiviert. Wartende Nachrichten bleiben bis zu ihrer Versandfrist pausiert.")}
         </p>
       )}
       <div className="outbox-controls">
         <label>
-          Versandstatus
+          {uiText("Versandstatus")}
           <select
             value={filter}
             disabled={busy}
@@ -150,7 +148,7 @@ export function MailOutbox() {
               setNotice("");
             }}
           >
-            <option value="">Alle Nachrichten</option>
+            <option value="">{uiText("Alle Nachrichten")}</option>
             {Object.entries(statuses).map(([key, label]) => (
               <option key={key} value={key}>
                 {label}
@@ -159,7 +157,7 @@ export function MailOutbox() {
           </select>
         </label>
         <button disabled={loading || busy} onClick={() => void read()}>
-          <RefreshCw size={17} /> Aktualisieren
+          <RefreshCw size={17} /> {uiText("Aktualisieren")}
         </button>
       </div>
       {notice && (
@@ -171,28 +169,26 @@ export function MailOutbox() {
         <p className="error" role="alert">
           {error}{" "}
           <button disabled={loading || busy} onClick={() => void read()}>
-            Neu laden
+            {uiText("Neu laden")}
           </button>
         </p>
       )}
       <p role="status">
         {loading
-          ? "Mailausgang wird geladen …"
-          : `${data.entries.length} ${data.entries.length === 1 ? "Nachricht" : "Nachrichten"} geladen${data.next ? " · weitere vorhanden" : ""}`}
+          ? uiText("Mailausgang wird geladen …")
+          : uiText("{0} {1} geladen{2}", data.entries.length, data.entries.length === 1 ? uiText("Nachricht") : uiText("Nachrichten"), data.next ? uiText(" · weitere vorhanden") : "")}
       </p>
       {!loading && !error && !data.entries.length && (
         <div className="settings-card">
-          <h2>Keine passenden Nachrichten</h2>
+          <h2>{uiText("Keine passenden Nachrichten")}</h2>
           <p>
-            Hier erscheinen neue Boardeinladungen, angeforderte
-            Passwort-Reset-Mails und Meldungen zur automatischen Sicherung.
-            SMTP-Testmails werden direkt aus den Einstellungen gesendet.
+            {uiText("Hier erscheinen neue Boardeinladungen, angeforderte Passwort-Reset-Mails und Meldungen zur automatischen Sicherung. SMTP-Testmails werden direkt aus den Einstellungen gesendet.")}
           </p>
         </div>
       )}
       <ol
         className="audit-entries"
-        aria-label="Nachrichten im Mailausgang"
+        aria-label={uiText("Nachrichten im Mailausgang")}
         aria-busy={loading}
       >
         {data.entries.map((row) => (
@@ -203,43 +199,43 @@ export function MailOutbox() {
             <div>
               <strong>
                 {row.kind === "comment"
-                  ? "Diskussionshinweis"
+                  ? uiText("Diskussionshinweis")
                   : row.kind === "reset"
-                    ? "Passwort-Hilfe"
+                    ? uiText("Passwort-Hilfe")
                     : row.kind === "backup"
-                      ? "Sicherungsmeldung"
+                      ? uiText("Sicherungsmeldung")
                       : row.kind === "ops"
-                        ? "Betriebsmeldung"
-                        : "Boardeinladung"}
+                        ? uiText("Betriebsmeldung")
+                        : uiText("Boardeinladung")}
               </strong>
               <p>{row.recipient}</p>
               <p>
                 <span className="mail-status">{statuses[row.status]}</span> ·{" "}
-                {row.attempts} {row.attempts === 1 ? "Versuch" : "Versuche"}
+                {row.attempts} {row.attempts === 1 ? uiText("Versuch") : uiText("Versuche")}
               </p>
-              <small>Ausgelöst von {row.actor}</small>
+              <small>{uiText("Ausgelöst von")} {row.actor}</small>
               {row.error && (
-                <p>{errors[row.error] || "Versand nicht abgeschlossen."}</p>
+                <p>{errors[row.error] || uiText("Versand nicht abgeschlossen.")}</p>
               )}
               {row.status === "queued" && data.enabled && (
-                <p>Nächster Versuch: {date(row.nextAttempt)}</p>
+                <p>{uiText("Nächster Versuch:")} {date(row.nextAttempt)}</p>
               )}
               {["queued", "failed", "sending"].includes(row.status) && (
-                <small>Versandfrist: {date(row.expires)}</small>
+                <small>{uiText("Versandfrist:")} {date(row.expires)}</small>
               )}
               {confirm?.row.id === row.id ? (
                 <div className="outbox-confirm">
                   <p>
                     {confirm.action === "retry"
-                      ? `Erneut an ${row.recipient} senden? Bei einer unklaren vorherigen SMTP-Annahme kann eine doppelte Mail eintreffen.`
-                      : `Die wartende Nachricht an ${row.recipient} abbrechen? Der zugehörige Link bleibt davon unabhängig gültig.`}
+                      ? uiText("Erneut an {0} senden? Bei einer unklaren vorherigen SMTP-Annahme kann eine doppelte Mail eintreffen.", row.recipient)
+                      : uiText("Die wartende Nachricht an {0} abbrechen? Der zugehörige Link bleibt davon unabhängig gültig.", row.recipient)}
                   </p>
                   <div className="actions">
                     <button
                       disabled={busy}
                       onClick={() => setConfirm(undefined)}
                     >
-                      Zurück
+                      {uiText("Zurück")}
                     </button>
                     <button
                       className="primary"
@@ -247,8 +243,8 @@ export function MailOutbox() {
                       onClick={() => void act()}
                     >
                       {confirm.action === "retry"
-                        ? "Versand erneut starten"
-                        : "Versand abbrechen"}
+                        ? uiText("Versand erneut starten")
+                        : uiText("Versand abbrechen")}
                     </button>
                   </div>
                 </div>
@@ -259,7 +255,7 @@ export function MailOutbox() {
                       disabled={busy || loading || !data.enabled}
                       onClick={() => setConfirm({ row, action: "retry" })}
                     >
-                      Erneut versuchen
+                      {uiText("Erneut versuchen")}
                     </button>
                   )}
                   {["queued", "failed"].includes(row.status) && (
@@ -267,7 +263,7 @@ export function MailOutbox() {
                       disabled={busy || loading}
                       onClick={() => setConfirm({ row, action: "cancel" })}
                     >
-                      Abbrechen …
+                      {uiText("Abbrechen …")}
                     </button>
                   )}
                 </div>
@@ -278,14 +274,11 @@ export function MailOutbox() {
       </ol>
       {data.next && (
         <button disabled={loading || busy} onClick={() => void read(true)}>
-          Weitere 50 laden
+          {uiText("Weitere 50 laden")}
         </button>
       )}
       <p className="audit-footnote">
-        „Angenommen“ bestätigt die Übergabe an den SMTP-Server, nicht die
-        Zustellung im Posteingang. Neue Statuswerte erscheinen mit
-        „Aktualisieren“. Links werden vor jedem Versuch erneut geprüft;
-        abgelaufene oder widerrufene Freigaben werden nicht versendet.
+        {uiText("„Angenommen“ bestätigt die Übergabe an den SMTP-Server, nicht die Zustellung im Posteingang. Neue Statuswerte erscheinen mit „Aktualisieren“. Links werden vor jedem Versuch erneut geprüft; abgelaufene oder widerrufene Freigaben werden nicht versendet.")}
       </p>
     </section>
   );

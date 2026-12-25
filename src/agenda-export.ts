@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { Item } from "./model.ts";
 import { orderedFrames } from "./frame-order.ts";
 import { agendaSchedule, agendaClock } from "./agenda-schedule.ts";
@@ -11,11 +12,11 @@ export function agendaSnapshot(
 ) {
   const frames = orderedFrames(items);
   if (frames.length > 2000)
-    throw new Error("Maximal 2.000 Abschnitte je Agenda-Export.");
+    throw new Error(uiText("Maximal 2.000 Abschnitte je Agenda-Export."));
   const schedule = agendaSchedule(frames, startTime);
   if (startTime && !schedule.valid)
     throw new Error(
-      "Bitte zuerst eine gültige Startzeit eingeben oder die Uhrzeiten ausblenden.",
+      uiText("Bitte zuerst eine gültige Startzeit eingeben oder die Uhrzeiten ausblenden."),
     );
   return {
     title,
@@ -25,7 +26,7 @@ export function agendaSnapshot(
     entries: frames.map((frame, index) => ({
       id: frame.id,
       number: index + 1,
-      title: frame.text || "Rahmen",
+      title: frame.text || uiText("Rahmen"),
       minutes: frame.frameMinutes,
       description: frame.frameDescription || "",
       ...schedule.entries.get(frame.id),
@@ -52,7 +53,7 @@ export function exportAgenda(
   const timed = options.times && !!snapshot.startTime;
   const time = new Date(snapshot.capturedAt).toISOString();
   const clock = (value: number | undefined) =>
-    value === undefined ? "Offen" : agendaClock(value);
+    value === undefined ? uiText("Offen") : agendaClock(value);
   const total = snapshot.entries.reduce((sum, e) => sum + (e.minutes ?? 0), 0);
   const unplanned = snapshot.entries.filter(
     (e) => e.minutes === undefined,
@@ -62,21 +63,21 @@ export function exportAgenda(
     const rows = [
       [
         "Board",
-        "Erfasst (UTC)",
-        "Nummer",
-        "Abschnitt",
-        "Dauer (Minuten)",
+        uiText("Erfasst (UTC)"),
+        uiText("Nummer"),
+        uiText("Abschnitt"),
+        uiText("Dauer (Minuten)"),
         ...(timed
-          ? ["Geplanter Beginn (persönlich)", "Geplantes Ende (persönlich)"]
+          ? [uiText("Geplanter Beginn (persönlich)"), uiText("Geplantes Ende (persönlich)")]
           : []),
-        ...(options.instructions ? ["Anleitung"] : []),
+        ...(options.instructions ? [uiText("Anleitung")] : []),
       ],
       ...snapshot.entries.map((e) => [
         snapshot.title,
         time,
         String(e.number),
         e.title,
-        e.minutes === undefined ? "Offen" : String(e.minutes),
+        e.minutes === undefined ? uiText("Offen") : String(e.minutes),
         ...(timed ? [clock(e.start), clock(e.end)] : []),
         ...(options.instructions ? [e.description] : []),
       ]),
@@ -87,24 +88,24 @@ export function exportAgenda(
       "\r\n";
   } else {
     text = [
-      `Workshop-Ablauf: ${snapshot.title}`,
-      `Erfasst (UTC): ${time}`,
-      "Umfang: Alle Abschnitte in Präsentationsreihenfolge",
-      `${snapshot.entries.length} Abschnitte · ${total} Min. geplant${unplanned ? ` · ${unplanned} ohne Zeitvorgabe` : ""}`,
+      uiText("Workshop-Ablauf: {0}", snapshot.title),
+      uiText("Erfasst (UTC): {0}", time),
+      uiText("Umfang: Alle Abschnitte in Präsentationsreihenfolge"),
+      uiText("{0} Abschnitte · {1} Min. geplant{2}", snapshot.entries.length, total, unplanned ? uiText(" · {0} ohne Zeitvorgabe", unplanned) : ""),
       ...(timed
         ? [
-            `Persönlicher Zeitplan · Beginn: ${snapshot.startTime} · Ende: ${clock(snapshot.end)}`,
-            "Uhrzeiten ohne Kalenderdatum oder Zeitzonenumrechnung; offene Dauern lassen spätere Zeiten offen.",
+            uiText("Persönlicher Zeitplan · Beginn: {0} · Ende: {1}", snapshot.startTime, clock(snapshot.end)),
+            uiText("Uhrzeiten ohne Kalenderdatum oder Zeitzonenumrechnung; offene Dauern lassen spätere Zeiten offen."),
           ]
         : []),
-      "Grundlage: lokal verfügbarer Boardstand. Kein Protokoll tatsächlich gemessener Zeiten.",
+      uiText("Grundlage: lokal verfügbarer Boardstand. Kein Protokoll tatsächlich gemessener Zeiten."),
       "",
       ...snapshot.entries.flatMap((e) => [
         `--- ${e.number} · ${e.title} ---`,
-        `Dauer: ${e.minutes === undefined ? "Offen" : `${e.minutes} Minuten`}`,
-        ...(timed ? [`Beginn: ${clock(e.start)} · Ende: ${clock(e.end)}`] : []),
+        uiText("Dauer: {0}", e.minutes === undefined ? uiText("Offen") : uiText("{0} Minuten", e.minutes)),
+        ...(timed ? [uiText("Beginn: {0} · Ende: {1}", clock(e.start), clock(e.end))] : []),
         ...(options.instructions && e.description
-          ? ["Anleitung:", e.description]
+          ? [uiText("Anleitung:"), e.description]
           : []),
         "",
       ]),

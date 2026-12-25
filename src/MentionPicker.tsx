@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { AtSign, X } from "lucide-react";
 import { api } from "./api";
@@ -75,13 +76,13 @@ export function MentionPicker({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        <AtSign size={17} /> Person erwähnen{" "}
+        <AtSign size={17} /> {uiText("Person erwähnen")}{" "}
         {mentions.length ? `(${mentions.length})` : ""}
       </button>
       {open && (
         <div className="mention-options">
           <label>
-            Person suchen
+            {uiText("Person suchen")}
             <input
               ref={input}
               type="search"
@@ -96,8 +97,7 @@ export function MentionPicker({
             </p>
           )}
           <small>
-            Nur Konten mit Zugriff auf dieses Board. Die ausgewählten Personen
-            werden benachrichtigt; ein nur getippter Name genügt nicht.
+            {uiText("Nur Konten mit Zugriff auf dieses Board. Die ausgewählten Personen werden benachrichtigt; ein nur getippter Name genügt nicht.")}
           </small>
           {mentions.map((id) => (
             <button
@@ -113,8 +113,8 @@ export function MentionPicker({
             >
               <X size={14} />
               {known.find((p) => p.id === id)?.name ||
-                `Ausgewählte Person ${id.slice(0, 6)}`}{" "}
-              entfernen
+                uiText("Ausgewählte Person {0}", id.slice(0, 6))}{" "}
+              {uiText("entfernen")}
             </button>
           ))}
           {people
@@ -132,7 +132,7 @@ export function MentionPicker({
                   const next = `${text}${text && !text.endsWith(" ") ? " " : ""}@${p.name} `;
                   if (next.length > 2000) {
                     setError(
-                      "Der Beitrag darf höchstens 2.000 Zeichen enthalten.",
+                      uiText("Der Beitrag darf höchstens 2.000 Zeichen enthalten."),
                     );
                     return;
                   }
@@ -148,7 +148,7 @@ export function MentionPicker({
               </button>
             ))}
           {!people.length && !error && (
-            <small>Keine passenden Personen gefunden.</small>
+            <small>{uiText("Keine passenden Personen gefunden.")}</small>
           )}
         </div>
       )}

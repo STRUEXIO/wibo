@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { LocateFixed } from "lucide-react";
 import type { Item } from "./model";
@@ -64,19 +65,19 @@ export function PresentationNavigator({
       className="presentation-navigator"
       onKeyDown={(e) => e.stopPropagation()}
     >
-      <Dialog title="Abschnitt auswählen" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Abschnitt auswählen")} busy={false} onClose={onClose}>
         <div className="agenda-search">
           <div className="presentation-current-section">
             <p>
-              Aktuell:{" "}
+              {uiText("Aktuell:")}{" "}
               {current
-                ? `${current.number}. ${current.frame.text || "Rahmen"}`
-                : "Kein Abschnitt"}
+                ? `${current.number}. ${current.frame.text || uiText("Rahmen")}`
+                : uiText("Kein Abschnitt")}
             </p>
             <button
               disabled={!current}
-              aria-label="Aktuellen Abschnitt in der Liste finden"
-              title="Suche zurücksetzen und aktuellen Abschnitt in der Liste finden"
+              aria-label={uiText("Aktuellen Abschnitt in der Liste finden")}
+              title={uiText("Suche zurücksetzen und aktuellen Abschnitt in der Liste finden")}
               onClick={() => setLocating(true)}
             >
               <LocateFixed size={20} aria-hidden="true" />
@@ -85,33 +86,32 @@ export function PresentationNavigator({
           {current && !currentVisible && (
             <small role="status">
               {query
-                ? "Die Suche blendet den aktuellen Abschnitt aus oder begrenzt die Trefferliste. Mit dem Zielsymbol setzt du die Suche zurück und findest ihn wieder."
-                : "Der aktuelle Abschnitt liegt außerhalb der eingeblendeten Treffer. Mit dem Zielsymbol kannst du ihn einblenden."}
+                ? uiText("Die Suche blendet den aktuellen Abschnitt aus oder begrenzt die Trefferliste. Mit dem Zielsymbol setzt du die Suche zurück und findest ihn wieder.")
+                : uiText("Der aktuelle Abschnitt liegt außerhalb der eingeblendeten Treffer. Mit dem Zielsymbol kannst du ihn einblenden.")}
             </small>
           )}
           {remaining && (
             <output className="agenda-total" aria-live="polite">
-              Ab diesem Abschnitt: {remaining.count}{" "}
-              {remaining.count === 1 ? "Abschnitt" : "Abschnitte"} ·{" "}
-              {remaining.minutes} Min. geplant
+              {uiText("Ab diesem Abschnitt:")} {remaining.count}{" "}
+              {remaining.count === 1 ? uiText("Abschnitt") : uiText("Abschnitte")} ·{" "}
+              {remaining.minutes} {uiText("Min. geplant")}
               {remaining.unplanned
-                ? ` · ${remaining.unplanned} ohne Zeitvorgabe`
+                ? uiText(" · {0} ohne Zeitvorgabe", remaining.unplanned)
                 : ""}
             </output>
           )}
           {!!schedule.entries.size && (
             <small>
-              Persönlicher Zeitplan ab {startTime}. Geplante Uhrzeiten, kein
-              Countdown.
+              {uiText("Persönlicher Zeitplan ab")} {startTime}{uiText(". Geplante Uhrzeiten, kein Countdown.")}
             </small>
           )}
           <label>
-            Abschnitte suchen
+            {uiText("Abschnitte suchen")}
             <input
               ref={search}
               type="search"
               value={query}
-              placeholder="Titel, Anleitung oder Nummer"
+              placeholder={uiText("Titel, Anleitung oder Nummer")}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setLimit(20);
@@ -119,7 +119,7 @@ export function PresentationNavigator({
             />
           </label>
           <small role="status">
-            {Math.min(limit, entries.length)} von {entries.length} Treffern
+            {Math.min(limit, entries.length)} {uiText("von")} {entries.length} {uiText("Treffern")}
           </small>
           {query && (
             <button
@@ -129,28 +129,28 @@ export function PresentationNavigator({
                 search.current?.focus();
               }}
             >
-              Suche zurücksetzen
+              {uiText("Suche zurücksetzen")}
             </button>
           )}
-          {!entries.length && <p>Keine passenden Abschnitte.</p>}
+          {!entries.length && <p>{uiText("Keine passenden Abschnitte.")}</p>}
           <div className="presentation-section-list">
             {entries.slice(0, limit).map(({ frame, number, plannedBefore }) => (
               <article key={frame.id} className="presentation-section-entry">
                 <button
                   ref={frame.id === activeId ? currentButton : undefined}
-                  aria-label={`${number}. ${frame.text || "Rahmen"}: Abschnitt anzeigen`}
+                  aria-label={uiText("{0}. {1}: Abschnitt anzeigen", number, frame.text || uiText("Rahmen"))}
                   aria-current={frame.id === activeId ? "step" : undefined}
                   onClick={() => onChoose(frame.id)}
                 >
                   <strong>
-                    {number}. {frame.text || "Rahmen"}
-                    {frame.id === activeId ? " · Aktuell" : ""}
+                    {number}. {frame.text || uiText("Rahmen")}
+                    {frame.id === activeId ? uiText(" · Aktuell") : ""}
                   </strong>
                   <small>
                     {frame.frameMinutes === undefined
-                      ? "Ohne Zeitvorgabe"
-                      : `${frame.frameMinutes} Min.`}{" "}
-                    · {plannedBefore} Min. davor geplant
+                      ? uiText("Ohne Zeitvorgabe")
+                      : uiText("{0} Min.", frame.frameMinutes)}{" "}
+                    · {plannedBefore} {uiText("Min. davor geplant")}
                   </small>
                   {schedule.entries.has(frame.id) && (
                     <small className="presentation-section-clock">
@@ -161,7 +161,7 @@ export function PresentationNavigator({
                 {frame.frameDescription && (
                   <details className="presentation-section-instructions">
                     <summary>
-                      Anleitung: {frame.text || `Abschnitt ${number}`}
+                      {uiText("Anleitung:")} {frame.text || uiText("Abschnitt {0}", number)}
                     </summary>
                     <p tabIndex={0}>{frame.frameDescription}</p>
                   </details>
@@ -176,14 +176,11 @@ export function PresentationNavigator({
                 search.current?.focus();
               }}
             >
-              Weitere Abschnitte anzeigen
+              {uiText("Weitere Abschnitte anzeigen")}
             </button>
           )}
           <small>
-            Geplante Minuten enthalten den aktuellen Abschnitt vollständig;
-            offene Dauern werden nicht eingerechnet. Anleitungen lassen sich
-            ohne Folienwechsel lesen. Die Auswahl eines Abschnitts lässt den
-            Timer unverändert weiterlaufen.
+            {uiText("Geplante Minuten enthalten den aktuellen Abschnitt vollständig; offene Dauern werden nicht eingerechnet. Anleitungen lassen sich ohne Folienwechsel lesen. Die Auswahl eines Abschnitts lässt den Timer unverändert weiterlaufen.")}
           </small>
         </div>
       </Dialog>

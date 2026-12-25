@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import type { Item } from "./model";
 import { CropPreview } from "./CropPreview";
@@ -67,7 +68,7 @@ export default function ImageCropDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Bild zuschneiden" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Bild zuschneiden")} busy={false} onClose={onClose}>
         <form
           className="image-crop-form"
           onSubmit={(e) => {
@@ -81,7 +82,7 @@ export default function ImageCropDialog({
           }}
         >
           <label className="image-crop-ratio">
-            Seitenverhältnis
+            {uiText("Seitenverhältnis")}
             <select
               value={ratioMode}
               disabled={dragging}
@@ -104,13 +105,13 @@ export default function ImageCropDialog({
                 }
               }}
             >
-              <option value="free">Frei</option>
-              <option value="original">Wie das Original</option>
-              <option value="1">Quadrat · 1:1</option>
+              <option value="free">{uiText("Frei")}</option>
+              <option value="original">{uiText("Wie das Original")}</option>
+              <option value="1">{uiText("Quadrat · 1:1")}</option>
               <option value={4 / 3}>4:3</option>
               <option value={3 / 2}>3:2</option>
-              <option value={16 / 9}>Querformat · 16:9</option>
-              <option value={9 / 16}>Hochformat · 9:16</option>
+              <option value={16 / 9}>{uiText("Querformat · 16:9")}</option>
+              <option value={9 / 16}>{uiText("Hochformat · 9:16")}</option>
             </select>
           </label>
           <CropPreview
@@ -122,25 +123,23 @@ export default function ImageCropDialog({
             onBusy={setDragging}
           />
           <p>
-            Ecken ziehen, Ausschnitt innen verschieben. Pfeiltasten: 1 %, mit
-            Umschalt 10 %. Escape bricht eine Ziehbewegung ab.
+            {uiText("Ecken ziehen, Ausschnitt innen verschieben. Pfeiltasten: 1 %, mit Umschalt 10 %. Escape bricht eine Ziehbewegung ab.")}
           </p>
           <small>
-            Das Schachbrett zeigt transparente Bereiche und gehört nicht zum
-            Bild.
+            {uiText("Das Schachbrett zeigt transparente Bereiche und gehört nicht zum Bild.")}
           </small>
           <details className="image-crop-precision">
-            <summary>Kanten genauer einstellen</summary>
+            <summary>{uiText("Kanten genauer einstellen")}</summary>
             <p>
-              Änderungen an Prozentwerten wechseln zum freien Seitenverhältnis.
+              {uiText("Änderungen an Prozentwerten wechseln zum freien Seitenverhältnis.")}
             </p>
             <div className="image-crop-fields">
               {(
                 [
-                  ["left", "Links"],
-                  ["right", "Rechts"],
-                  ["top", "Oben"],
-                  ["bottom", "Unten"],
+                  ["left", uiText("Links")],
+                  ["right", uiText("Rechts")],
+                  ["top", uiText("Oben")],
+                  ["bottom", uiText("Unten")],
                 ] as const
               ).map(([key, label]) => (
                 <label key={key}>
@@ -165,7 +164,7 @@ export default function ImageCropDialog({
                   <input
                     type="range"
                     disabled={dragging}
-                    aria-label={`${label} zuschneiden`}
+                    aria-label={uiText("{0} zuschneiden", label)}
                     min="0"
                     max="99"
                     step="1"
@@ -181,8 +180,7 @@ export default function ImageCropDialog({
             </div>
           </details>
           <small>
-            Das Original bleibt erhalten. Ausgeblendete Bereiche sind weiterhin
-            in der Bilddatei und im SVG-Export enthalten.
+            {uiText("Das Original bleibt erhalten. Ausgeblendete Bereiche sind weiterhin in der Bilddatei und im SVG-Export enthalten.")}
           </small>
           {(invalid || error) && (
             <p className="error" role="alert">
@@ -199,17 +197,17 @@ export default function ImageCropDialog({
                 setError("");
               }}
             >
-              Ganzes Bild
+              {uiText("Ganzes Bild")}
             </button>
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               className="primary"
               type="submit"
               disabled={!!invalid || !changed || dragging}
             >
-              Zuschnitt übernehmen
+              {uiText("Zuschnitt übernehmen")}
             </button>
           </div>
         </form>

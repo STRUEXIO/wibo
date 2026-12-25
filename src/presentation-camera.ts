@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 /**
  * Camera movement between presentation frames.
  *
@@ -13,9 +14,9 @@ export type CameraView = { cx: number; cy: number; w: number };
 export type TransitionMode = "glide" | "fade" | "jump";
 
 export const TRANSITION_MODES: { value: TransitionMode; label: string }[] = [
-  { value: "glide", label: "Gleiten" },
-  { value: "fade", label: "Überblenden" },
-  { value: "jump", label: "Springen" },
+  { value: "glide", get label() { return uiText("Gleiten"); } },
+  { value: "fade", get label() { return uiText("Überblenden"); } },
+  { value: "jump", get label() { return uiText("Springen"); } },
 ];
 export const TRANSITION_STORAGE_KEY = "wibo:presentation-transition";
 

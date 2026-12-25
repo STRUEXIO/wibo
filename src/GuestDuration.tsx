@@ -1,10 +1,11 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { guestDurations, maxGuestDays } from "../shared/invite-duration.mjs";
 export function GuestDuration({
   hours,
   onChange,
   disabled,
-  label = "Gültigkeit",
+  label = uiText("Gültigkeit"),
 }: {
   hours: number;
   onChange: (hours: number) => void;
@@ -36,12 +37,12 @@ export function GuestDuration({
               {option.label}
             </option>
           ))}
-          <option value="custom">Eigene Dauer …</option>
+          <option value="custom">{uiText("Eigene Dauer …")}</option>
         </select>
       </label>
       {custom && (
         <label>
-          Dauer in Tagen
+          {uiText("Dauer in Tagen")}
           <input
             type="number"
             min={1}
@@ -57,8 +58,7 @@ export function GuestDuration({
             }
           />
           <small>
-            1 bis {maxGuestDays.toLocaleString("de-DE")} Tage ab Erstellung oder
-            Ersetzen.
+            {uiText("1 bis")} {maxGuestDays.toLocaleString(uiLocale())} {uiText("Tage ab Erstellung oder Ersetzen.")}
           </small>
         </label>
       )}

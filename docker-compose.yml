@@ -1,6 +1,6 @@
 services:
   files-init:
-    image: ghcr.io/struexio/wibo:0.29.1
+    image: ghcr.io/struexio/wibo:0.30.0
     user: "0:0"
     entrypoint: ["node", "server/init-storage.mjs"]
     restart: "no"
@@ -13,7 +13,7 @@ services:
       disable: true
     volumes: ["wibo-files:/data/wibo"]
   app:
-    image: ghcr.io/struexio/wibo:0.29.1
+    image: ghcr.io/struexio/wibo:0.30.0
     restart: unless-stopped
     init: true
     environment:
@@ -48,7 +48,7 @@ services:
         condition: service_healthy
   # Daily hot backup of database and file volume into wibo-backups (status in Administration → System status).
   backup:
-    image: ghcr.io/struexio/wibo:0.29.1
+    image: ghcr.io/struexio/wibo:0.30.0
     restart: unless-stopped
     init: true
     command: ["node", "server/backup-service.mjs", "run"]

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { update, type Item } from "./model.ts";
 import { editable } from "./editor.ts";
 import { canStyleText, textBox, textFormat } from "./text-format.ts";
@@ -14,12 +15,12 @@ export function fitTextItems(
   richText?: TextRun[],
 ): Item[] {
   if (originals.length > 200)
-    throw new Error("Bitte höchstens 200 Textelemente gleichzeitig anpassen.");
+    throw new Error(uiText("Bitte höchstens 200 Textelemente gleichzeitig anpassen."));
   if (
     text !== undefined &&
     (originals.length !== 1 || typeof text !== "string" || text.length > 5000)
   )
-    throw new Error("Bitte einen Text mit höchstens 5.000 Zeichen eingeben.");
+    throw new Error(uiText("Bitte einen Text mit höchstens 5.000 Zeichen eingeben."));
   const current = new Map(scene.map((item) => [item.id, item]));
   const unique = new Map(originals.map((item) => [item.id, item]));
   // Validate every object before invoking the browser's measurement function.
@@ -33,7 +34,7 @@ export function fitTextItems(
       !editable(item)
     )
       throw new Error(
-        "Ein Textelement wurde entfernt, geändert oder gesperrt. Bitte die Bearbeitung erneut öffnen.",
+        uiText("Ein Textelement wurde entfernt, geändert oder gesperrt. Bitte die Bearbeitung erneut öffnen."),
       );
     const before = textFormat(original),
       now = textFormat(item);
@@ -47,12 +48,12 @@ export function fitTextItems(
       )
     )
       throw new Error(
-        "Text, Größe oder Schrift wurden inzwischen geändert. Bitte deinen Entwurf kopieren und die Bearbeitung erneut öffnen.",
+        uiText("Text, Größe oder Schrift wurden inzwischen geändert. Bitte deinen Entwurf kopieren und die Bearbeitung erneut öffnen."),
       );
     const box = textBox(item);
     if (box.x + box.width > item.width - box.x + 0.00001)
       throw new Error(
-        "Ein Textelement ist zu schmal. Bitte zuerst seine Breite vergrößern.",
+        uiText("Ein Textelement ist zu schmal. Bitte zuerst seine Breite vergrößern."),
       );
     return {
       current: item,
@@ -68,7 +69,7 @@ export function fitTextItems(
       const measured = measure(proposed);
       if (!Number.isFinite(measured) || measured < 0)
         throw new Error(
-          "Der Text konnte nicht ausgemessen werden. Bitte erneut versuchen.",
+          uiText("Der Text konnte nicht ausgemessen werden. Bitte erneut versuchen."),
         );
       const contentHeight =
         Math.max(textFormat(proposed).fontSize * 1.4, measured) + 2;
@@ -77,7 +78,7 @@ export function fitTextItems(
       );
       if (height > 10000)
         throw new Error(
-          "Der Text benötigt mehr als 10.000 Boardpunkte Höhe. Bitte das Element verbreitern oder den Text kürzen.",
+          uiText("Der Text benötigt mehr als 10.000 Boardpunkte Höhe. Bitte das Element verbreitern oder den Text kürzen."),
         );
       return height === item.height &&
         proposed.text === item.text &&
@@ -91,6 +92,6 @@ export function fitTextItems(
     })
     .filter((item): item is Item => !!item);
   if (!sceneSchema.safeParse({ elements: changes, files: {} }).success)
-    throw new Error("Die Textgröße konnte nicht übernommen werden.");
+    throw new Error(uiText("Die Textgröße konnte nicht übernommen werden."));
   return changes;
 }

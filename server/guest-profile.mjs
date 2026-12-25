@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomBytes } from "node:crypto";
 import { parseCookie, stringifySetCookie } from "cookie";
 import { z } from "zod";
@@ -17,15 +18,15 @@ const profileSchema = z
     expires: z.number().int().positive(),
   })
   .strict();
-const animals = [
-  "Fuchs",
-  "Delfin",
+const animals = () => [
+  uiText("Fuchs"),
+  uiText("Delfin"),
   "Panda",
   "Otter",
-  "Kolibri",
+  uiText("Kolibri"),
   "Koala",
-  "Pinguin",
-  "Igel",
+  uiText("Pinguin"),
+  uiText("Igel"),
 ];
 export function guestProfiles(secret, production) {
   const box = secretBox(secret, "guest-profile");
@@ -66,10 +67,10 @@ export function guestProfiles(secret, production) {
     });
   }
   function display(profile) {
-    if (!profile) return "Gast";
+    if (!profile) return uiText("Gast");
     return (
       profile.customName ||
-      `Gast ${animals[parseInt(profile.id.slice(0, 2), 16) % animals.length]} ${profile.id.slice(2, 6)}`
+      uiText("Gast {0} {1}", animals()[parseInt(profile.id.slice(0, 2), 16) % animals().length], profile.id.slice(2, 6))
     );
   }
   function publicProfile(profile) {

@@ -1,3 +1,4 @@
+import { uiLocale } from "../shared/i18n.mjs";
 import type { Item } from "./model.ts";
 
 export type TimelineUnit = "day" | "week" | "month";
@@ -55,27 +56,18 @@ export function isoWeek(date: string) {
   );
 }
 const weekdays = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-const months = [
-  "Januar",
-  "Februar",
-  "März",
-  "April",
-  "Mai",
-  "Juni",
-  "Juli",
-  "August",
-  "September",
-  "Oktober",
-  "November",
-  "Dezember",
-];
 export function slotLabel(timeline: Timeline, index: number) {
-  const date = slotDate(timeline, index),
-    d = parse(date);
-  const dm = `${d.getUTCDate()}.${d.getUTCMonth() + 1}.`;
-  if (timeline.unit === "day") return `${weekdays[d.getUTCDay()]} ${dm}`;
-  if (timeline.unit === "week") return `KW ${isoWeek(date)} · ${dm}`;
-  return `${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  const date = slotDate(timeline, index);
+  const d = parse(date);
+  const locale = uiLocale();
+  const en = locale === "en-GB";
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    d.toLocaleDateString(locale, { ...options, timeZone: "UTC" });
+  if (timeline.unit === "month") return format({ month: "long", year: "numeric" });
+  const dm = en ? format({ day: "numeric", month: "short" })
+    : `${d.getUTCDate()}.${d.getUTCMonth() + 1}.`;
+  if (timeline.unit === "week") return `${en ? "Week" : "KW"} ${isoWeek(date)} · ${dm}`;
+  return `${en ? format({ weekday: "short" }) : weekdays[d.getUTCDay()]} ${dm}`;
 }
 /** Columns of a timeline frame, one per slot. */
 export function timelineColumns(timeline: Timeline) {

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -34,25 +35,25 @@ export function ResultControls({
     <div
       className="search-navigation"
       role="toolbar"
-      aria-label="Suchtreffer durchgehen"
+      aria-label={uiText("Suchtreffer durchgehen")}
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === "Escape") onClose();
       }}
     >
-      <button aria-label="Suche öffnen" title="Suche öffnen" onClick={onOpen}>
+      <button aria-label={uiText("Suche öffnen")} title={uiText("Suche öffnen")} onClick={onOpen}>
         <Search size={17} />
       </button>
       <span role="status">
         {index + 1} / {total}
       </span>
-      <button aria-label="Vorheriger Treffer" onClick={() => onStep(-1)}>
+      <button aria-label={uiText("Vorheriger Treffer")} onClick={() => onStep(-1)}>
         <ArrowLeft size={17} />
       </button>
-      <button aria-label="Nächster Treffer" onClick={() => onStep(1)}>
+      <button aria-label={uiText("Nächster Treffer")} onClick={() => onStep(1)}>
         <ArrowRight size={17} />
       </button>
-      <button aria-label="Treffernavigation schließen" onClick={onClose}>
+      <button aria-label={uiText("Treffernavigation schließen")} onClick={onClose}>
         <X size={17} />
       </button>
     </div>
@@ -111,13 +112,13 @@ export function BoardNavigator({
       }}
     >
       <label>
-        Im Board suchen
+        {uiText("Im Board suchen")}
         <input
           autoFocus
           type="search"
           value={query}
           maxLength={200}
-          placeholder="Text, Bildbeschreibung oder Objekttyp …"
+          placeholder={uiText("Text, Bildbeschreibung oder Objekttyp …")}
           onChange={(e) => {
             setLimit(80);
             onQuery(e.target.value);
@@ -131,7 +132,7 @@ export function BoardNavigator({
         />
       </label>
       <label>
-        Objekttyp
+        {uiText("Objekttyp")}
         <select
           value={kind}
           onChange={(e) => {
@@ -139,7 +140,7 @@ export function BoardNavigator({
             onKind(e.target.value as SearchKind);
           }}
         >
-          <option value="all">Alle Objekte</option>
+          <option value="all">{uiText("Alle Objekte")}</option>
           {Object.entries(labels).map(([key, label]) => (
             <option key={key} value={key}>
               {label}
@@ -149,8 +150,8 @@ export function BoardNavigator({
       </label>
       <div className="navigator-summary">
         <span role="status">
-          {results.length} Treffer
-          {activeIndex >= 0 ? ` · ${activeIndex + 1} angezeigt` : ""}
+          {results.length} {uiText("Treffer")}
+          {activeIndex >= 0 ? uiText(" · {0} angezeigt", activeIndex + 1) : ""}
         </span>
         {(query || kind !== "all") && (
           <button
@@ -160,21 +161,20 @@ export function BoardNavigator({
               setLimit(80);
             }}
           >
-            Zurücksetzen
+            {uiText("Zurücksetzen")}
           </button>
         )}
       </div>
       <p className="navigator-help">
-        Enter: nächster Treffer · Umschalt+Enter: zurück. Texte und
-        Bildbeschreibungen dieses Boards; auch gesperrte Objekte.
+        {uiText("Enter: nächster Treffer · Umschalt+Enter: zurück. Texte und Bildbeschreibungen dieses Boards; auch gesperrte Objekte.")}
       </p>
       <details className="navigator-map" open={!query && kind === "all"}>
-        <summary>Übersichtskarte</summary>
+        <summary>{uiText("Übersichtskarte")}</summary>
         <svg
           viewBox={`${map.area.x} ${map.area.y} ${map.area.width} ${map.area.height}`}
           role="img"
           tabIndex={0}
-          aria-label="Übersichtskarte. Klicken zum Zentrieren, Pfeiltasten zum Verschieben, Pos1 für das gesamte Board."
+          aria-label={uiText("Übersichtskarte. Klicken zum Zentrieren, Pfeiltasten zum Verschieben, Pos1 für das gesamte Board.")}
           onPointerUp={(e) => {
             if (e.button !== 0 || !map.boxes.length) return;
             const r = e.currentTarget.getBoundingClientRect();
@@ -243,14 +243,13 @@ export function BoardNavigator({
           />
         </svg>
         <small>
-          Flächenübersicht ohne Texte oder Bilddetails. Grün markiert deinen
-          Ausschnitt.
+          {uiText("Flächenübersicht ohne Texte oder Bilddetails. Grün markiert deinen Ausschnitt.")}
         </small>
         <button onClick={onFit} disabled={!map.boxes.length}>
-          Gesamtes Board anzeigen
+          {uiText("Gesamtes Board anzeigen")}
         </button>
       </details>
-      <div className="navigator-results" aria-label="Suchergebnisse">
+      <div className="navigator-results" aria-label={uiText("Suchergebnisse")}>
         {rows.map((item) => (
           <button
             key={item.id}
@@ -261,23 +260,23 @@ export function BoardNavigator({
             <span className="navigator-result-type">
               {labels[item.type]}
               {item.lock === "all" ? (
-                <LockKeyhole size={14} aria-label="Gesperrt" />
+                <LockKeyhole size={14} aria-label={uiText("Gesperrt")} />
               ) : item.lock === "position" ? (
-                <Move size={14} aria-label="Nur verschieben" />
+                <Move size={14} aria-label={uiText("Nur verschieben")} />
               ) : null}
             </span>
             <strong>
-              {item.text.trim() || `${labels[item.type]} ohne Beschriftung`}
+              {item.text.trim() || uiText("{0} ohne Beschriftung", labels[item.type])}
             </strong>
-            <small>Auf dem Board anzeigen</small>
+            <small>{uiText("Auf dem Board anzeigen")}</small>
           </button>
         ))}
       </div>
       {!results.length && (
         <p>
           {items.some((i) => !i.isDeleted)
-            ? "Keine passenden Objekte. Suchtext oder Objekttyp ändern."
-            : "Dieses Board ist noch leer."}
+            ? uiText("Keine passenden Objekte. Suchtext oder Objekttyp ändern.")
+            : uiText("Dieses Board ist noch leer.")}
         </p>
       )}
       {results.length > rows.length && (
@@ -285,7 +284,7 @@ export function BoardNavigator({
           className="navigator-more"
           onClick={() => setLimit((n) => n + 80)}
         >
-          Weitere Treffer anzeigen ({results.length - rows.length})
+          {uiText("Weitere Treffer anzeigen (")}{results.length - rows.length})
         </button>
       )}
     </div>

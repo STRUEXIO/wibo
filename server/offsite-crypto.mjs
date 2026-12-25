@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import {
   createCipheriv,
   createDecipheriv,
@@ -17,7 +18,7 @@ const ivLength = 12,
 /** Backups leaving the server are encrypted with a key derived from WIBO_SETUP_KEY. */
 export function offsiteKey(setupKey) {
   if (!setupKey || setupKey.length < 16)
-    throw Error("WIBO_SETUP_KEY fehlt oder ist zu kurz.");
+    throw Error(uiText("WIBO_SETUP_KEY fehlt oder ist zu kurz."));
   return createHash("sha256")
     .update("wibo-offsite-backup-v1:" + setupKey)
     .digest();
@@ -44,7 +45,7 @@ export const encryptedSize = (bytes) => headerLength + bytes + tagLength;
 export async function decryptFile(input, output, key) {
   const { size } = await stat(input);
   if (size < headerLength + tagLength)
-    throw Error(`Keine verschlüsselte WiBo-Sicherung: ${input}`);
+    throw Error(uiText("Keine verschlüsselte WiBo-Sicherung: {0}", input));
   const handle = await open(input, "r");
   const header = Buffer.alloc(headerLength),
     tag = Buffer.alloc(tagLength);
@@ -55,7 +56,7 @@ export async function decryptFile(input, output, key) {
     await handle.close();
   }
   if (!header.subarray(0, magic.length).equals(magic))
-    throw Error(`Keine verschlüsselte WiBo-Sicherung: ${input}`);
+    throw Error(uiText("Keine verschlüsselte WiBo-Sicherung: {0}", input));
   const decipher = createDecipheriv(
     "aes-256-gcm",
     key,
@@ -76,7 +77,7 @@ export async function decryptFile(input, output, key) {
     await rm(partial, { force: true });
     throw /auth/i.test(error.message)
       ? Error(
-          "Entschlüsselung fehlgeschlagen: falscher WIBO_SETUP_KEY oder beschädigte Datei.",
+          uiText("Entschlüsselung fehlgeschlagen: falscher WIBO_SETUP_KEY oder beschädigte Datei."),
         )
       : error;
   }

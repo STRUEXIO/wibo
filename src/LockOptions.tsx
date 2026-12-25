@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { LockKeyhole, Move, Unlock } from "lucide-react";
 import type { Item } from "./model";
 
@@ -14,17 +15,17 @@ export function LockOptions({
     <div className="lock-options">
       {(
         [
-          ["none", "Frei bearbeiten", "Bewegen und Inhalt ändern", Unlock],
+          ["none", uiText("Frei bearbeiten"), uiText("Bewegen und Inhalt ändern"), Unlock],
           [
             "position",
-            "Nur verschieben",
-            "Inhalt und Größe bleiben geschützt",
+            uiText("Nur verschieben"),
+            uiText("Inhalt und Größe bleiben geschützt"),
             Move,
           ],
           [
             "all",
-            "Vollständig sperren",
-            "Auch Verschieben verhindern",
+            uiText("Vollständig sperren"),
+            uiText("Auch Verschieben verhindern"),
             LockKeyhole,
           ],
         ] as const

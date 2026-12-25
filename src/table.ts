@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { newItem, type Item } from "./model.ts";
 import { parseTable } from "./table-import.ts";
 
@@ -46,19 +47,19 @@ export function newTable(
 /** Throws a readable message if the grid exceeds the limits. */
 export function checkTable(cells: string[][]) {
   if (!cells.length || cells.length > TABLE_MAX_ROWS)
-    throw new Error(`Eine Tabelle hat 1 bis ${TABLE_MAX_ROWS} Zeilen.`);
+    throw new Error(uiText("Eine Tabelle hat 1 bis {0} Zeilen.", TABLE_MAX_ROWS));
   const columns = cells[0].length;
   if (!columns || columns > TABLE_MAX_COLUMNS)
-    throw new Error(`Eine Tabelle hat 1 bis ${TABLE_MAX_COLUMNS} Spalten.`);
+    throw new Error(uiText("Eine Tabelle hat 1 bis {0} Spalten.", TABLE_MAX_COLUMNS));
   if (cells.some((row) => row.length !== columns))
-    throw new Error("Alle Zeilen brauchen gleich viele Spalten.");
+    throw new Error(uiText("Alle Zeilen brauchen gleich viele Spalten."));
   if (cells.some((row) => row.some((cell) => cell.length > TABLE_MAX_CELL)))
     throw new Error(
-      `Eine Zelle darf höchstens ${TABLE_MAX_CELL} Zeichen haben.`,
+      uiText("Eine Zelle darf höchstens {0} Zeichen haben.", TABLE_MAX_CELL),
     );
   if (cells.flat().reduce((sum, cell) => sum + cell.length, 0) > TABLE_MAX_TEXT)
     throw new Error(
-      `Eine Tabelle darf höchstens ${TABLE_MAX_TEXT.toLocaleString("de-DE")} Zeichen enthalten.`,
+      uiText("Eine Tabelle darf höchstens {0} Zeichen enthalten.", TABLE_MAX_TEXT.toLocaleString(uiLocale())),
     );
   return cells;
 }
@@ -78,12 +79,12 @@ export function insertColumn(cells: string[][], at: number) {
   );
 }
 export function removeRow(cells: string[][], at: number) {
-  if (cells.length === 1) throw new Error("Die letzte Zeile bleibt erhalten.");
+  if (cells.length === 1) throw new Error(uiText("Die letzte Zeile bleibt erhalten."));
   return cells.filter((_, index) => index !== at).map((row) => [...row]);
 }
 export function removeColumn(cells: string[][], at: number) {
   if (cells[0].length === 1)
-    throw new Error("Die letzte Spalte bleibt erhalten.");
+    throw new Error(uiText("Die letzte Spalte bleibt erhalten."));
   return cells.map((row) => row.filter((_, index) => index !== at));
 }
 

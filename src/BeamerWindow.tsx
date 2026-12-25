@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -33,16 +34,17 @@ export function useBeamerWindow(
     );
     if (!win) {
       setError(
-        "Der Browser hat das zweite Fenster blockiert. Bitte Pop-ups für WiBo erlauben und erneut versuchen.",
+        uiText("Der Browser hat das zweite Fenster blockiert. Bitte Pop-ups für WiBo erlauben und erneut versuchen."),
       );
       return;
     }
     const doc = win.document;
     doc.open();
     doc.write(
-      '<!doctype html><html lang="de"><head><meta charset="utf-8"></head><body></body></html>',
+      '<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>',
     );
     doc.close();
+    doc.documentElement.lang = document.documentElement.lang;
     doc.title = title;
     const base = doc.createElement("base");
     base.href = location.href;

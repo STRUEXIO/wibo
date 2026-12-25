@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   getDocument,
@@ -45,7 +46,7 @@ export default function PdfImport({
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [placingConfirmed, setPlacingConfirmed] = useState(false),
-    [status, setStatus] = useState("PDF wird geöffnet …");
+    [status, setStatus] = useState(uiText("PDF wird geöffnet …"));
   const preview = useRef<HTMLCanvasElement>(null),
     dialog = useRef<HTMLElement>(null),
     alive = useRef(true),
@@ -73,7 +74,7 @@ export default function PdfImport({
     let disposed = false;
     const timeout = setTimeout(() => {
       if (!disposed) {
-        setError("PDF konnte nicht rechtzeitig geöffnet werden.");
+        setError(uiText("PDF konnte nicht rechtzeitig geöffnet werden."));
         setStatus("");
         void task?.destroy();
       }
@@ -81,7 +82,7 @@ export default function PdfImport({
     void (async () => {
       try {
         if (file.size > 5 * 1024 * 1024)
-          throw new Error("Maximal 5 MB pro PDF.");
+          throw new Error(uiText("Maximal 5 MB pro PDF."));
         const data = new Uint8Array(await file.arrayBuffer());
         if (disposed) return;
         task = getDocument({
@@ -99,7 +100,7 @@ export default function PdfImport({
         clearTimeout(timeout);
         if (doc.numPages > 200)
           throw new Error(
-            "Maximal 200 Seiten pro PDF; zehn Seiten je Import auswählen.",
+            uiText("Maximal 200 Seiten pro PDF; zehn Seiten je Import auswählen."),
           );
         setPdf(doc);
         setSelection(
@@ -114,8 +115,8 @@ export default function PdfImport({
         if (!disposed) {
           setError(
             (e as Error).name === "PasswordException"
-              ? "Passwortgeschützte PDFs bitte zuerst entsperren und erneut auswählen."
-              : (e as Error).message || "PDF nicht lesbar.",
+              ? uiText("Passwortgeschützte PDFs bitte zuerst entsperren und erneut auswählen.")
+              : (e as Error).message || uiText("PDF nicht lesbar."),
           );
           setStatus("");
         }
@@ -152,7 +153,7 @@ export default function PdfImport({
         await rendering.promise;
       } catch (e) {
         if (!disposed) {
-          setError("Seitenvorschau fehlgeschlagen: " + (e as Error).message);
+          setError(uiText("Seitenvorschau fehlgeschlagen: ") + (e as Error).message);
         }
       }
     })();
@@ -181,7 +182,7 @@ export default function PdfImport({
     setBusy(true);
     setPlacingConfirmed(true);
     setError("");
-    setStatus("Bestätigte Seiten werden geprüft …");
+    setStatus(uiText("Bestätigte Seiten werden geprüft …"));
     onBusyChange(true);
     try {
       await placeConfirmedPdfPages(pages, session.current, {
@@ -198,7 +199,7 @@ export default function PdfImport({
       if (alive.current)
         setError(
           controller.signal.aborted
-            ? "Prüfung angehalten. Es wurden keine Seiten eingefügt."
+            ? uiText("Prüfung angehalten. Es wurden keine Seiten eingefügt.")
             : (e as Error).message,
         );
     } finally {
@@ -270,7 +271,7 @@ export default function PdfImport({
             {
               name:
                 file.name.replace(/\.pdf$/i, "").slice(0, 130) +
-                " - Seite " +
+                uiText(" - Seite ") +
                 n +
                 ".webp",
               data,
@@ -288,7 +289,7 @@ export default function PdfImport({
         setError(
           session.current.uncertain ??
             (controller.signal.aborted
-              ? "Import angehalten. Bestätigte Seiten bleiben vorbereitet; es wurden keine Seiten platziert."
+              ? uiText("Import angehalten. Bestätigte Seiten bleiben vorbereitet; es wurden keine Seiten platziert.")
               : (e as Error).message),
         );
     } finally {
@@ -332,26 +333,25 @@ export default function PdfImport({
         aria-labelledby="pdf-heading"
       >
         <div className="section-heading">
-          <h2 id="pdf-heading">PDF-Seiten einfügen</h2>
-          <button aria-label="PDF-Import schließen" onClick={close}>
+          <h2 id="pdf-heading">{uiText("PDF-Seiten einfügen")}</h2>
+          <button aria-label={uiText("PDF-Import schließen")} onClick={close}>
             ×
           </button>
         </div>
         <div className="pdf-content">
           <p className="pdf-filename">
             {file.name}
-            {pdf ? ` · ${pdf.numPages} Seiten` : ""}
+            {pdf ? uiText(" · {0} Seiten", pdf.numPages) : ""}
           </p>
           <p>
-            Wähle bis zu zehn Seiten. Das Original bleibt unter Dateien; die
-            Seiten werden als Bilder eingefügt.
+            {uiText("Wähle bis zu zehn Seiten. Das Original bleibt unter Dateien; die Seiten werden als Bilder eingefügt.")}
           </p>
           {pdf && (
             <>
               <div className="pdf-preview">
                 <canvas
                   ref={preview}
-                  aria-label={`Vorschau Seite ${previewPage}`}
+                  aria-label={uiText("Vorschau Seite {0}", previewPage)}
                 />
               </div>
               <div className="pdf-pager">
@@ -359,20 +359,20 @@ export default function PdfImport({
                   disabled={busy || previewPage <= 1}
                   onClick={() => setPreviewPage((p) => p - 1)}
                 >
-                  Zurück
+                  {uiText("Zurück")}
                 </button>
                 <span>
-                  Seite {previewPage} / {pdf.numPages}
+                  {uiText("Seite")} {previewPage} / {pdf.numPages}
                 </span>
                 <button
                   disabled={busy || previewPage >= pdf.numPages}
                   onClick={() => setPreviewPage((p) => p + 1)}
                 >
-                  Weiter
+                  {uiText("Weiter")}
                 </button>
               </div>
               <label>
-                Seiten auswählen
+                {uiText("Seiten auswählen")}
                 <input
                   autoFocus
                   value={selection}
@@ -385,7 +385,7 @@ export default function PdfImport({
               </label>
               <small id="pdf-selection-hint">
                 {selectionError ||
-                  `${pages.length} Seiten ausgewählt · z. B. 1-3, 5`}
+                  uiText("{0} Seiten ausgewählt · z. B. 1-3, 5", pages.length)}
               </small>
             </>
           )}
@@ -401,24 +401,21 @@ export default function PdfImport({
             session.current.uncertain &&
             error !== session.current.uncertain && (
               <p>
-                Weitere Uploads bleiben wegen einer unklaren Speicherbestätigung
-                gesperrt.
+                {uiText("Weitere Uploads bleiben wegen einer unklaren Speicherbestätigung gesperrt.")}
               </p>
             )}
           {session.current.assets.size > 0 && (
             <p role="status">
               {session.current.assets.size}{" "}
               {session.current.assets.size === 1
-                ? "Seite bereits vorbereitet"
-                : "Seiten bereits vorbereitet"}
-              . Bestätigte Seiten werden weiterverwendet.
+                ? uiText("Seite bereits vorbereitet")
+                : uiText("Seiten bereits vorbereitet")}
+              {uiText(". Bestätigte Seiten werden weiterverwendet.")}
             </p>
           )}
           {!busy && confirmed.length > 0 && (
             <p>
-              Bestätigte Seiten dieser Auswahl: {confirmed.join(", ")}. Du
-              kannst nur diese vorhandenen Seiten einfügen. Dabei werden keine
-              weiteren Dateien hochgeladen.
+              {uiText("Bestätigte Seiten dieser Auswahl:")} {confirmed.join(", ")}{uiText(". Du kannst nur diese vorhandenen Seiten einfügen. Dabei werden keine weiteren Dateien hochgeladen.")}
             </p>
           )}
         </div>
@@ -426,13 +423,13 @@ export default function PdfImport({
           <button onClick={close}>
             {busy
               ? placingConfirmed
-                ? "Prüfung anhalten"
-                : "Import anhalten"
-              : "Schließen"}
+                ? uiText("Prüfung anhalten")
+                : uiText("Import anhalten")
+              : uiText("Schließen")}
           </button>
           {!busy &&
             (session.current.originalId || session.current.uncertain) && (
-              <button onClick={onReviewFiles}>Dateien prüfen</button>
+              <button onClick={onReviewFiles}>{uiText("Dateien prüfen")}</button>
             )}
           {!busy && confirmed.length > 0 && (
             <button
@@ -440,8 +437,8 @@ export default function PdfImport({
               disabled={!canPlace}
               onClick={() => void placePrepared()}
             >
-              Nur {confirmed.length} bestätigte{" "}
-              {confirmed.length === 1 ? "Seite" : "Seiten"} einfügen
+              {uiText("Nur")} {confirmed.length} {uiText("bestätigte")}{" "}
+              {confirmed.length === 1 ? uiText("Seite") : uiText("Seiten")} {uiText("einfügen")}
             </button>
           )}
           <button
@@ -456,19 +453,17 @@ export default function PdfImport({
             onClick={() => void importPages()}
           >
             {confirmed.length > 0
-              ? "Alle ausgewählten Seiten einfügen"
-              : "Seiten einfügen"}
+              ? uiText("Alle ausgewählten Seiten einfügen")
+              : uiText("Seiten einfügen")}
           </button>
         </div>
         {busy && (
           <small>
             {placingConfirmed ? (
-              "Die vorhandenen Seiten werden nur geprüft. Es werden keine weiteren Dateien hochgeladen."
+              uiText("Die vorhandenen Seiten werden nur geprüft. Es werden keine weiteren Dateien hochgeladen.")
             ) : (
               <>
-                Anhalten beendet diesen Versuch. Bereits gespeicherte Dateien
-                bleiben in der Dateiverwaltung; eine laufende Übertragung kann
-                schon gespeichert sein.
+                {uiText("Anhalten beendet diesen Versuch. Bereits gespeicherte Dateien bleiben in der Dateiverwaltung; eine laufende Übertragung kann schon gespeichert sein.")}
               </>
             )}
           </small>

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import type { Item } from "./model";
@@ -68,7 +69,7 @@ export default function GeometryDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Position und Größe" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Position und Größe")} busy={false} onClose={onClose}>
         <form
           className="geometry-form"
           onSubmit={(e) => {
@@ -82,8 +83,7 @@ export default function GeometryDialog({
           }}
         >
           <p>
-            Maße in Boardpunkten, unabhängig vom Zoom. X und Y bestimmen die
-            obere linke Ecke. Nur geänderte Werte werden übernommen.
+            {uiText("Maße in Boardpunkten, unabhängig vom Zoom. X und Y bestimmen die obere linke Ecke. Nur geänderte Werte werden übernommen.")}
           </p>
           <div className="geometry-fields">
             {boxKeys.map((key) => (
@@ -92,8 +92,8 @@ export default function GeometryDialog({
                   {
                     x: "X-Position",
                     y: "Y-Position",
-                    width: "Breite",
-                    height: "Höhe",
+                    width: uiText("Breite"),
+                    height: uiText("Höhe"),
                   }[key]
                 }
                 <input
@@ -112,7 +112,7 @@ export default function GeometryDialog({
           </div>
           {canRotate(item) && (
             <label>
-              Winkel (Grad)
+              {uiText("Winkel (Grad)")}
               <input
                 type="number"
                 step="1"
@@ -167,40 +167,38 @@ export default function GeometryDialog({
                   }));
               }}
             />
-            Seitenverhältnis beibehalten
+            {uiText("Seitenverhältnis beibehalten")}
           </label>
           {item.type === "image" && (
-            <small>Bilder behalten ihr Seitenverhältnis automatisch.</small>
+            <small>{uiText("Bilder behalten ihr Seitenverhältnis automatisch.")}</small>
           )}
           {sizesLocked && (
             <p>
-              „Nur verschieben“ ist aktiv. Größe und Seitenverhältnis bleiben
-              unverändert.
+              {uiText("„Nur verschieben“ ist aktiv. Größe und Seitenverhältnis bleiben unverändert.")}
             </p>
           )}
           {item.type === "frame" && (
             <p>
-              Eine Positionsänderung nimmt enthaltene Objekte mit. Eine reine
-              Größenänderung verändert nur den Rahmen.
+              {uiText("Eine Positionsänderung nimmt enthaltene Objekte mit. Eine reine Größenänderung verändert nur den Rahmen.")}
             </p>
           )}
           {(invalid || error) && (
             <p role="alert" className="error">
               {invalid
-                ? "Bitte gültige Maße von 1 bis 10.000 und Positionen zwischen −1.000.000 und 1.000.000 eingeben."
+                ? uiText("Bitte gültige Maße von 1 bis 10.000 und Positionen zwischen −1.000.000 und 1.000.000 eingeben.")
                 : error}
             </p>
           )}
           <div className="actions">
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               type="submit"
               className="primary"
               disabled={invalid || !Object.keys(patch).length}
             >
-              Übernehmen
+              {uiText("Übernehmen")}
             </button>
           </div>
         </form>

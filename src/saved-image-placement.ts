@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { BoardFile } from "./file-library.ts";
 import type { ImageAsset } from "./images.ts";
 import { placementAssets } from "./image-placement.ts";
@@ -21,10 +22,10 @@ export async function placeSavedImages(
     selected.length > 20 ||
     new Set(selected).size !== selected.length
   )
-    throw new Error("Bitte 1 bis 20 verschiedene Boardbilder auswählen.");
+    throw new Error(uiText("Bitte 1 bis 20 verschiedene Boardbilder auswählen."));
   const checkRights = () => {
     if (!options.canPlace())
-      throw new Error("Du hast derzeit keine Rechte zum Platzieren.");
+      throw new Error(uiText("Du hast derzeit keine Rechte zum Platzieren."));
   };
   checkRights();
   const files = await requestWithDeadline(
@@ -37,6 +38,6 @@ export async function placeSavedImages(
   const assets = placementAssets(selected, files);
   if (!options.place(assets))
     throw new Error(
-      "Die Bilder konnten noch nicht platziert werden. Bitte die laufende Bearbeitung abschließen und erneut versuchen.",
+      uiText("Die Bilder konnten noch nicht platziert werden. Bitte die laufende Bearbeitung abschließen und erneut versuchen."),
     );
 }

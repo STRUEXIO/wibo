@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { Drawing } from "./Drawing";
@@ -80,7 +81,7 @@ export default function ContourDialog({
       onPaste={(e) => e.stopPropagation()}
     >
       <Dialog
-        title={penDefaults ? "Stift einstellen" : "Kontur und Füllung"}
+        title={penDefaults ? uiText("Stift einstellen") : uiText("Kontur und Füllung")}
         busy={false}
         onClose={onClose}
       >
@@ -98,18 +99,18 @@ export default function ContourDialog({
         >
           <p>
             {penDefaults
-              ? "Diese Einstellungen gelten für neue Freihandstriche in dieser Boardsitzung. Bestehende Striche bleiben erhalten."
-              : `${items.length} ${items.length === 1 ? "Element ausgewählt" : "Elemente ausgewählt"}. Nur geänderte Eigenschaften werden übernommen. Gemischte Werte bleiben sonst erhalten.`}
+              ? uiText("Diese Einstellungen gelten für neue Freihandstriche in dieser Boardsitzung. Bestehende Striche bleiben erhalten.")
+              : uiText("{0} {1}. Nur geänderte Eigenschaften werden übernommen. Gemischte Werte bleiben sonst erhalten.", items.length, items.length === 1 ? uiText("Element ausgewählt") : uiText("Elemente ausgewählt"))}
           </p>
           <div className="text-format-fields">
             <label>
-              Konturbreite
+              {uiText("Konturbreite")}
               <input
                 type="number"
                 min={1}
                 max={12}
                 step={0.5}
-                placeholder="Gemischt"
+                placeholder={uiText("Gemischt")}
                 value={
                   Number.isNaN(values.strokeWidth)
                     ? ""
@@ -121,7 +122,7 @@ export default function ContourDialog({
               />
             </label>
             <label>
-              Konturmuster
+              {uiText("Konturmuster")}
               <select
                 value={values.strokeStyle ?? ""}
                 onChange={(e) =>
@@ -131,34 +132,34 @@ export default function ContourDialog({
                 }
               >
                 <option value="" disabled>
-                  Gemischt
+                  {uiText("Gemischt")}
                 </option>
-                <option value="solid">Durchgezogen</option>
-                <option value="dashed">Gestrichelt</option>
-                <option value="dotted">Gepunktet</option>
+                <option value="solid">{uiText("Durchgezogen")}</option>
+                <option value="dashed">{uiText("Gestrichelt")}</option>
+                <option value="dotted">{uiText("Gepunktet")}</option>
               </select>
             </label>
             <label>
-              Konturfarbe
+              {uiText("Konturfarbe")}
               <input
                 type="color"
                 value={values.stroke ?? contourStyle(items[0]).stroke}
                 onChange={(e) => change({ stroke: e.target.value })}
               />
-              {!values.stroke && <small>Gemischte Farben</small>}
+              {!values.stroke && <small>{uiText("Gemischte Farben")}</small>}
             </label>
             <label>
-              Konturfarbe als Hexwert
+              {uiText("Konturfarbe als Hexwert")}
               <input
                 maxLength={7}
-                placeholder="Gemischt"
+                placeholder={uiText("Gemischt")}
                 value={values.stroke ?? ""}
                 onChange={(e) => change({ stroke: e.target.value })}
               />
             </label>
             {!!filled.length && (
               <label>
-                Formfüllung
+                {uiText("Formfüllung")}
                 <select
                   value={values.fillStyle ?? ""}
                   onChange={(e) =>
@@ -168,9 +169,9 @@ export default function ContourDialog({
                   }
                 >
                   <option value="" disabled>
-                    Gemischt
+                    {uiText("Gemischt")}
                   </option>
-                  <option value="solid">Mit Farbe</option>
+                  <option value="solid">{uiText("Mit Farbe")}</option>
                   <option value="none">Transparent</option>
                 </select>
               </label>
@@ -178,18 +179,16 @@ export default function ContourDialog({
           </div>
           {!!filled.length && (
             <small>
-              Die Füllung betrifft nur Rechtecke, Ellipsen und Rauten. Die
-              vorhandene Füllfarbe bleibt gespeichert. Text und Kontur bleiben
-              sichtbar.
+              {uiText("Die Füllung betrifft nur Rechtecke, Ellipsen und Rauten. Die vorhandene Füllfarbe bleibt gespeichert. Text und Kontur bleiben sichtbar.")}
             </small>
           )}
-          <section aria-label="Konturvorschau">
-            <small>Vorschau anhand des ersten Elements</small>
+          <section aria-label={uiText("Konturvorschau")}>
+            <small>{uiText("Vorschau anhand des ersten Elements")}</small>
             <svg
               className="connection-style-preview contour-preview"
               viewBox="0 0 320 170"
               role="img"
-              aria-label="Vorschau für Kontur und Füllung"
+              aria-label={uiText("Vorschau für Kontur und Füllung")}
             >
               <g transform="translate(30,25)">
                 <Drawing item={preview} items={[preview]} boardId="" />
@@ -203,14 +202,14 @@ export default function ContourDialog({
           )}
           <div className="text-format-actions">
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               type="submit"
               className="primary"
               disabled={!!invalid || !Object.keys(patch).length}
             >
-              Übernehmen
+              {uiText("Übernehmen")}
             </button>
           </div>
         </form>

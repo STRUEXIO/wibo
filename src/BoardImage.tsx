@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { guestToken } from "./api";
@@ -147,7 +148,7 @@ function LoadedBoardImage({
           height={item.height}
           viewBox={viewport.viewBox}
           overflow="hidden"
-          aria-label={item.text || "Bild"}
+          aria-label={item.text || uiText("Bild")}
         >
           <image
             key={src}
@@ -155,7 +156,7 @@ function LoadedBoardImage({
             width={viewport.width}
             height={viewport.height}
             preserveAspectRatio="xMidYMid meet"
-            aria-label={item.text || "Bild"}
+            aria-label={item.text || uiText("Bild")}
             onLoad={() => decoded("loaded")}
             onError={() => decoded("failed")}
           />
@@ -177,7 +178,7 @@ function LoadedBoardImage({
           >
             {!compactRetry && (
               <span>
-                {failed ? "Bild nicht verfügbar." : "Bild wird geladen …"}
+                {failed ? uiText("Bild nicht verfügbar.") : uiText("Bild wird geladen …")}
               </span>
             )}
             {allowRetry && (failed || attempt > 0) && (
@@ -193,8 +194,8 @@ function LoadedBoardImage({
                 <button
                   type="button"
                   disabled={!failed}
-                  aria-label={`Bild erneut laden: ${item.text || "Bild"}`}
-                  title={failed ? "Bild erneut laden" : "Bild wird geladen …"}
+                  aria-label={uiText("Bild erneut laden: {0}", item.text || uiText("Bild"))}
+                  title={failed ? uiText("Bild erneut laden") : uiText("Bild wird geladen …")}
                   style={
                     compactRetry
                       ? {
@@ -217,7 +218,7 @@ function LoadedBoardImage({
                   }}
                 >
                   <RefreshCw size={compactRetry ? 20 * retryScale : 16} />
-                  {!compactRetry && (failed ? "Erneut laden" : "Lädt …")}
+                  {!compactRetry && (failed ? uiText("Erneut laden") : uiText("Lädt …"))}
                 </button>
               </div>
             )}

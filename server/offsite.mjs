@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -45,25 +46,24 @@ const configInput = z
       .refine(
         (v) => v === "" || /^https?:\/\/[^\s/?#]+(\/[^\s?#]*)?$/.test(v),
         {
-          message:
-            "Endpunkt als Adresse wie https://fsn1.your-objectstorage.com angeben.",
+          error: () => uiText("Endpunkt als Adresse wie https://fsn1.your-objectstorage.com angeben."),
         },
       ),
     region: z
       .string()
       .trim()
       .max(64)
-      .regex(/^[A-Za-z0-9-]*$/, "Region nur mit Buchstaben, Ziffern und -."),
+      .regex(/^[A-Za-z0-9-]*$/, { error: () => uiText("Region nur mit Buchstaben, Ziffern und -.") }),
     bucket: z
       .string()
       .trim()
       .max(63)
-      .regex(/^([a-z0-9][a-z0-9.-]{1,61}[a-z0-9])?$/, "Bucketname prüfen."),
+      .regex(/^([a-z0-9][a-z0-9.-]{1,61}[a-z0-9])?$/, { error: () => uiText("Bucketname prüfen.") }),
     prefix: z
       .string()
       .trim()
       .max(200)
-      .regex(/^([A-Za-z0-9._-]+\/)*$/, "Pfad wie „wibo/“ oder leer angeben."),
+      .regex(/^([A-Za-z0-9._-]+\/)*$/, { error: () => uiText("Pfad wie „wibo/“ oder leer angeben.") }),
     accessKeyId: z.string().trim().max(200),
     pathStyle: z.boolean(),
     keepDays: z.number().int().min(1).max(3650),
@@ -71,13 +71,13 @@ const configInput = z
   .strict();
 
 const labels = {
-  endpoint: "Endpunkt",
+  get endpoint() { return uiText("Endpunkt"); },
   region: "Region",
   bucket: "Bucket",
-  prefix: "Pfad im Bucket",
+  get prefix() { return uiText("Pfad im Bucket"); },
   accessKeyId: "Access Key ID",
-  secretAccessKey: "Secret Access Key",
-  keepDays: "Aufbewahrung (1 bis 3650 Tage)",
+  get secretAccessKey() { return uiText("Secret Access Key"); },
+  get keepDays() { return uiText("Aufbewahrung (1 bis 3650 Tage)"); },
 };
 // Field-specific German messages instead of the generic account-form text.
 function parseInput(schema, body) {
@@ -96,7 +96,7 @@ function parseInput(schema, body) {
   const custom =
     issue.message &&
     !/^(Invalid|Expected|Too|Unrecognized)/.test(issue.message);
-  fail(custom ? issue.message : `${labels[key] || key || "Eingabe"} prüfen.`);
+  fail(custom ? issue.message : uiText("{0} prüfen.", labels[key] || key || uiText("Eingabe")));
 }
 
 const complete = (c) => !!(c.endpoint && c.region && c.bucket && c.accessKeyId);
@@ -161,18 +161,18 @@ function describe(error) {
   const code = error?.name || error?.Code || "";
   const status = error?.$metadata?.httpStatusCode;
   const hints = {
-    NoSuchBucket: "Bucket nicht gefunden.",
-    InvalidAccessKeyId: "Access Key ID unbekannt.",
+    NoSuchBucket: uiText("Bucket nicht gefunden."),
+    InvalidAccessKeyId: uiText("Access Key ID unbekannt."),
     SignatureDoesNotMatch:
-      "Secret Access Key oder Region passt nicht zum Anbieter.",
+      uiText("Secret Access Key oder Region passt nicht zum Anbieter."),
     AccessDenied:
-      "Zugriff verweigert. Schreib-, Lese-, Listen- und Löschrechte prüfen.",
-    PermanentRedirect: "Region oder Endpunkt passt nicht zum Bucket.",
+      uiText("Zugriff verweigert. Schreib-, Lese-, Listen- und Löschrechte prüfen."),
+    PermanentRedirect: uiText("Region oder Endpunkt passt nicht zum Bucket."),
   };
   const text =
     hints[code] ||
     (error?.code === "ENOTFOUND"
-      ? "Endpunkt nicht erreichbar (Adresse prüfen)."
+      ? uiText("Endpunkt nicht erreichbar (Adresse prüfen).")
       : error?.message || String(error));
   return `${text}${status ? ` (HTTP ${status})` : ""}`.slice(0, 400);
 }
@@ -258,7 +258,7 @@ export function createOffsite(
     const manifest = await readFile(path.join(dir, "manifest.json"));
     const parsed = JSON.parse(manifest.toString("utf8"));
     if (parsed.format !== "wibo-postgres-backup")
-      fail(`Unbekanntes Sicherungsformat in ${name}.`);
+      fail(uiText("Unbekanntes Sicherungsformat in {0}.", name));
     const files = ["database.dump", ...(parsed.files ? ["files.wibo"] : [])];
     for (const file of files)
       await store.put(
@@ -322,7 +322,7 @@ export function createOffsite(
       if (!config.enabled || !backupDir)
         return { uploaded: 0, skipped: "disabled" };
       if (!complete(config) || !secret)
-        fail("Externe Sicherung ist nicht vollständig eingerichtet.");
+        fail(uiText("Externe Sicherung ist nicht vollständig eingerichtet."));
       const store = adapter(config, box.open(secret));
       const key = offsiteKey(setupKey);
       let uploaded = 0;
@@ -385,7 +385,7 @@ export function createOffsite(
     timer = setInterval(
       () =>
         void sync().catch((error) =>
-          console.error(`Externe Sicherung fehlgeschlagen: ${error.message}`),
+          console.error(uiText("Externe Sicherung fehlgeschlagen: {0}", error.message)),
         ),
       intervalMs,
     );
@@ -422,7 +422,7 @@ export function registerOffsite(
   const admin = async (req, res, next) =>
     (await identity(req))?.admin
       ? next()
-      : res.status(403).json({ error: "Nur die Administration." });
+      : res.status(403).json({ error: uiText("Nur die Administration.") });
   const view = async () => {
     const { config, secret, revision } = await offsite.load();
     return {
@@ -454,12 +454,12 @@ export function registerOffsite(
       await c.query("SELECT id FROM account_guard WHERE id=1 FOR UPDATE");
       const actor = await identity(req, c);
       if (!actor?.admin)
-        fail("Administrationszugriff nicht mehr verfügbar.", 403);
+        fail(uiText("Administrationszugriff nicht mehr verfügbar."), 403);
       const current = (
         await c.query("SELECT * FROM offsite_settings WHERE id=1 FOR UPDATE")
       ).rows[0];
       if (current.revision !== revision)
-        fail("Einstellungen wurden inzwischen geändert. Bitte neu laden.", 409);
+        fail(uiText("Einstellungen wurden inzwischen geändert. Bitte neu laden."), 409);
       const secret = clearSecret
         ? ""
         : secretAccessKey
@@ -467,7 +467,7 @@ export function registerOffsite(
           : current.secret;
       if (input.enabled && (!complete(input) || !secret))
         fail(
-          "Endpunkt, Region, Bucket, Access Key ID und Secret Access Key ergänzen.",
+          uiText("Endpunkt, Region, Bucket, Access Key ID und Secret Access Key ergänzen."),
         );
       const previous = { ...offsiteDefaults, ...current.config };
       // Another bucket or path starts a fresh upload history.
@@ -489,7 +489,7 @@ export function registerOffsite(
         await recordAudit(c, {
           action: "instance.offsite",
           actor,
-          target: { id: "instance", name: "Instanz" },
+          target: { id: "instance", name: uiText("Instanz") },
           fields,
         });
       await c.query("COMMIT");
@@ -509,10 +509,10 @@ export function registerOffsite(
       req.body,
     );
     if (!complete(input))
-      fail("Endpunkt, Region, Bucket und Access Key ID ergänzen.");
+      fail(uiText("Endpunkt, Region, Bucket und Access Key ID ergänzen."));
     const saved = await offsite.load();
     const secret = secretAccessKey || offsite.box.open(saved.secret);
-    if (!secret) fail("Secret Access Key eingeben.");
+    if (!secret) fail(uiText("Secret Access Key eingeben."));
     res.setHeader("Cache-Control", "no-store");
     res.json(await offsite.test(input, secret));
   });

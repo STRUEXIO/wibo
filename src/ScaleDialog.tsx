@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import { bounds } from "./editor";
@@ -36,7 +37,7 @@ export default function ScaleDialog({
   }
   const next = result && bounds(result.map((i) => renderBox(i, result!)));
   const number = (n: number) =>
-    n.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+    n.toLocaleString(uiLocale(), { maximumFractionDigits: 2 });
   return (
     <div
       onKeyDown={(e) => e.stopPropagation()}
@@ -44,7 +45,7 @@ export default function ScaleDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Auswahl skalieren" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Auswahl skalieren")} busy={false} onClose={onClose}>
         <form
           className="geometry-form scale-form"
           onSubmit={(e) => {
@@ -58,13 +59,11 @@ export default function ScaleDialog({
           }}
         >
           <p>
-            {draft.items.length} Elemente einschließlich Gruppen und
-            Rahmeninhalten. Abstände, Formen und Bilder ändern sich proportional
-            um den Fixpunkt.
+            {draft.items.length} {uiText("Elemente einschließlich Gruppen und Rahmeninhalten. Abstände, Formen und Bilder ändern sich proportional um den Fixpunkt.")}
           </p>
           <div className="geometry-fields">
             <label>
-              Skalierung in Prozent
+              {uiText("Skalierung in Prozent")}
               <input
                 type="number"
                 min="1"
@@ -78,7 +77,7 @@ export default function ScaleDialog({
               />
             </label>
             <label>
-              Fixpunkt
+              {uiText("Fixpunkt")}
               <select
                 value={anchor}
                 onChange={(e) => {
@@ -94,7 +93,7 @@ export default function ScaleDialog({
               </select>
             </label>
           </div>
-          <div className="scale-presets" aria-label="Skalierungsvorgaben">
+          <div className="scale-presets" aria-label={uiText("Skalierungsvorgaben")}>
             {[50, 75, 100, 125, 150, 200].map((value) => (
               <button
                 type="button"
@@ -118,19 +117,18 @@ export default function ScaleDialog({
                 setError("");
               }}
             />
-            Schriftgrößen mitskalieren
+            {uiText("Schriftgrößen mitskalieren")}
           </label>
           <small>
-            Schriftgrößen werden auf ganze Werte gerundet. Konturstärken,
-            Innenabstände und Rahmentitel behalten ihre Größe.
+            {uiText("Schriftgrößen werden auf ganze Werte gerundet. Konturstärken, Innenabstände und Rahmentitel behalten ihre Größe.")}
           </small>
           <output className="scale-preview" aria-live="polite">
             <span>
-              Bisher: {number(draft.box.width)} × {number(draft.box.height)}
+              {uiText("Bisher:")} {number(draft.box.width)} × {number(draft.box.height)}
             </span>
             {next && (
               <strong>
-                Danach: {number(next.width)} × {number(next.height)} Boardpunkte
+                {uiText("Danach:")} {number(next.width)} × {number(next.height)} {uiText("Boardpunkte")}
               </strong>
             )}
             {next && (
@@ -146,14 +144,14 @@ export default function ScaleDialog({
           )}
           <div className="actions">
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               type="submit"
               className="primary"
               disabled={!!issue || Number(percent) === 100}
             >
-              Übernehmen
+              {uiText("Übernehmen")}
             </button>
           </div>
         </form>

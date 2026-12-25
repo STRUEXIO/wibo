@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { TeamWebhooks } from "./TeamWebhooks";
 import { useEffect, useRef, useState } from "react";
 import { Plus, Pencil, LogOut } from "lucide-react";
@@ -10,20 +11,16 @@ import {
   type TeamMember as Member,
 } from "./team-directory";
 const roles: Record<Role, string> = {
-  owner: "Besitzer",
-  editor: "Bearbeiten",
-  commenter: "Kommentieren",
-  viewer: "Ansehen",
+  get owner() { return uiText("Besitzer"); },
+  get editor() { return uiText("Bearbeiten"); },
+  get commenter() { return uiText("Kommentieren"); },
+  get viewer() { return uiText("Ansehen"); },
 };
 const descriptions: Record<Role, string> = {
-  commenter:
-    "Sieht Teamboards und Dateien, schreibt Kommentare und bearbeitet eigene Beiträge. Keine Inhaltsänderungen oder Workshopsteuerung; Boardausnahmen können diese Vorgabe ersetzen.",
-  owner:
-    "Verwaltet Mitglieder, Rollen, Gastlinks und gespeicherte Stände und bearbeitet alle Teamboards.",
-  editor:
-    "Bearbeitet Teamboards und Dateien und steuert Workshops, soweit keine Boardausnahme gilt. Verwaltet keine Mitgliedschaften oder Gastlinks.",
-  viewer:
-    "Sieht Teamboards, Dateien und gespeicherte Stände, soweit keine Boardausnahme gilt. Kann keine Boardinhalte ändern.",
+  get commenter() { return uiText("Sieht Teamboards und Dateien, schreibt Kommentare und bearbeitet eigene Beiträge. Keine Inhaltsänderungen oder Workshopsteuerung; Boardausnahmen können diese Vorgabe ersetzen."); },
+  get owner() { return uiText("Verwaltet Mitglieder, Rollen, Gastlinks und gespeicherte Stände und bearbeitet alle Teamboards."); },
+  get editor() { return uiText("Bearbeitet Teamboards und Dateien und steuert Workshops, soweit keine Boardausnahme gilt. Verwaltet keine Mitgliedschaften oder Gastlinks."); },
+  get viewer() { return uiText("Sieht Teamboards, Dateien und gespeicherte Stände, soweit keine Boardausnahme gilt. Kann keine Boardinhalte ändern."); },
 };
 export function TeamMembers({
   teamId,
@@ -83,7 +80,7 @@ export function TeamMembers({
       }
       if ((e as Error).name === "TimeoutError")
         throw new Error(
-          "Mitglieder konnten nicht rechtzeitig geladen werden. Bitte erneut aktualisieren.",
+          uiText("Mitglieder konnten nicht rechtzeitig geladen werden. Bitte erneut aktualisieren."),
         );
       throw e;
     }
@@ -155,8 +152,8 @@ export function TeamMembers({
     <section className="management team-management">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">ZUSAMMENARBEIT ORGANISIEREN</span>
-          <h1>Euer Team.</h1>
+          <span className="eyebrow">{uiText("ZUSAMMENARBEIT ORGANISIEREN")}</span>
+          <h1>{uiText("Euer Team.")}</h1>
         </div>
         {owner && (
           <button
@@ -169,28 +166,27 @@ export function TeamMembers({
               setConflict(false);
             }}
           >
-            <Plus size={18} /> Mitglied hinzufügen
+            <Plus size={18} /> {uiText("Mitglied hinzufügen")}
           </button>
         )}
       </div>
       <p>
-        Teamrollen sind die Vorgabe für die Boards dieses Teams. Besitzer können
-        unter „Einladen → Teamrechte“ je Board abweichende Rechte festlegen.
+        {uiText("Teamrollen sind die Vorgabe für die Boards dieses Teams. Besitzer können unter „Einladen → Teamrechte“ je Board abweichende Rechte festlegen.")}
       </p>
       <div className="account-filters">
         <label>
-          Mitglieder suchen
+          {uiText("Mitglieder suchen")}
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Name oder E-Mail"
+            placeholder={uiText("Name oder E-Mail")}
           />
         </label>
         <label>
-          Teamrolle
+          {uiText("Teamrolle")}
           <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="all">Alle Mitglieder</option>
+            <option value="all">{uiText("Alle Mitglieder")}</option>
             {Object.entries(roles).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -199,11 +195,11 @@ export function TeamMembers({
           </select>
         </label>
         <label>
-          Kontostatus
+          {uiText("Kontostatus")}
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="all">Alle Konten</option>
-            <option value="active">Aktive Konten</option>
-            <option value="disabled">Deaktivierte Konten</option>
+            <option value="all">{uiText("Alle Konten")}</option>
+            <option value="active">{uiText("Aktive Konten")}</option>
+            <option value="disabled">{uiText("Deaktivierte Konten")}</option>
           </select>
         </label>
         {(query || filter !== "all" || status !== "all") && (
@@ -214,11 +210,11 @@ export function TeamMembers({
               setStatus("all");
             }}
           >
-            Filter zurücksetzen
+            {uiText("Filter zurücksetzen")}
           </button>
         )}
         <button disabled={busy || loading} onClick={() => void act(refresh)}>
-          Aktualisieren
+          {uiText("Aktualisieren")}
         </button>
       </div>
       {!editing && !adding && error && (
@@ -233,8 +229,8 @@ export function TeamMembers({
       )}
       <p role="status">
         {loading
-          ? "Mitglieder werden geladen …"
-          : `${visible.length} von ${filtered.length} Treffern · ${members.length} Mitglieder insgesamt`}
+          ? uiText("Mitglieder werden geladen …")
+          : uiText("{0} von {1} Treffern · {2} Mitglieder insgesamt", visible.length, filtered.length, members.length)}
       </p>
       <div className="member-list">
         {visible.map((m) => (
@@ -243,16 +239,16 @@ export function TeamMembers({
             <div className="member-identity">
               <strong>
                 {m.name}
-                {m.id === currentId ? " · Du" : ""}
+                {m.id === currentId ? uiText(" · Du") : ""}
               </strong>
               <small>{m.email}</small>
-              {m.disabled && <small>Kontozugriff deaktiviert</small>}
+              {m.disabled && <small>{uiText("Kontozugriff deaktiviert")}</small>}
             </div>
             <span className="role">{roles[m.role]}</span>
             <div className="team-member-actions">
               {owner && (
                 <button
-                  aria-label={`Rolle ändern: ${m.name}`}
+                  aria-label={uiText("Rolle ändern: {0}", m.name)}
                   disabled={busy}
                   onClick={(e) => {
                     opener.current = e.currentTarget;
@@ -264,15 +260,15 @@ export function TeamMembers({
                     setError("");
                   }}
                 >
-                  <Pencil size={15} /> Rolle ändern
+                  <Pencil size={15} /> {uiText("Rolle ändern")}
                 </button>
               )}
               {(owner || m.id === currentId) && (
                 <button
                   aria-label={
                     m.id === currentId
-                      ? "Team verlassen"
-                      : `Mitglied entfernen: ${m.name}`
+                      ? uiText("Team verlassen")
+                      : uiText("Mitglied entfernen: {0}", m.name)
                   }
                   disabled={busy}
                   onClick={(e) => {
@@ -285,10 +281,10 @@ export function TeamMembers({
                 >
                   {m.id === currentId ? (
                     <>
-                      <LogOut size={15} /> Team verlassen
+                      <LogOut size={15} /> {uiText("Team verlassen")}
                     </>
                   ) : (
-                    "Entfernen"
+                    uiText("Entfernen")
                   )}
                 </button>
               )}
@@ -301,11 +297,11 @@ export function TeamMembers({
           className="account-more"
           onClick={() => setLimit((n) => n + 20)}
         >
-          Weitere Mitglieder anzeigen ({filtered.length - visible.length})
+          {uiText("Weitere Mitglieder anzeigen (")}{filtered.length - visible.length})
         </button>
       )}
       {!loading && !error && !filtered.length && (
-        <p>Keine passenden Mitglieder. Suche oder Filter ändern.</p>
+        <p>{uiText("Keine passenden Mitglieder. Suche oder Filter ändern.")}</p>
       )}
       <div className="team-role-guide">
         {Object.entries(roles).map(([r, label]) => (
@@ -316,11 +312,10 @@ export function TeamMembers({
         ))}
       </div>
       <small>
-        Die Liste wird im sichtbaren Tab alle 20 Sekunden und beim Zurückkehren
-        aktualisiert. Ein Team benötigt mindestens einen aktiven Besitzer.
+        {uiText("Die Liste wird im sichtbaren Tab alle 20 Sekunden und beim Zurückkehren aktualisiert. Ein Team benötigt mindestens einen aktiven Besitzer.")}
       </small>
       {adding && (
-        <Dialog title="Mitglied hinzufügen" busy={busy} onClose={close}>
+        <Dialog title={uiText("Mitglied hinzufügen")} busy={busy} onClose={close}>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -328,17 +323,16 @@ export function TeamMembers({
               void act(async () => {
                 await api(base, "POST", values);
                 setAdding(false);
-                setNotice("Mitglied hinzugefügt.");
+                setNotice(uiText("Mitglied hinzugefügt."));
                 await refresh();
               });
             }}
           >
             <p>
-              Das Konto muss bereits aktiv in der Benutzerverwaltung vorhanden
-              sein.
+              {uiText("Das Konto muss bereits aktiv in der Benutzerverwaltung vorhanden sein.")}
             </p>
             <label>
-              E-Mail des Mitglieds
+              {uiText("E-Mail des Mitglieds")}
               <input
                 name="email"
                 type="email"
@@ -348,11 +342,11 @@ export function TeamMembers({
               />
             </label>
             <label>
-              Teamrolle
+              {uiText("Teamrolle")}
               <select name="role" defaultValue="viewer" disabled={busy}>
-                <option value="viewer">Ansehen</option>
-                <option value="commenter">Kommentieren</option>
-                <option value="editor">Bearbeiten</option>
+                <option value="viewer">{uiText("Ansehen")}</option>
+                <option value="commenter">{uiText("Kommentieren")}</option>
+                <option value="editor">{uiText("Bearbeiten")}</option>
               </select>
             </label>
             {error && (
@@ -362,10 +356,10 @@ export function TeamMembers({
             )}
             <div className="actions">
               <button type="button" disabled={busy} onClick={close}>
-                Abbrechen
+                {uiText("Abbrechen")}
               </button>
               <button className="primary" disabled={busy}>
-                Hinzufügen
+                {uiText("Hinzufügen")}
               </button>
             </div>
           </form>
@@ -376,9 +370,9 @@ export function TeamMembers({
           title={
             mode === "remove"
               ? editing.id === currentId
-                ? "Team verlassen?"
-                : "Mitglied entfernen?"
-              : "Teamrolle ändern"
+                ? uiText("Team verlassen?")
+                : uiText("Mitglied entfernen?")
+              : uiText("Teamrolle ändern")
           }
           busy={busy}
           onClose={close}
@@ -396,8 +390,7 @@ export function TeamMembers({
           {stale && (
             <div className="error" role="alert">
               <p>
-                Die Mitgliedschaft wurde geändert. Dein Entwurf wurde nicht
-                übernommen.
+                {uiText("Die Mitgliedschaft wurde geändert. Dein Entwurf wurde nicht übernommen.")}
               </p>
               <button
                 disabled={busy}
@@ -407,7 +400,7 @@ export function TeamMembers({
                       m = rows.find((r) => r.id === editing.id);
                     if (!m) {
                       close();
-                      setNotice("Diese Mitgliedschaft besteht nicht mehr.");
+                      setNotice(uiText("Diese Mitgliedschaft besteht nicht mehr."));
                       return;
                     }
                     setEditing(m);
@@ -417,7 +410,7 @@ export function TeamMembers({
                   })
                 }
               >
-                Aktuellen Stand laden
+                {uiText("Aktuellen Stand laden")}
               </button>
             </div>
           )}
@@ -437,14 +430,14 @@ export function TeamMembers({
                   setEditing(undefined);
                   setConfirm(false);
                   setNotice(
-                    "Teamrolle aktualisiert. Offene Boardverbindungen übernehmen die neuen Rechte.",
+                    uiText("Teamrolle aktualisiert. Offene Boardverbindungen übernehmen die neuen Rechte."),
                   );
                   await refresh();
                 });
               }}
             >
               <label>
-                Neue Teamrolle
+                {uiText("Neue Teamrolle")}
                 <select
                   value={selectedRole}
                   disabled={busy || confirm || stale || !owner}
@@ -464,8 +457,7 @@ export function TeamMembers({
               <p>{descriptions[selectedRole]}</p>
               {lastOwner && (
                 <p>
-                  Du kannst die letzte aktive Besitzerrolle erst abgeben, wenn
-                  ein weiteres aktives Mitglied Besitzer ist.
+                  {uiText("Du kannst die letzte aktive Besitzerrolle erst abgeben, wenn ein weiteres aktives Mitglied Besitzer ist.")}
                 </p>
               )}
               {confirm && (
@@ -475,10 +467,10 @@ export function TeamMembers({
                   </strong>
                   <p>
                     {selectedRole === "owner"
-                      ? "Dieses Mitglied darf danach auch Rollen und Gastzugänge des gesamten Teams verwalten."
+                      ? uiText("Dieses Mitglied darf danach auch Rollen und Gastzugänge des gesamten Teams verwalten.")
                       : editing.id === currentId
-                        ? "Du gibst damit deine bisherigen Teamrechte ab. Ein anderer Besitzer kann deine Rolle später wieder ändern."
-                        : "Die Änderung gilt für alle Boards dieses Teams, auch für bereits geöffnete Boards."}
+                        ? uiText("Du gibst damit deine bisherigen Teamrechte ab. Ein anderer Besitzer kann deine Rolle später wieder ändern.")
+                        : uiText("Die Änderung gilt für alle Boards dieses Teams, auch für bereits geöffnete Boards.")}
                   </p>
                 </div>
               )}
@@ -488,7 +480,7 @@ export function TeamMembers({
                   disabled={busy}
                   onClick={confirm ? () => setConfirm(false) : close}
                 >
-                  {confirm ? "Zurück" : "Abbrechen"}
+                  {confirm ? uiText("Zurück") : uiText("Abbrechen")}
                 </button>
                 <button
                   className="primary"
@@ -500,7 +492,7 @@ export function TeamMembers({
                     (!!lastOwner && selectedRole !== "owner")
                   }
                 >
-                  {confirm ? "Rolle bestätigen" : "Änderung prüfen"}
+                  {confirm ? uiText("Rolle bestätigen") : uiText("Änderung prüfen")}
                 </button>
               </div>
             </form>
@@ -508,22 +500,20 @@ export function TeamMembers({
             <>
               <p>
                 {editing.id === currentId
-                  ? "Du verlierst deinen Mitgliedszugriff auf alle Boards dieses Teams. Ein Besitzer kann dich später wieder hinzufügen."
-                  : "Dieses Mitglied verliert seinen Mitgliedszugriff auf alle Boards dieses Teams. Das Konto und seine Beiträge bleiben bestehen."}
+                  ? uiText("Du verlierst deinen Mitgliedszugriff auf alle Boards dieses Teams. Ein Besitzer kann dich später wieder hinzufügen.")
+                  : uiText("Dieses Mitglied verliert seinen Mitgliedszugriff auf alle Boards dieses Teams. Das Konto und seine Beiträge bleiben bestehen.")}
               </p>
               <p>
-                Separat erhaltene Gastlinks bleiben gültig und müssen bei Bedarf
-                am jeweiligen Board widerrufen werden.
+                {uiText("Separat erhaltene Gastlinks bleiben gültig und müssen bei Bedarf am jeweiligen Board widerrufen werden.")}
               </p>
               {lastOwner && (
                 <p className="error">
-                  Mindestens ein aktiver Besitzer muss bleiben. Bitte zuerst ein
-                  weiteres aktives Mitglied zum Besitzer ernennen.
+                  {uiText("Mindestens ein aktiver Besitzer muss bleiben. Bitte zuerst ein weiteres aktives Mitglied zum Besitzer ernennen.")}
                 </p>
               )}
               <div className="actions">
                 <button disabled={busy} onClick={close}>
-                  Abbrechen
+                  {uiText("Abbrechen")}
                 </button>
                 <button
                   className="primary"
@@ -541,15 +531,15 @@ export function TeamMembers({
                       setEditing(undefined);
                       if (editing.id === currentId) await onExit();
                       else {
-                        setNotice("Mitgliedschaft entfernt.");
+                        setNotice(uiText("Mitgliedschaft entfernt."));
                         await refresh();
                       }
                     })
                   }
                 >
                   {editing.id === currentId
-                    ? "Team verlassen"
-                    : "Mitglied entfernen"}
+                    ? uiText("Team verlassen")
+                    : uiText("Mitglied entfernen")}
                 </button>
               </div>
             </>

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { MentionPicker } from "./MentionPicker";
 import { useRef, useState } from "react";
 import { Dialog } from "./Dialog";
@@ -34,7 +35,7 @@ export function CommentEdit({
       onCut={(event) => event.stopPropagation()}
       onPaste={(event) => event.stopPropagation()}
     >
-      <Dialog title="Beitrag bearbeiten" busy={busy} onClose={onClose}>
+      <Dialog title={uiText("Beitrag bearbeiten")} busy={busy} onClose={onClose}>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -43,11 +44,10 @@ export function CommentEdit({
           }}
         >
           <p>
-            Änderungen werden für alle Teilnehmenden sichtbar und als bearbeitet
-            gekennzeichnet.
+            {uiText("Änderungen werden für alle Teilnehmenden sichtbar und als bearbeitet gekennzeichnet.")}
           </p>
           <label>
-            Beitrag
+            {uiText("Beitrag")}
             <textarea
               ref={input}
               rows={7}
@@ -69,7 +69,7 @@ export function CommentEdit({
               disabled={busy}
             />
           )}
-          <small>{draft.body.length} / 2.000 Zeichen</small>
+          <small>{draft.body.length} {uiText("/ 2.000 Zeichen")}</small>
           {comments.error && (
             <p role="alert" className="error">
               {comments.error}
@@ -77,19 +77,17 @@ export function CommentEdit({
           )}
           {stale && (
             <p role="status">
-              Dieser Beitrag wurde inzwischen geändert. Dein Entwurf bleibt
-              erhalten. Lade den aktuellen Stand, um ihn zu übernehmen.
+              {uiText("Dieser Beitrag wurde inzwischen geändert. Dein Entwurf bleibt erhalten. Lade den aktuellen Stand, um ihn zu übernehmen.")}
             </p>
           )}
           {!allowed && (
             <p role="status">
-              Dieser Beitrag kann mit deinem aktuellen Zugang nicht bearbeitet
-              werden.
+              {uiText("Dieser Beitrag kann mit deinem aktuellen Zugang nicht bearbeitet werden.")}
             </p>
           )}
           {!connected && (
             <p role="status">
-              Verbindung unterbrochen. Dein Entwurf bleibt erhalten.
+              {uiText("Verbindung unterbrochen. Dein Entwurf bleibt erhalten.")}
             </p>
           )}
           {stale && (
@@ -106,12 +104,12 @@ export function CommentEdit({
                 }
               }}
             >
-              Aktuellen Stand laden und Entwurf ersetzen
+              {uiText("Aktuellen Stand laden und Entwurf ersetzen")}
             </button>
           )}
           <div className="form-actions">
             <button type="button" disabled={busy} onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               className="primary"
@@ -126,7 +124,7 @@ export function CommentEdit({
                     JSON.stringify(draft.originalMentions))
               }
             >
-              Änderungen speichern
+              {uiText("Änderungen speichern")}
             </button>
           </div>
         </form>

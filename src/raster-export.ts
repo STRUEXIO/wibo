@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { rasterSize } from "./export";
 import type { Box } from "./editor";
 
@@ -15,7 +16,7 @@ export async function rasterExport(
   canvas.height = size.height;
   const context = canvas.getContext("2d");
   if (!context)
-    throw new Error("Der Browser unterstützt den Bildexport nicht.");
+    throw new Error(uiText("Der Browser unterstützt den Bildexport nicht."));
   const raster = svg.replace(
     /^<svg[^>]*>/,
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${box.x} ${box.y} ${box.width} ${box.height}">`,
@@ -30,7 +31,7 @@ export async function rasterExport(
       const fail = () => {
         clean();
         image.src = "";
-        reject(new Error("Export abgebrochen oder Zeitlimit erreicht."));
+        reject(new Error(uiText("Export abgebrochen oder Zeitlimit erreicht.")));
       };
       signal.addEventListener("abort", fail, { once: true });
       image.onload = () => {
@@ -39,7 +40,7 @@ export async function rasterExport(
       };
       image.onerror = () => {
         clean();
-        reject(new Error("Die Exportgrafik konnte nicht gerendert werden."));
+        reject(new Error(uiText("Die Exportgrafik konnte nicht gerendert werden.")));
       };
       image.src = url;
     });
@@ -50,7 +51,7 @@ export async function rasterExport(
         (value) =>
           value
             ? resolve(value)
-            : reject(new Error("PNG konnte nicht erstellt werden.")),
+            : reject(new Error(uiText("PNG konnte nicht erstellt werden."))),
         "image/png",
       ),
     );

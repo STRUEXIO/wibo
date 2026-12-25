@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { newItem, update, type Item } from "./model.ts";
 import { movable } from "./editor.ts";
 import {
@@ -273,10 +274,10 @@ export function arrangeKanbans(scene: Item[], proposed: Item[]): Item[] {
   return [...result.values()];
 }
 
-const defaultColumns = ["Offen", "In Arbeit", "Erledigt"];
+const defaultColumns = () => [uiText("Offen"), uiText("In Arbeit"), uiText("Erledigt")];
 /** A new kanban frame centered on a board point. */
 export function newKanban(point: { x: number; y: number }, scene: Item[]) {
-  const columns = defaultColumns.map((title) => ({
+  const columns = defaultColumns().map((title) => ({
     id: crypto.randomUUID(),
     title,
   }));
@@ -309,9 +310,9 @@ export function editKanbanColumns(
   scene: Item[],
 ): Item[] {
   if (!columns.length || columns.length > KANBAN_MAX_COLUMNS)
-    throw new Error(`Bitte 1 bis ${KANBAN_MAX_COLUMNS} Spalten anlegen.`);
+    throw new Error(uiText("Bitte 1 bis {0} Spalten anlegen.", KANBAN_MAX_COLUMNS));
   if (columns.some((c) => c.title.trim().length > 80))
-    throw new Error("Spaltennamen höchstens 80 Zeichen.");
+    throw new Error(uiText("Spaltennamen höchstens 80 Zeichen."));
   const old = kanban.kanbanColumns || [];
   const oldCards = old.length ? kanbanCards(kanban, scene) : [];
   const width = old.length
@@ -365,7 +366,7 @@ export function newTimeline(
     ),
     width,
     height: KANBAN_MIN_HEIGHT,
-    text: "Zeitleiste",
+    text: uiText("Zeitleiste"),
     timeline,
     z:
       Math.min(0, ...scene.filter((i) => !i.isDeleted).map((i) => i.z ?? 0)) -
@@ -387,7 +388,7 @@ export function editTimeline(
     timeline.count < 1 ||
     timeline.count > TIMELINE_MAX_SLOTS
   )
-    throw new Error(`Bitte 1 bis ${TIMELINE_MAX_SLOTS} Zeitabschnitte wählen.`);
+    throw new Error(uiText("Bitte 1 bis {0} Zeitabschnitte wählen.", TIMELINE_MAX_SLOTS));
   const aligned = {
     ...timeline,
     start: alignStart(timeline.start, timeline.unit),

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
@@ -29,10 +30,10 @@ export const staleAfter = 26 * hour;
 export function backupConfig(env = process.env) {
   const time = env.BACKUP_TIME || "02:30";
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))
-    throw Error("BACKUP_TIME muss im Format HH:MM angegeben werden.");
+    throw Error(uiText("BACKUP_TIME muss im Format HH:MM angegeben werden."));
   const keepDays = Number(env.BACKUP_KEEP_DAYS ?? 14);
   if (!Number.isInteger(keepDays) || keepDays < 1 || keepDays > 3650)
-    throw Error("BACKUP_KEEP_DAYS muss eine ganze Zahl von 1 bis 3650 sein.");
+    throw Error(uiText("BACKUP_KEEP_DAYS muss eine ganze Zahl von 1 bis 3650 sein."));
   return {
     dir: path.resolve(env.WIBO_BACKUP_DIR || "/backups"),
     files: env.WIBO_FILES_DIR || "/data/wibo",
@@ -91,7 +92,7 @@ function run(command, args, env) {
     child.on("close", (code) =>
       code === 0
         ? resolve(out)
-        : reject(Error(err.trim() || `${command}: Exitcode ${code}`)),
+        : reject(Error(err.trim() || uiText("{0}: Exitcode {1}", command, code))),
     );
   });
 }
@@ -142,7 +143,7 @@ export async function createBackup({
       await handle.close();
     }
     if (header.toString("ascii") !== "PGDMP")
-      throw Error("pg_dump hat kein PostgreSQL-Custom-Archiv erzeugt.");
+      throw Error(uiText("pg_dump hat kein PostgreSQL-Custom-Archiv erzeugt."));
     const files = path.join(partial, "files.wibo");
     await pipeline(
       Readable.from(exportAssets(store)),
@@ -258,7 +259,7 @@ export async function runOnce(config, { store, dump, now = new Date() } = {}) {
       ...base,
     };
     await writeStatus(config.dir, status);
-    console.log(`Sicherung ok: ${result.name} (${result.bytes} Bytes)`);
+    console.log(uiText("Sicherung ok: {0} ({1} Bytes)", result.name, result.bytes));
     return status;
   } catch (error) {
     const status = {
@@ -270,7 +271,7 @@ export async function runOnce(config, { store, dump, now = new Date() } = {}) {
       ...base,
     };
     await writeStatus(config.dir, status).catch(() => {});
-    console.error(`Sicherung FEHLGESCHLAGEN: ${status.error}`);
+    console.error(uiText("Sicherung FEHLGESCHLAGEN: {0}", status.error));
     return status;
   }
 }
@@ -288,7 +289,7 @@ export async function backupStatus(dir, now = Date.now()) {
       configured: true,
       ok: false,
       pending: true,
-      error: "Noch keine automatische Sicherung abgeschlossen.",
+      error: uiText("Noch keine automatische Sicherung abgeschlossen."),
     };
   const lastTime = Date.parse(status.lastSuccess?.createdAt || "");
   const stale = !Number.isFinite(lastTime) || now - lastTime > staleAfter;
@@ -322,11 +323,11 @@ async function main(command = "run") {
     const status = await runOnce(config);
     process.exit(status.ok ? 0 : 1);
   }
-  if (command !== "run") throw Error("Erwartet: run, once oder health");
+  if (command !== "run") throw Error(uiText("Erwartet: run, once oder health"));
   await mkdir(config.dir, { recursive: true });
   const status = await backupStatus(config.dir);
   console.log(
-    `WiBo-Sicherung: täglich ${config.time} Uhr, Aufbewahrung ${config.keepDays} Tage, Ziel ${config.dir}`,
+    uiText("WiBo-Sicherung: täglich {0} Uhr, Aufbewahrung {1} Tage, Ziel {2}", config.time, config.keepDays, config.dir),
   );
   // First start or an overdue backup: run immediately instead of waiting for the slot.
   if (!status.lastSuccess || status.stale) await runOnce(config);
@@ -339,7 +340,7 @@ async function main(command = "run") {
     });
   while (!stopped) {
     const next = nextRun(config.time);
-    console.log(`Nächste Sicherung: ${next.toString()}`);
+    console.log(uiText("Nächste Sicherung: {0}", next.toString()));
     // Sleep in bounded steps so clock changes and DST shifts are picked up.
     while (!stopped && Date.now() < next.getTime())
       await new Promise((resolve) => {

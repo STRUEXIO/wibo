@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useState } from "react";
 import {
   ChevronLeft,
@@ -12,7 +13,7 @@ import { flowDelay, plannedStart, type AgendaFrame } from "../shared/flow.mjs";
 import { delayLabel, expectedEnd } from "./flow-plan";
 
 const clock = (ms: number) =>
-  new Date(ms).toLocaleTimeString("de-DE", {
+  new Date(ms).toLocaleTimeString(uiLocale(), {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -54,18 +55,18 @@ export function FlowBar({
   const go = (to: number) =>
     void flow.command({ action: "goto", frameId: frames[to].id });
   return (
-    <section className="flow-bar" aria-label="Moderierter Ablauf">
+    <section className="flow-bar" aria-label={uiText("Moderierter Ablauf")}>
       <div className="flow-main">
         <span className="flow-step">
           {index >= 0 ? `${index + 1}/${frames.length}` : "–"}
         </span>
         <div className="flow-title">
-          <strong>{frame?.title ?? "Abschnitt entfernt"}</strong>
+          <strong>{frame?.title ?? uiText("Abschnitt entfernt")}</strong>
           <small aria-live="polite">
             {[
               delayLabel(delay),
-              end ? `Ende ca. ${clock(end)}` : "",
-              planned ? `Beginn geplant ${clock(planned)}` : "",
+              end ? uiText("Ende ca. {0}", clock(end)) : "",
+              planned ? uiText("Beginn geplant {0}", clock(planned)) : "",
             ]
               .filter(Boolean)
               .join(" · ")}
@@ -75,16 +76,16 @@ export function FlowBar({
           {description && (
             <button
               aria-expanded={instructions}
-              title="Anleitung des Abschnitts"
-              aria-label="Anleitung anzeigen"
+              title={uiText("Anleitung des Abschnitts")}
+              aria-label={uiText("Anleitung anzeigen")}
               onClick={() => setInstructions(!instructions)}
             >
               <ScrollText size={17} />
             </button>
           )}
           <button
-            title="Zum aktuellen Abschnitt"
-            aria-label="Zum aktuellen Abschnitt"
+            title={uiText("Zum aktuellen Abschnitt")}
+            aria-label={uiText("Zum aktuellen Abschnitt")}
             onClick={() => onLocate(state.frameId!)}
           >
             <Crosshair size={17} />
@@ -92,8 +93,8 @@ export function FlowBar({
           {canControl && (
             <>
               <button
-                aria-label="Vorheriger Abschnitt"
-                title="Vorheriger Abschnitt"
+                aria-label={uiText("Vorheriger Abschnitt")}
+                title={uiText("Vorheriger Abschnitt")}
                 disabled={flow.busy || index <= 0}
                 onClick={() => go(index - 1)}
               >
@@ -105,7 +106,7 @@ export function FlowBar({
                   disabled={flow.busy || index < 0}
                   onClick={() => go(index + 1)}
                 >
-                  Weiter <ChevronRight size={18} aria-hidden="true" />
+                  {uiText("Weiter")} <ChevronRight size={18} aria-hidden="true" />
                 </button>
               ) : (
                 <button
@@ -113,13 +114,13 @@ export function FlowBar({
                   disabled={flow.busy}
                   onClick={() => void flow.command({ action: "stop" })}
                 >
-                  <Flag size={16} aria-hidden="true" /> Abschließen
+                  <Flag size={16} aria-hidden="true" /> {uiText("Abschließen")}
                 </button>
               )}
               {index < frames.length - 1 && (
                 <button
-                  aria-label="Ablauf beenden"
-                  title="Ablauf beenden"
+                  aria-label={uiText("Ablauf beenden")}
+                  title={uiText("Ablauf beenden")}
                   disabled={flow.busy}
                   onClick={() => void flow.command({ action: "stop" })}
                 >
@@ -137,7 +138,7 @@ export function FlowBar({
             checked={follow}
             onChange={(e) => onFollow(e.target.checked)}
           />{" "}
-          Automatisch zum nächsten Abschnitt mitgehen
+          {uiText("Automatisch zum nächsten Abschnitt mitgehen")}
         </label>
       )}
       {instructions && description && (

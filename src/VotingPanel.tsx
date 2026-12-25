@@ -1,3 +1,5 @@
+import { uiLocale } from "../shared/i18n.mjs";
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import type { Item } from "./model";
 import type { Voting } from "./useVoting";
@@ -25,7 +27,7 @@ export function VotingPanel({
   const [selectedOnly, setSelectedOnly] = useState(false);
   const [candidateLimit, setCandidateLimit] = useState(20);
   const [setup, setSetup] = useState(false),
-    [title, setTitle] = useState("Was hat Priorität?"),
+    [title, setTitle] = useState(uiText("Was hat Priorität?")),
     [budget, setBudget] = useState(5),
     [perObject, setPerObject] = useState(3),
     [search, setSearch] = useState(""),
@@ -58,24 +60,22 @@ export function VotingPanel({
     >
       {!connected && (
         <p role="status">
-          Offline · Punkte verteilen ist nach Wiederverbindung möglich.
+          {uiText("Offline · Punkte verteilen ist nach Wiederverbindung möglich.")}
         </p>
       )}
-      {!voting.loaded && <p role="status">Abstimmung wird geladen …</p>}
+      {!voting.loaded && <p role="status">{uiText("Abstimmung wird geladen …")}</p>}
       {voting.error && (
         <div>
           <p role="alert" className="error">
             {voting.error}
           </p>
           <button disabled={voting.busy || !connected} onClick={voting.retry}>
-            Aktuellen Stand laden
+            {uiText("Aktuellen Stand laden")}
           </button>
         </div>
       )}
       <small>
-        Mit Workshoprechten kannst du abstimmen und Runden steuern. Alle mit
-        Boardzugriff sehen die Ergebnisse. Gäste zählen pro Browser; angemeldete
-        Personen pro Konto.
+        {uiText("Mit Workshoprechten kannst du abstimmen und Runden steuern. Alle mit Boardzugriff sehen die Ergebnisse. Gäste zählen pro Browser; angemeldete Personen pro Konto.")}
       </small>
       {showSetup && writable ? (
         <form
@@ -98,7 +98,7 @@ export function VotingPanel({
           }}
         >
           <label>
-            Frage
+            {uiText("Frage")}
             <input
               value={title}
               maxLength={120}
@@ -108,7 +108,7 @@ export function VotingPanel({
           </label>
           <div className="voting-limits">
             <label>
-              Punkte pro Person
+              {uiText("Punkte pro Person")}
               <input
                 type="number"
                 min={1}
@@ -118,7 +118,7 @@ export function VotingPanel({
               />
             </label>
             <label>
-              Pro Objekt höchstens
+              {uiText("Pro Objekt höchstens")}
               <input
                 type="number"
                 min={1}
@@ -129,8 +129,7 @@ export function VotingPanel({
             </label>
           </div>
           <p>
-            2 bis 100 Objekte wählen. Frage und Objektbeschriftungen bleiben für
-            diese Runde fest.
+            {uiText("2 bis 100 Objekte wählen. Frage und Objektbeschriftungen bleiben für diese Runde fest.")}
           </p>
           <div className="voting-selection">
             <button
@@ -138,7 +137,7 @@ export function VotingPanel({
               disabled={selected.length < 2 || selected.length > 100}
               onClick={() => setTargets(selected.map((i) => i.id))}
             >
-              Auswahl übernehmen ({selected.length})
+              {uiText("Auswahl übernehmen (")}{selected.length})
             </button>
             <button
               type="button"
@@ -151,11 +150,11 @@ export function VotingPanel({
                 )
               }
             >
-              Notizzettel übernehmen
+              {uiText("Notizzettel übernehmen")}
             </button>
           </div>
           <label>
-            Objekte suchen
+            {uiText("Objekte suchen")}
             <input
               ref={searchInput}
               type="search"
@@ -164,22 +163,21 @@ export function VotingPanel({
               onChange={(e) => setSearch(e.target.value)}
             />
           </label>
-          <strong>{targets.length} Objekte ausgewählt</strong>
+          <strong>{targets.length} {uiText("Objekte ausgewählt")}</strong>
           <label className="voting-selected-only">
             <input
               type="checkbox"
               checked={selectedOnly}
               onChange={(e) => setSelectedOnly(e.target.checked)}
             />
-            Nur ausgewählte Objekte
+            {uiText("Nur ausgewählte Objekte")}
           </label>
           <p role="status">
-            Angezeigt: {Math.min(candidateLimit, candidates.length)} /{" "}
-            {candidates.length} · {live.length} verfügbare Objekte
+            {uiText("Angezeigt:")} {Math.min(candidateLimit, candidates.length)} /{" "}
+            {candidates.length} · {live.length} {uiText("verfügbare Objekte")}
           </p>
           <small>
-            Suche und Filter behalten die gesamte Auswahl bei. Ein Häkchen
-            entfernen wählt nur dieses Objekt ab.
+            {uiText("Suche und Filter behalten die gesamte Auswahl bei. Ein Häkchen entfernen wählt nur dieses Objekt ab.")}
           </small>
           {(search || selectedOnly) && (
             <button
@@ -189,14 +187,13 @@ export function VotingPanel({
                 setSelectedOnly(false);
               }}
             >
-              Objektfilter zurücksetzen
+              {uiText("Objektfilter zurücksetzen")}
             </button>
           )}
           {!!missing.length && (
             <div className="voting-confirm">
               <p>
-                {missing.length} ausgewählte Objekte wurden entfernt. Bitte die
-                Auswahl vor dem Start bereinigen.
+                {missing.length} {uiText("ausgewählte Objekte wurden entfernt. Bitte die Auswahl vor dem Start bereinigen.")}
               </p>
               <button
                 type="button"
@@ -206,14 +203,14 @@ export function VotingPanel({
                   )
                 }
               >
-                Entfernte Objekte aus Auswahl nehmen
+                {uiText("Entfernte Objekte aus Auswahl nehmen")}
               </button>
             </div>
           )}
           <div
             className="voting-candidates"
             role="group"
-            aria-label="Abstimmungsobjekte"
+            aria-label={uiText("Abstimmungsobjekte")}
           >
             {candidates.slice(0, candidateLimit).map((item) => (
               <label key={item.id}>
@@ -236,14 +233,14 @@ export function VotingPanel({
             ))}
           </div>
           {!candidates.length && (
-            <p>Keine passenden Objekte. Suche oder Filter ändern.</p>
+            <p>{uiText("Keine passenden Objekte. Suche oder Filter ändern.")}</p>
           )}
           {candidates.length > candidateLimit && (
             <button
               type="button"
               onClick={() => setCandidateLimit((value) => value + 20)}
             >
-              Weitere Objekte anzeigen
+              {uiText("Weitere Objekte anzeigen")}
             </button>
           )}
           <button
@@ -262,39 +259,36 @@ export function VotingPanel({
               perObject > budget
             }
           >
-            Abstimmung starten
+            {uiText("Abstimmung starten")}
           </button>
           {r && (
             <button type="button" onClick={() => setSetup(false)}>
-              Zurück zum Ergebnis
+              {uiText("Zurück zum Ergebnis")}
             </button>
           )}
         </form>
       ) : !r ? (
         <p>
-          Noch keine Abstimmung. Eine bearbeitende Person kann eine Runde
-          starten.
+          {uiText("Noch keine Abstimmung. Eine bearbeitende Person kann eine Runde starten.")}
         </p>
       ) : (
         <>
           <h3>{r.title}</h3>
           <p role="status">
-            {r.status === "open" ? "Abstimmung läuft" : "Abstimmung beendet"} ·{" "}
-            {r.participants} Teilnehmer
+            {r.status === "open" ? uiText("Abstimmung läuft") : uiText("Abstimmung beendet")} ·{" "}
+            {r.participants} {uiText("Teilnehmer")}
           </p>
           <small>
-            {r.budget} Punkte pro Person · höchstens {r.perObject} pro Objekt ·
-            gestartet von {r.startedBy}
+            {r.budget} {uiText("Punkte pro Person · höchstens")} {r.perObject} {uiText("pro Objekt · gestartet von")} {r.startedBy}
           </small>
           {r.status === "open" ? (
             <>
               <p>
-                Die Punkte anderer bleiben bis zum Ende verborgen. Jeder Klick
-                wird gespeichert; deine Punkte kannst du bis dahin zurücknehmen.
+                {uiText("Die Punkte anderer bleiben bis zum Ende verborgen. Jeder Klick wird gespeichert; deine Punkte kannst du bis dahin zurücknehmen.")}
               </p>
               {writable && (
                 <strong className="voting-budget" role="status">
-                  {r.budget - used} von {r.budget} Punkten übrig
+                  {r.budget - used} {uiText("von")} {r.budget} {uiText("Punkten übrig")}
                 </strong>
               )}
               <VotingBallot
@@ -310,8 +304,7 @@ export function VotingPanel({
                 (confirmClose === r.id ? (
                   <div className="voting-confirm">
                     <p>
-                      Die Runde für alle beenden und die Ergebnisse aufdecken?
-                      Danach sind keine Änderungen der Punkte mehr möglich.
+                      {uiText("Die Runde für alle beenden und die Ergebnisse aufdecken? Danach sind keine Änderungen der Punkte mehr möglich.")}
                     </p>
                     <button
                       className="primary"
@@ -323,10 +316,10 @@ export function VotingPanel({
                           setConfirmClose(null);
                       }}
                     >
-                      Jetzt beenden und aufdecken
+                      {uiText("Jetzt beenden und aufdecken")}
                     </button>
                     <button onClick={() => setConfirmClose(null)}>
-                      Weiter abstimmen
+                      {uiText("Weiter abstimmen")}
                     </button>
                   </div>
                 ) : (
@@ -334,7 +327,7 @@ export function VotingPanel({
                     disabled={disabled}
                     onClick={() => setConfirmClose(r.id)}
                   >
-                    Abstimmung beenden …
+                    {uiText("Abstimmung beenden …")}
                   </button>
                 ))}
             </>
@@ -349,7 +342,7 @@ export function VotingPanel({
               />
               {writable && (
                 <button disabled={disabled} onClick={() => setSetup(true)}>
-                  Neue Runde vorbereiten
+                  {uiText("Neue Runde vorbereiten")}
                 </button>
               )}
             </>
@@ -358,16 +351,16 @@ export function VotingPanel({
       )}
       {!!voting.state.history.length && (
         <details>
-          <summary>Frühere Runden ({voting.state.history.length})</summary>
+          <summary>{uiText("Frühere Runden (")}{voting.state.history.length})</summary>
           {voting.state.history.map((h) => (
             <details key={h.id}>
               <summary>
                 {h.title} ·{" "}
                 {new Date(h.closedAt || h.startedAt).toLocaleDateString(
-                  "de-DE",
+                  uiLocale(),
                 )}
               </summary>
-              <p>{h.participants} Teilnehmer</p>
+              <p>{h.participants} {uiText("Teilnehmer")}</p>
               <VotingResults
                 round={h}
                 boardTitle={boardTitle}
@@ -377,8 +370,7 @@ export function VotingPanel({
             </details>
           ))}
           <small>
-            Die letzten zehn abgeschlossenen Runden bleiben als Ergebnis
-            erhalten.
+            {uiText("Die letzten zehn abgeschlossenen Runden bleiben als Ergebnis erhalten.")}
           </small>
         </details>
       )}

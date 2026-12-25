@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { CommentThread } from "../shared/comments.mjs";
 import type { Item } from "./model.ts";
 import { findComments } from "./comment-search.ts";
@@ -65,10 +66,10 @@ export function discussionExport(
   const entries = discussionEntries(snapshot, scope);
   const scopeLabel =
     scope === "all"
-      ? "Alle Diskussionen"
+      ? uiText("Alle Diskussionen")
       : scope === "current"
-        ? "Geöffnete Diskussion"
-        : `Gefilterte Diskussionen: ${snapshot.filterDescription}`;
+        ? uiText("Geöffnete Diskussion")
+        : uiText("Gefilterte Diskussionen: {0}", snapshot.filterDescription);
   const iso = (time: number) => new Date(time).toISOString();
   const messages = entries.reduce(
     (count, entry) => count + entry.thread.messages.length,
@@ -79,18 +80,18 @@ export function discussionExport(
     const rows = [
       [
         "Board",
-        "Exportiert (UTC)",
-        "Umfang",
-        "Diskussion-ID",
+        uiText("Exportiert (UTC)"),
+        uiText("Umfang"),
+        uiText("Diskussion-ID"),
         "Status",
-        "Bezug",
-        "Objekt-ID",
-        "Beitrag-ID",
-        "Art",
-        "Autor",
-        "Erstellt (UTC)",
-        "Text",
-        "Bearbeitet (UTC)",
+        uiText("Bezug"),
+        uiText("Objekt-ID"),
+        uiText("Beitrag-ID"),
+        uiText("Art"),
+        uiText("Autor"),
+        uiText("Erstellt (UTC)"),
+        uiText("Text"),
+        uiText("Bearbeitet (UTC)"),
       ],
     ];
     for (const { thread, target } of entries)
@@ -100,11 +101,11 @@ export function discussionExport(
           iso(snapshot.capturedAt),
           scopeLabel,
           thread.id,
-          thread.resolved ? "Erledigt" : "Offen",
+          thread.resolved ? uiText("Erledigt") : uiText("Offen"),
           target,
           thread.objectId || "",
           message.id,
-          index ? "Antwort" : "Kommentar",
+          index ? uiText("Antwort") : uiText("Kommentar"),
           message.author,
           iso(message.createdAt),
           message.body,
@@ -120,27 +121,27 @@ export function discussionExport(
       "# Diskussionsprotokoll",
       "",
       `Board: ${inline(snapshot.title)}`,
-      `Stand (UTC): ${iso(snapshot.capturedAt)}`,
-      `Umfang: ${inline(scopeLabel)}`,
-      `${entries.length} Diskussionen · ${messages} Beiträge`,
+      uiText("Stand (UTC): {0}", iso(snapshot.capturedAt)),
+      uiText("Umfang: {0}", inline(scopeLabel)),
+      uiText("{0} Diskussionen · {1} Beiträge", entries.length, messages),
       "",
     ];
     entries.forEach(({ thread, target }, index) => {
       lines.push(
-        `## ${index + 1}. ${thread.resolved ? "Erledigt" : "Offen"}`,
+        `## ${index + 1}. ${thread.resolved ? uiText("Erledigt") : uiText("Offen")}`,
         "",
-        `Bezug: ${inline(target)}`,
-        `Diskussion: ${inline(thread.id)}`,
+        uiText("Bezug: {0}", inline(target)),
+        uiText("Diskussion: {0}", inline(thread.id)),
       );
-      if (thread.objectId) lines.push(`Objekt: ${inline(thread.objectId)}`);
+      if (thread.objectId) lines.push(uiText("Objekt: {0}", inline(thread.objectId)));
       thread.messages.forEach((message, i) =>
         lines.push(
           "",
-          `### ${i ? "Antwort" : "Kommentar"} · ${inline(message.author)}`,
+          `### ${i ? uiText("Antwort") : uiText("Kommentar")} · ${inline(message.author)}`,
           "",
-          `Erstellt (UTC): ${iso(message.createdAt)}`,
+          uiText("Erstellt (UTC): {0}", iso(message.createdAt)),
           ...(message.editedAt
-            ? [`Bearbeitet (UTC): ${iso(message.editedAt)}`]
+            ? [uiText("Bearbeitet (UTC): {0}", iso(message.editedAt))]
             : []),
           "",
           literal(message.body),
@@ -158,7 +159,7 @@ export function discussionExport(
       .replace(/[. ]+$/g, "") || "Board";
   return {
     text,
-    name: `WiBo-${name}-Diskussionen-${iso(snapshot.capturedAt).slice(0, 10)}.${format === "csv" ? "csv" : "md"}`,
+    name: uiText("WiBo-{0}-Diskussionen-{1}.{2}", name, iso(snapshot.capturedAt).slice(0, 10), format === "csv" ? "csv" : "md"),
     mime:
       format === "csv"
         ? "text/csv;charset=utf-8"

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import {
   Component,
   createContext,
@@ -55,25 +56,21 @@ function Failure({
   const content = (
     <div className="feature-failure">
       <p>
-        Die Funktion <strong>„{title}“</strong>{" "}
+        {uiText("Die Funktion")} <strong>„{title}“</strong>{" "}
         {loading
-          ? "konnte nicht geladen werden. Das kann nach einem Update oder bei einer unterbrochenen Verbindung passieren."
-          : "konnte nicht angezeigt werden."}
+          ? uiText("konnte nicht geladen werden. Das kann nach einem Update oder bei einer unterbrochenen Verbindung passieren.")
+          : uiText("konnte nicht angezeigt werden.")}
       </p>
       <p>
-        Das Board bleibt geöffnet. Du kannst diese Funktion schließen und
-        weiterarbeiten.
+        {uiText("Das Board bleibt geöffnet. Du kannst diese Funktion schließen und weiterarbeiten.")}
       </p>
       {!loading && (
         <p>
-          Eingaben innerhalb der betroffenen Funktion konnten möglicherweise
-          nicht erhalten werden.
+          {uiText("Eingaben innerhalb der betroffenen Funktion konnten möglicherweise nicht erhalten werden.")}
         </p>
       )}
       <small>
-        Falls ein neuer Versuch nicht hilft: Seite neu laden. Zuvor prüfen wir
-        offene Bearbeitungen und die Speicherung deiner Boardänderungen. Es wird
-        nicht automatisch neu geladen.
+        {uiText("Falls ein neuer Versuch nicht hilft: Seite neu laden. Zuvor prüfen wir offene Bearbeitungen und die Speicherung deiner Boardänderungen. Es wird nicht automatisch neu geladen.")}
       </small>
       {notice && (
         <p role="alert" className="error">
@@ -82,10 +79,10 @@ function Failure({
       )}
       <div className="actions">
         <button type="button" disabled={busy} onClick={onClose}>
-          Zurück zum Board
+          {uiText("Zurück zum Board")}
         </button>
         <button type="button" disabled={busy} onClick={onRetry}>
-          Funktion erneut laden
+          {uiText("Funktion erneut laden")}
         </button>
         {recovery && (
           <button
@@ -104,7 +101,7 @@ function Failure({
               }
             }}
           >
-            {busy ? "Speicherstand prüfen …" : "Seite neu laden"}
+            {busy ? uiText("Speicherstand prüfen …") : uiText("Seite neu laden")}
           </button>
         )}
       </div>
@@ -118,12 +115,12 @@ function Failure({
       onPaste={(e) => e.stopPropagation()}
     >
       {panel ? (
-        <section role="region" aria-label="Funktion nicht verfügbar">
-          <h3>Funktion nicht verfügbar</h3>
+        <section role="region" aria-label={uiText("Funktion nicht verfügbar")}>
+          <h3>{uiText("Funktion nicht verfügbar")}</h3>
           {content}
         </section>
       ) : (
-        <Dialog title="Funktion nicht verfügbar" busy={busy} onClose={onClose}>
+        <Dialog title={uiText("Funktion nicht verfügbar")} busy={busy} onClose={onClose}>
           {content}
         </Dialog>
       )}
@@ -134,7 +131,7 @@ function Failure({
 export function recoverableLazy<P extends object>(
   loader: () => Promise<{ default: ComponentType<P> }>,
   feature: string,
-  title: string,
+  title: string | (() => string),
   panel = false,
 ) {
   const resource = retryableFeature(loader);
@@ -151,7 +148,7 @@ export function recoverableLazy<P extends object>(
         fallback={(error) => (
           <Failure
             feature={feature}
-            title={title}
+            title={typeof title === "function" ? title() : title}
             error={error}
             panel={panel}
             onClose={close}

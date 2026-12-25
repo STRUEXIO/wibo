@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { notificationMailAllowed } from "./notifications.mjs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -93,7 +94,7 @@ export function createMailQueue(
     z.email().max(254).parse(recipient);
     z.string().max(120).parse(actor);
     if (!Number.isSafeInteger(expires) || expires <= now())
-      fail("Der Link ist bereits abgelaufen.");
+      fail(uiText("Der Link ist bereits abgelaufen."));
     await connection.query(
       "SELECT id FROM mail_queue_guard WHERE id=1 FOR UPDATE",
     );
@@ -104,7 +105,7 @@ export function createMailQueue(
       )
     ).rows[0].count;
     if (Number(count) >= 1000)
-      fail("Der Mailausgang ist voll. Bitte später erneut versuchen.");
+      fail(uiText("Der Mailausgang ist voll. Bitte später erneut versuchen."));
     const row = (
       await connection.query(
         "INSERT INTO mail_queue (kind,recipient,actor_name,payload,metadata,message_id,created,updated,expires,next_attempt) VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8,$7) RETURNING *",
@@ -280,10 +281,10 @@ export function registerMailQueue(
     if (!(await identity(req))?.admin)
       return res
         .status(403)
-        .json({ error: "Nur die Administration darf den Mailausgang lesen." });
+        .json({ error: uiText("Nur die Administration darf den Mailausgang lesen.") });
     const parsed = filters.safeParse(req.query);
     if (!parsed.success)
-      return res.status(400).json({ error: "Mailfilter prüfen." });
+      return res.status(400).json({ error: uiText("Mailfilter prüfen.") });
     const input = parsed.data,
       params = [Date.now() - 7 * day],
       where = ["created >= $1"];
@@ -325,14 +326,14 @@ export function registerMailQueue(
         await c.query("SELECT id FROM account_guard WHERE id=1 FOR UPDATE");
         const actor = await identity(req, c);
         if (!actor?.admin)
-          fail("Administrationszugriff nicht mehr verfügbar.", 403);
+          fail(uiText("Administrationszugriff nicht mehr verfügbar."), 403);
         const row = (
           await c.query("SELECT * FROM mail_queue WHERE id=$1 FOR UPDATE", [id])
         ).rows[0];
-        if (!row) fail("Nachricht nicht gefunden.", 404);
+        if (!row) fail(uiText("Nachricht nicht gefunden."), 404);
         if (row.revision !== revision)
           fail(
-            "Der Versandstatus wurde inzwischen geändert. Bitte aktualisieren.",
+            uiText("Der Versandstatus wurde inzwischen geändert. Bitte aktualisieren."),
             409,
           );
         if (
@@ -341,9 +342,9 @@ export function registerMailQueue(
             Number(row.expires) <= Date.now() ||
             !row.payload)
         )
-          fail("Diese Nachricht kann nicht erneut versucht werden.");
+          fail(uiText("Diese Nachricht kann nicht erneut versucht werden."));
         if (action === "cancel" && !["queued", "failed"].includes(row.status))
-          fail("Diese Nachricht kann nicht mehr abgebrochen werden.");
+          fail(uiText("Diese Nachricht kann nicht mehr abgebrochen werden."));
         await c.query(
           "UPDATE mail_queue SET status=$1,payload=$2,next_attempt=$3,attempts=$4,error='',updated=$3,revision=revision+1 WHERE id=$5",
           [
@@ -357,7 +358,7 @@ export function registerMailQueue(
         await recordAudit(c, {
           action: `mail.${action}`,
           actor,
-          target: { id, name: "Mailausgang" },
+          target: { id, name: uiText("Mailausgang") },
           fields: [],
         });
         await c.query("COMMIT");

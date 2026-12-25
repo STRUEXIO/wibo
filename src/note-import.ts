@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { newItem, type Scene } from "./model.ts";
 import { sceneSchema } from "../shared/scene-schema.mjs";
 import { readTable, type TableOptions } from "./table-import.ts";
@@ -38,14 +39,14 @@ function tableRows(text: string): string[][] {
     else {
       if (closed)
         throw new Error(
-          "Nach einem schließenden Anführungszeichen muss ein Tabulator oder Zeilenumbruch folgen.",
+          uiText("Nach einem schließenden Anführungszeichen muss ein Tabulator oder Zeilenumbruch folgen."),
         );
       cell += char;
     }
   }
   if (quoted)
     throw new Error(
-      "Eine Tabellenzelle hat ein nicht geschlossenes Anführungszeichen.",
+      uiText("Eine Tabellenzelle hat ein nicht geschlossenes Anführungszeichen."),
     );
   rows.at(-1)!.push(cell);
   return rows;
@@ -59,10 +60,10 @@ export function planNotes(
 ): NotePlan {
   if (text.length > NOTE_TEXT_LIMIT)
     throw new Error(
-      "Maximal 50.000 Zeichen je Import. Bitte den Text aufteilen.",
+      uiText("Maximal 50.000 Zeichen je Import. Bitte den Text aufteilen."),
     );
   if (!Number.isInteger(columns) || columns < 1 || columns > 8)
-    throw new Error("Bitte 1 bis 8 Spalten wählen.");
+    throw new Error(uiText("Bitte 1 bis 8 Spalten wählen."));
   const normalized = text.replace(/\r\n?/g, "\n");
   let notes: NotePlan["notes"];
   if (mode === "table" || mode === "csv") {
@@ -96,12 +97,12 @@ export function planNotes(
     }));
   }
   if (!notes.length)
-    throw new Error("Bitte Text für mindestens eine Notiz eingeben.");
+    throw new Error(uiText("Bitte Text für mindestens eine Notiz eingeben."));
   if (notes.length > 100)
-    throw new Error("Maximal 100 Notizen je Import. Bitte den Text aufteilen.");
+    throw new Error(uiText("Maximal 100 Notizen je Import. Bitte den Text aufteilen."));
   if (notes.some((n) => n.text.length > 5000))
     throw new Error(
-      "Eine Notiz enthält mehr als 5.000 Zeichen. Bitte den Text weiter aufteilen.",
+      uiText("Eine Notiz enthält mehr als 5.000 Zeichen. Bitte den Text weiter aufteilen."),
     );
   const result = {
     notes,
@@ -110,7 +111,7 @@ export function planNotes(
   };
   if (result.rows > 100 || result.columns > 100)
     throw new Error(
-      "Der Tabellenbereich darf höchstens 100 Zeilen und 100 Spalten umfassen.",
+      uiText("Der Tabellenbereich darf höchstens 100 Zeilen und 100 Spalten umfassen."),
     );
   return result;
 }
@@ -127,7 +128,7 @@ export function noteItems(
   const plan = planNotes(text, mode, columns, options);
   if (scene.elements.length + plan.notes.length > 10000)
     throw new Error(
-      "Das Board hat nicht mehr genug Platz (maximal 10.000 Objekte einschließlich Verlauf).",
+      uiText("Das Board hat nicht mehr genug Platz (maximal 10.000 Objekte einschließlich Verlauf)."),
     );
   const width = 240,
     height = 180,
@@ -149,7 +150,7 @@ export function noteItems(
   }));
   if (!sceneSchema.safeParse({ elements: items, files: {} }).success)
     throw new Error(
-      "Die Notizen können an dieser Position nicht eingefügt werden. Bitte näher zur Boardmitte navigieren.",
+      uiText("Die Notizen können an dieser Position nicht eingefügt werden. Bitte näher zur Boardmitte navigieren."),
     );
   return items;
 }

@@ -1,17 +1,18 @@
+import { uiText } from "../shared/i18n.mjs";
 import { type Item, update } from "./model.ts";
 import { bounds, expandGroups, movable, type Box } from "./editor.ts";
 import { withFrameContents } from "./frames.ts";
 import { isConnector, renderBox } from "./geometry.ts";
 
 export const layoutActions = {
-  left: "Linksbündig ausrichten",
-  center: "Horizontal zentrieren",
-  right: "Rechtsbündig ausrichten",
-  top: "Oben ausrichten",
-  middle: "Vertikal zentrieren",
-  bottom: "Unten ausrichten",
-  horizontal: "Gleiche horizontale Abstände",
-  vertical: "Gleiche vertikale Abstände",
+  get left() { return uiText("Linksbündig ausrichten"); },
+  get center() { return uiText("Horizontal zentrieren"); },
+  get right() { return uiText("Rechtsbündig ausrichten"); },
+  get top() { return uiText("Oben ausrichten"); },
+  get middle() { return uiText("Vertikal zentrieren"); },
+  get bottom() { return uiText("Unten ausrichten"); },
+  get horizontal() { return uiText("Gleiche horizontale Abstände"); },
+  get vertical() { return uiText("Gleiche vertikale Abstände"); },
 };
 export type LayoutAction = keyof typeof layoutActions;
 type Unit = { items: Item[]; box: Box; key: string };
@@ -61,9 +62,9 @@ export function layoutUnits(scene: Item[], ids: string[]): Unit[] {
 
 function layoutIssue(units: Unit[], minimum: number) {
   if (units.length < minimum)
-    return `Bitte mindestens ${minimum} unabhängige Objekte oder Gruppen auswählen. Rahmen samt Inhalt zählen als eine Einheit.`;
+    return uiText("Bitte mindestens {0} unabhängige Objekte oder Gruppen auswählen. Rahmen samt Inhalt zählen als eine Einheit.", minimum);
   if (units.some((unit) => unit.items.some((i) => !movable(i))))
-    return "Die Auswahl enthält vollständig gesperrte Elemente. Bitte zuerst entsperren.";
+    return uiText("Die Auswahl enthält vollständig gesperrte Elemente. Bitte zuerst entsperren.");
   return undefined;
 }
 
@@ -82,7 +83,7 @@ export function layoutSelection(
   action: LayoutAction,
 ): Item[] {
   if (!Object.hasOwn(layoutActions, action))
-    throw new Error("Unbekannte Ausrichtungsaktion.");
+    throw new Error(uiText("Unbekannte Ausrichtungsaktion."));
   const units = layoutUnits(scene, ids);
   const distribute = action === "horizontal" || action === "vertical";
   const minimum = distribute ? 3 : 2;
@@ -110,7 +111,7 @@ export function layoutSelection(
     (units.length - 1);
   if (distribute && gap < -1e-7)
     throw new Error(
-      "Zwischen den äußeren Objekten ist zu wenig Platz. Ziehe sie weiter auseinander und verteile erneut.",
+      uiText("Zwischen den äußeren Objekten ist zu wenig Platz. Ziehe sie weiter auseinander und verteile erneut."),
     );
   let position = first[axis];
   const changes: Item[] = [];

@@ -1,12 +1,13 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { Item } from "./model";
 export function FrameAgendaInfo({ frame }: { frame: Item }) {
   if (!frame.frameDescription && !frame.frameMinutes) return null;
   const duration = frame.frameMinutes
-    ? `${frame.frameMinutes} Min. geplant`
-    : "Ohne Zeitvorgabe";
+    ? uiText("{0} Min. geplant", frame.frameMinutes)
+    : uiText("Ohne Zeitvorgabe");
   return frame.frameDescription ? (
     <details className="frame-agenda-info" key={frame.id}>
-      <summary>{duration} · Anleitung</summary>
+      <summary>{duration} {uiText("· Anleitung")}</summary>
       <p tabIndex={0}>{frame.frameDescription}</p>
     </details>
   ) : (

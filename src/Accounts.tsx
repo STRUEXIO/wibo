@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Plus, Pencil, UserRound, LockKeyhole } from "lucide-react";
 import { api } from "./api";
@@ -58,7 +59,7 @@ export function UserManagement({
       }
       if ((e as Error).name === "TimeoutError")
         throw new Error(
-          "Konten konnten nicht rechtzeitig geladen werden. Bitte erneut aktualisieren.",
+          uiText("Konten konnten nicht rechtzeitig geladen werden. Bitte erneut aktualisieren."),
         );
       throw e;
     }
@@ -105,48 +106,47 @@ export function UserManagement({
     <section className="management account-management">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">ZUSAMMENARBEIT ORGANISIEREN</span>
-          <h1>Benutzerverwaltung.</h1>
+          <span className="eyebrow">{uiText("ZUSAMMENARBEIT ORGANISIEREN")}</span>
+          <h1>{uiText("Benutzerverwaltung.")}</h1>
         </div>
         <button className="primary" onClick={onCreate}>
-          <Plus size={18} /> Konto anlegen
+          <Plus size={18} /> {uiText("Konto anlegen")}
         </button>
       </div>
       <p>
-        Konten verwalten, Zugriff pausieren und später wieder freigeben.
-        Teammitgliedschaften und Boardinhalte bleiben erhalten.
+        {uiText("Konten verwalten, Zugriff pausieren und später wieder freigeben. Teammitgliedschaften und Boardinhalte bleiben erhalten.")}
       </p>
       <div className="account-filters">
         <label>
-          Konten suchen
+          {uiText("Konten suchen")}
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Name oder E-Mail …"
+            placeholder={uiText("Name oder E-Mail …")}
           />
         </label>
         <label>
           Status
           <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="active">Aktive Konten</option>
-            <option value="disabled">Deaktivierte Konten</option>
-            <option value="all">Alle Konten</option>
+            <option value="active">{uiText("Aktive Konten")}</option>
+            <option value="disabled">{uiText("Deaktivierte Konten")}</option>
+            <option value="all">{uiText("Alle Konten")}</option>
           </select>
         </label>
         <label>
-          Instanzrolle
+          {uiText("Instanzrolle")}
           <select value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="all">Alle Rollen</option>
+            <option value="all">{uiText("Alle Rollen")}</option>
             <option value="admin">Administration</option>
-            <option value="member">Mitglied</option>
+            <option value="member">{uiText("Mitglied")}</option>
           </select>
         </label>
         <label>
-          Sortierung
+          {uiText("Sortierung")}
           <select value={sort} onChange={(e) => setSort(e.target.value)}>
             <option value="name">Name A–Z</option>
-            <option value="email">E-Mail A–Z</option>
+            <option value="email">{uiText("E-Mail A–Z")}</option>
           </select>
         </label>
         {(query ||
@@ -161,7 +161,7 @@ export function UserManagement({
               setSort("name");
             }}
           >
-            Filter zurücksetzen
+            {uiText("Filter zurücksetzen")}
           </button>
         )}
         <button
@@ -169,11 +169,11 @@ export function UserManagement({
           onClick={() =>
             void act(async () => {
               await refresh();
-              setNotice("Konten aktualisiert.");
+              setNotice(uiText("Konten aktualisiert."));
             })
           }
         >
-          Aktualisieren
+          {uiText("Aktualisieren")}
         </button>
       </div>
       {!editing && error && (
@@ -188,8 +188,8 @@ export function UserManagement({
       )}
       <p role="status">
         {loading
-          ? "Konten werden geladen …"
-          : `${visible.length} von ${filtered.length} Treffern · ${users.length} Konten insgesamt`}
+          ? uiText("Konten werden geladen …")
+          : uiText("{0} von {1} Treffern · {2} Konten insgesamt", visible.length, filtered.length, users.length)}
       </p>
       <div className="account-list">
         {visible.map((u) => (
@@ -204,20 +204,20 @@ export function UserManagement({
             </div>
             <div className="account-badges">
               <span className="role">
-                {u.admin ? "Administration" : "Mitglied"}
+                {u.admin ? "Administration" : uiText("Mitglied")}
               </span>
               {u.disabled && (
-                <span className="role account-disabled">Deaktiviert</span>
+                <span className="role account-disabled">{uiText("Deaktiviert")}</span>
               )}
             </div>
             <button
-              aria-label={`Konto bearbeiten: ${u.name}`}
+              aria-label={uiText("Konto bearbeiten: {0}", u.name)}
               onClick={() => {
                 setError("");
                 setEditing(u);
               }}
             >
-              <Pencil size={16} /> Bearbeiten
+              <Pencil size={16} /> {uiText("Bearbeiten")}
             </button>
           </article>
         ))}
@@ -227,16 +227,14 @@ export function UserManagement({
           className="account-more"
           onClick={() => setLimit((n) => n + 20)}
         >
-          Weitere Konten anzeigen ({filtered.length - visible.length})
+          {uiText("Weitere Konten anzeigen (")}{filtered.length - visible.length})
         </button>
       )}
       {!loading && !error && !filtered.length && (
-        <p>Keine passenden Konten. Suche oder Filter ändern.</p>
+        <p>{uiText("Keine passenden Konten. Suche oder Filter ändern.")}</p>
       )}
       <small>
-        Administration erlaubt die Kontoverwaltung, aber keinen automatischen
-        Zugriff auf fremde Teams. Anonyme Gastlinks gelten unabhängig von
-        Konten.
+        {uiText("Administration erlaubt die Kontoverwaltung, aber keinen automatischen Zugriff auf fremde Teams. Anonyme Gastlinks gelten unabhängig von Konten.")}
       </small>
       {editing && (
         <AccountEdit
@@ -264,8 +262,8 @@ export function UserManagement({
             setEditing(undefined);
             setNotice(
               result.sessionsEnded
-                ? "Konto gespeichert. Bestehende Sitzungen wurden beendet."
-                : "Konto gespeichert.",
+                ? uiText("Konto gespeichert. Bestehende Sitzungen wurden beendet.")
+                : uiText("Konto gespeichert."),
             );
             if (editing.id === currentId)
               void onSessionChange().catch((e) => {
@@ -307,7 +305,7 @@ export function AccountProfile({
       if (alive.current)
         setError(
           (e as Error).name === "TimeoutError"
-            ? "Das Laden dauert zu lange. Bitte erneut versuchen."
+            ? uiText("Das Laden dauert zu lange. Bitte erneut versuchen.")
             : (e as Error).message,
         );
     } finally {
@@ -342,8 +340,8 @@ export function AccountProfile({
   }
   return (
     <section className="account-profile">
-      <span className="eyebrow">DEIN KONTO</span>
-      <h1>Profil und Sicherheit.</h1>
+      <span className="eyebrow">{uiText("DEIN KONTO")}</span>
+      <h1>{uiText("Profil und Sicherheit.")}</h1>
       {error && (
         <p role="alert" className="error">
           {error}
@@ -356,26 +354,24 @@ export function AccountProfile({
       )}
       {!account ? (
         loading ? (
-          <p role="status">Konto wird geladen …</p>
+          <p role="status">{uiText("Konto wird geladen …")}</p>
         ) : (
-          <button onClick={() => void load()}>Konto erneut laden</button>
+          <button onClick={() => void load()}>{uiText("Konto erneut laden")}</button>
         )
       ) : (
         <div className="account-panels">
           <section className="account-card">
             <h2>
-              <UserRound size={21} /> Dein Profil
+              <UserRound size={21} /> {uiText("Dein Profil")}
             </h2>
             <p>{account.email}</p>
             <small>
-              {account.admin ? "Administration" : "Mitglied"} · Die
-              Anmelde-E-Mail verwaltet eure Administration.
+              {account.admin ? "Administration" : uiText("Mitglied")} {uiText("· Die Anmelde-E-Mail verwaltet eure Administration.")}
             </small>
             {conflict && (
               <div className="library-conflict">
                 <p>
-                  Neuladen ersetzt deinen Namensentwurf durch den aktuellen
-                  Stand.
+                  {uiText("Neuladen ersetzt deinen Namensentwurf durch den aktuellen Stand.")}
                 </p>
                 <button
                   disabled={busy}
@@ -386,7 +382,7 @@ export function AccountProfile({
                     })
                   }
                 >
-                  Aktuellen Stand laden
+                  {uiText("Aktuellen Stand laden")}
                 </button>
               </div>
             )}
@@ -401,13 +397,13 @@ export function AccountProfile({
                     revision: account.revision,
                   });
                   setAccount(saved);
-                  setNotice("Dein Name wurde gespeichert.");
+                  setNotice(uiText("Dein Name wurde gespeichert."));
                   await onChanged();
                 });
               }}
             >
               <label>
-                Anzeigename
+                {uiText("Anzeigename")}
                 <input
                   name="name"
                   defaultValue={account.name}
@@ -418,17 +414,16 @@ export function AccountProfile({
                 />
               </label>
               <button className="primary" disabled={busy || conflict}>
-                Profil speichern
+                {uiText("Profil speichern")}
               </button>
             </form>
           </section>
           <section className="account-card">
             <h2>
-              <LockKeyhole size={21} /> Passwort ändern
+              <LockKeyhole size={21} /> {uiText("Passwort ändern")}
             </h2>
             <p>
-              Nach dem Wechsel werden alle deine Sitzungen beendet, auch diese.
-              Melde dich anschließend mit dem neuen Passwort an.
+              {uiText("Nach dem Wechsel werden alle deine Sitzungen beendet, auch diese. Melde dich anschließend mit dem neuen Passwort an.")}
             </p>
             <form
               onSubmit={(e) => {
@@ -438,7 +433,7 @@ export function AccountProfile({
                 void act(async () => {
                   if (data.get("newPassword") !== data.get("confirmPassword"))
                     throw new Error(
-                      "Die neuen Passwörter stimmen nicht überein.",
+                      uiText("Die neuen Passwörter stimmen nicht überein."),
                     );
                   await api("/account/password", "POST", {
                     currentPassword: data.get("currentPassword"),
@@ -450,7 +445,7 @@ export function AccountProfile({
               }}
             >
               <label>
-                Aktuelles Passwort
+                {uiText("Aktuelles Passwort")}
                 <input
                   name="currentPassword"
                   type="password"
@@ -461,7 +456,7 @@ export function AccountProfile({
                 />
               </label>
               <label>
-                Neues Passwort
+                {uiText("Neues Passwort")}
                 <input
                   name="newPassword"
                   type="password"
@@ -473,7 +468,7 @@ export function AccountProfile({
                 />
               </label>
               <label>
-                Neues Passwort wiederholen
+                {uiText("Neues Passwort wiederholen")}
                 <input
                   name="confirmPassword"
                   type="password"
@@ -485,11 +480,10 @@ export function AccountProfile({
                 />
               </label>
               <small>
-                12 bis 128 Zeichen. Das aktuelle Passwort ist zur Bestätigung
-                erforderlich.
+                {uiText("12 bis 128 Zeichen. Das aktuelle Passwort ist zur Bestätigung erforderlich.")}
               </small>
               <button className="primary" disabled={busy}>
-                Passwort ändern und abmelden
+                {uiText("Passwort ändern und abmelden")}
               </button>
             </form>
           </section>

@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 import { z } from "zod";
 const id = z.string().min(1).max(100);
 export const votingCommand = z.discriminatedUnion("action", [
@@ -90,19 +91,19 @@ export function changeVoting(state, input, items, now, actor, name) {
   if (c.action === "start") {
     if (c.revision !== state.revision)
       fail(
-        "Die Abstimmung wurde inzwischen geändert. Bitte den aktuellen Stand prüfen.",
+        uiText("Die Abstimmung wurde inzwischen geändert. Bitte den aktuellen Stand prüfen."),
       );
     if (state.round?.status === "open")
-      fail("Bitte zuerst die laufende Abstimmung beenden.");
+      fail(uiText("Bitte zuerst die laufende Abstimmung beenden."));
     if (state.round?.id === c.id || state.history.some((r) => r.id === c.id))
-      fail("Diese Runde wurde bereits angelegt.");
+      fail(uiText("Diese Runde wurde bereits angelegt."));
     if (c.perObject > c.budget || new Set(c.targets).size !== c.targets.length)
-      fail("Stimmenlimit oder Objektauswahl prüfen.", 422);
+      fail(uiText("Stimmenlimit oder Objektauswahl prüfen."), 422);
     const targets = c.targets.map((targetId) => {
       const item = items.find((i) => i.id === targetId && !i.isDeleted);
       if (!item)
         fail(
-          "Ein ausgewähltes Objekt ist noch nicht gespeichert oder wurde entfernt.",
+          uiText("Ein ausgewähltes Objekt ist noch nicht gespeichert oder wurde entfernt."),
         );
       return {
         id: item.id,
@@ -130,7 +131,7 @@ export function changeVoting(state, input, items, now, actor, name) {
   }
   const r = state.round;
   if (!r || r.id !== c.roundId)
-    fail("Diese Abstimmungsrunde ist nicht mehr aktuell.");
+    fail(uiText("Diese Abstimmungsrunde ist nicht mehr aktuell."));
   if (c.action === "close") {
     if (r.status === "closed") return state;
     return {
@@ -139,7 +140,7 @@ export function changeVoting(state, input, items, now, actor, name) {
       round: { ...r, status: "closed", closedAt: now },
     };
   }
-  if (r.status !== "open") fail("Die Abstimmung ist bereits beendet.");
+  if (r.status !== "open") fail(uiText("Die Abstimmung ist bereits beendet."));
   const allocations = [...c.allocations].sort((a, b) =>
     a.objectId.localeCompare(b.objectId),
   );
@@ -151,7 +152,7 @@ export function changeVoting(state, input, items, now, actor, name) {
     ) ||
     allocations.reduce((s, a) => s + a.count, 0) > r.budget
   )
-    fail("Stimmenbudget, Objektlimit oder Auswahl ungültig.", 422);
+    fail(uiText("Stimmenbudget, Objektlimit oder Auswahl ungültig."), 422);
   const previous = r.ballots.find((b) => b.actor === actor);
   const version = previous?.version || 0;
   if (c.version !== version) {
@@ -166,11 +167,11 @@ export function changeVoting(state, input, items, now, actor, name) {
     )
       return state;
     fail(
-      "Deine Punkte wurden in einer anderen Ansicht geändert. Bitte den aktuellen Stand prüfen.",
+      uiText("Deine Punkte wurden in einer anderen Ansicht geändert. Bitte den aktuellen Stand prüfen."),
     );
   }
   if (!previous && r.ballots.length >= 500)
-    fail("Maximal 500 Teilnehmer pro Abstimmung.", 422);
+    fail(uiText("Maximal 500 Teilnehmer pro Abstimmung."), 422);
   const ballot = { actor, version: version + 1, allocations };
   return {
     ...state,

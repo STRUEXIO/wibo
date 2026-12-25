@@ -1,3 +1,5 @@
+import { useLanguage } from "./language";
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { Drawing } from "./Drawing";
@@ -9,14 +11,14 @@ import { TemplateEdit } from "./TemplateEdit";
 import { TemplateVersions } from "./TemplateVersions";
 
 const categoryNames: Record<string, string> = {
-  workshop: "Workshop & Moderation",
-  present: "Präsentieren",
-  ideas: "Ideen & Kreativität",
-  strategy: "Strategie & Analyse",
-  projects: "Projekte & Planung",
-  education: "Bildung & MINT",
-  team: "Team & Organisation",
-  custom: "Eigene Teamvorlagen",
+  get workshop() { return uiText("Workshop & Moderation"); },
+  get present() { return uiText("Präsentieren"); },
+  get ideas() { return uiText("Ideen & Kreativität"); },
+  get strategy() { return uiText("Strategie & Analyse"); },
+  get projects() { return uiText("Projekte & Planung"); },
+  get education() { return uiText("Bildung & MINT"); },
+  get team() { return uiText("Team & Organisation"); },
+  get custom() { return uiText("Eigene Teamvorlagen"); },
 };
 const categoryOrder = Object.keys(categoryNames);
 const categoryOf = (t: TemplateInfo) =>
@@ -26,25 +28,32 @@ const categoryOf = (t: TemplateInfo) =>
       ? "workshop"
       : "custom";
 
-/** Built-in scenes for the card thumbnails, loaded once on demand. */
-let builtinScenes: Promise<Map<string, Scene>> | undefined;
-const loadBuiltinScenes = () =>
-  (builtinScenes ??= import("../shared/templates.mjs").then(
-    (m) => new Map(m.builtinTemplates.map((t) => [t.id, t.scene])),
-  ));
+// Do not reuse a thumbnail that was generated in a different language.
+const builtinScenes = new Map<string, Map<string, Scene>>();
+async function loadBuiltinScenes(language: string) {
+  const m = await import("../shared/templates.mjs");
+  if (language !== document.documentElement.lang) return new Map<string, Scene>();
+  let scenes = builtinScenes.get(language);
+  if (!scenes) {
+    scenes = new Map(m.createBuiltinTemplates().map(t => [t.id, t.scene]));
+    builtinScenes.set(language, scenes);
+  }
+  return scenes;
+}
 function CardArt({ template }: { template: TemplateInfo }) {
+  const { language } = useLanguage();
   const [scene, setScene] = useState<Scene>();
   useEffect(() => {
     if (!template.builtin) return;
     let alive = true;
-    void loadBuiltinScenes().then(
+    void loadBuiltinScenes(language).then(
       (map) => alive && setScene(map.get(template.id)),
       () => {},
     );
     return () => {
       alive = false;
     };
-  }, [template.id, template.builtin]);
+  }, [template.id, template.builtin, language]);
   if (scene)
     return (
       <div className="template-art thumb" aria-hidden="true">
@@ -79,7 +88,7 @@ function Preview({
       viewBox={`${box.x - 30} ${box.y - 30} ${box.width + 60} ${box.height + 60}`}
       preserveAspectRatio={thumbnail ? "xMidYMin meet" : undefined}
       role={thumbnail ? undefined : "img"}
-      aria-label={thumbnail ? undefined : "Vorschau der Vorlage"}
+      aria-label={thumbnail ? undefined : uiText("Vorschau der Vorlage")}
     >
       <defs>
         <marker
@@ -139,6 +148,7 @@ export function Templates({
     listEpoch = useRef(0),
     pending = useRef(false),
     detail = useRef<HTMLDivElement>(null);
+  const { language } = useLanguage();
   const base = `/teams/${encodeURIComponent(teamId)}/templates`;
   async function reload(quiet = false) {
     const ticket = ++listEpoch.current;
@@ -183,7 +193,7 @@ export function Templates({
       clearInterval(poll);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [teamId]);
+  }, [teamId, language]);
   useEffect(() => {
     if (!selectedId) {
       setSelected(undefined);
@@ -208,7 +218,7 @@ export function Templates({
     return () => {
       ignore = true;
     };
-  }, [selectedId, teamId, detailAttempt]);
+  }, [selectedId, teamId, detailAttempt, language]);
   useEffect(() => {
     if (selected) {
       detail.current?.focus({ preventScroll: true });
@@ -263,12 +273,12 @@ export function Templates({
     >
       <CardArt template={t} />
       <small>
-        {t.builtin ? categoryNames[categoryOf(t)] : "Eigene Teamvorlage"}
+        {t.builtin ? categoryNames[categoryOf(t)] : uiText("Eigene Teamvorlage")}
       </small>
       <h3>{t.title}</h3>
-      <p>{t.description || "Ein gespeicherter Ablauf aus eurem Team."}</p>
+      <p>{t.description || uiText("Ein gespeicherter Ablauf aus eurem Team.")}</p>
       <small>
-        {t.objectCount} Objekte · {t.imageCount} Dateien
+        {t.objectCount} {uiText("Objekte ·")} {t.imageCount} {uiText("Dateien")}
       </small>
     </button>
   );
@@ -276,8 +286,8 @@ export function Templates({
     <section className="templates-page">
       <div className="section-heading">
         <div>
-          <span className="eyebrow">GUTE ABLÄUFE WIEDERVERWENDEN</span>
-          <h1>Vorlagen für euer Team.</h1>
+          <span className="eyebrow">{uiText("GUTE ABLÄUFE WIEDERVERWENDEN")}</span>
+          <h1>{uiText("Vorlagen für euer Team.")}</h1>
         </div>
         {canEdit && (
           <button
@@ -288,13 +298,12 @@ export function Templates({
               setError("");
             }}
           >
-            Eigene Vorlage speichern
+            {uiText("Eigene Vorlage speichern")}
           </button>
         )}
       </div>
       <p>
-        Mit einem vorbereiteten Board starten oder euren bewährten Ablauf als
-        Teamvorlage sichern.
+        {uiText("Mit einem vorbereiteten Board starten oder euren bewährten Ablauf als Teamvorlage sichern.")}
       </p>
       {error && (
         <p className="error" role="alert">
@@ -310,7 +319,7 @@ export function Templates({
             setSelectedId("");
           }}
         >
-          Verfügbare Vorlagen
+          {uiText("Verfügbare Vorlagen")}
         </button>
         <button
           aria-pressed={archive}
@@ -320,13 +329,13 @@ export function Templates({
             setSelectedId("");
           }}
         >
-          Archiv
+          {uiText("Archiv")}
         </button>
         <label className="search">
           <input
             type="search"
-            aria-label="Vorlagen durchsuchen"
-            placeholder="Vorlagen durchsuchen …"
+            aria-label={uiText("Vorlagen durchsuchen")}
+            placeholder={uiText("Vorlagen durchsuchen …")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -338,10 +347,10 @@ export function Templates({
             void reload().catch(() => {});
           }}
         >
-          Aktualisieren
+          {uiText("Aktualisieren")}
         </button>
       </div>
-      <div className="template-categories" role="group" aria-label="Bereiche">
+      <div className="template-categories" role="group" aria-label={uiText("Bereiche")}>
         {["all", ...categoryOrder]
           .filter((key) => key === "all" || present.has(key))
           .map((key) => (
@@ -351,12 +360,12 @@ export function Templates({
               disabled={busy}
               onClick={() => setCategory(key)}
             >
-              {key === "all" ? "Alle Bereiche" : categoryNames[key]}
+              {key === "all" ? uiText("Alle Bereiche") : categoryNames[key]}
             </button>
           ))}
       </div>
       <div className="template-layout">
-        <div className="template-grid" aria-label="Vorlagenbibliothek">
+        <div className="template-grid" aria-label={uiText("Vorlagenbibliothek")}>
           {groups.map((g) =>
             groups.length > 1 ? (
               <section
@@ -372,13 +381,13 @@ export function Templates({
             ),
           )}
           {loading ? (
-            <p role="status">Vorlagen werden geladen …</p>
+            <p role="status">{uiText("Vorlagen werden geladen …")}</p>
           ) : (
             !listed.length && (
               <p>
                 {archive
-                  ? "Keine archivierten Vorlagen gefunden."
-                  : "Keine passenden Vorlagen gefunden."}
+                  ? uiText("Keine archivierten Vorlagen gefunden.")
+                  : uiText("Keine passenden Vorlagen gefunden.")}
               </p>
             )
           )}
@@ -388,20 +397,20 @@ export function Templates({
             ref={detail}
             tabIndex={-1}
             className="template-detail"
-            aria-label="Vorlagendetails"
+            aria-label={uiText("Vorlagendetails")}
           >
             {!selected ? (
               <p role="status">
                 {error
-                  ? "Vorschau nicht verfügbar. Wähle die Vorlage erneut, um sie neu zu laden."
-                  : "Vorschau wird geladen …"}
+                  ? uiText("Vorschau nicht verfügbar. Wähle die Vorlage erneut, um sie neu zu laden.")
+                  : uiText("Vorschau wird geladen …")}
               </p>
             ) : (
               <>
                 <div className="section-heading">
                   <h2>{selected.title}</h2>
                   <button
-                    aria-label="Vorlagendetails schließen"
+                    aria-label={uiText("Vorlagendetails schließen")}
                     disabled={busy}
                     onClick={() => setSelectedId("")}
                   >
@@ -410,12 +419,12 @@ export function Templates({
                 </div>
                 {versionPreview && (
                   <p className="template-preview-note" role="status">
-                    Vorschau von Version {versionPreview.version} ·{" "}
+                    {uiText("Vorschau von Version")} {versionPreview.version} ·{" "}
                     <button
                       className="link-button"
                       onClick={() => setVersionPreview(undefined)}
                     >
-                      Aktuelle Version zeigen
+                      {uiText("Aktuelle Version zeigen")}
                     </button>
                   </p>
                 )}
@@ -425,11 +434,10 @@ export function Templates({
                 />
                 <p>{selected.description}</p>
                 <small>
-                  {selected.objectCount} Objekte · {selected.imageCount} Dateien
-                  ·{" "}
+                  {selected.objectCount} {uiText("Objekte ·")} {selected.imageCount} {uiText("Dateien ·")}{" "}
                   {selected.archived
-                    ? "Archiviert"
-                    : "Bereit für ein neues Board"}
+                    ? uiText("Archiviert")
+                    : uiText("Bereit für ein neues Board")}
                 </small>
                 {canEdit && !selected.archived && (
                   <form
@@ -446,7 +454,7 @@ export function Templates({
                     }}
                   >
                     <label>
-                      Neuer Board-Titel
+                      {uiText("Neuer Board-Titel")}
                       <input
                         value={boardTitle}
                         required
@@ -460,15 +468,14 @@ export function Templates({
                       disabled={busy || !boardTitle.trim()}
                     >
                       {busy
-                        ? "Board wird angelegt …"
-                        : "Board aus Vorlage erstellen"}
+                        ? uiText("Board wird angelegt …")
+                        : uiText("Board aus Vorlage erstellen")}
                     </button>
                   </form>
                 )}
                 {!canEdit && (
                   <p>
-                    Du kannst Vorlagen ansehen. Bearbeiter und Besitzer können
-                    daraus Boards erstellen.
+                    {uiText("Du kannst Vorlagen ansehen. Bearbeiter und Besitzer können daraus Boards erstellen.")}
                   </p>
                 )}
                 {!selected.builtin && (
@@ -494,7 +501,7 @@ export function Templates({
                 )}
                 {canEdit && !selected.builtin && (
                   <button disabled={busy} onClick={() => setEditing(selected)}>
-                    Name und Beschreibung bearbeiten
+                    {uiText("Name und Beschreibung bearbeiten")}
                   </button>
                 )}
                 {canEdit && !selected.builtin && (
@@ -516,13 +523,12 @@ export function Templates({
                     }
                   >
                     {selected.archived
-                      ? "Vorlage wiederherstellen"
-                      : "Vorlage archivieren"}
+                      ? uiText("Vorlage wiederherstellen")
+                      : uiText("Vorlage archivieren")}
                   </button>
                 )}
                 <small>
-                  Jedes neue Board erhält eigene Objekte und Bilddateien aus der
-                  aktuellen Version. Die Vorlage bleibt unverändert.
+                  {uiText("Jedes neue Board erhält eigene Objekte und Bilddateien aus der aktuellen Version. Die Vorlage bleibt unverändert.")}
                 </small>
               </>
             )}
@@ -591,13 +597,12 @@ export function Templates({
               });
             }}
           >
-            <h2 id="save-template-title">Eigene Vorlage speichern</h2>
+            <h2 id="save-template-title">{uiText("Eigene Vorlage speichern")}</h2>
             <p>
-              Der gespeicherte Boardstand wird für alle Mitglieder dieses Teams
-              als eigenständige Vorlage verfügbar.
+              {uiText("Der gespeicherte Boardstand wird für alle Mitglieder dieses Teams als eigenständige Vorlage verfügbar.")}
             </p>
             <label>
-              Quellboard
+              {uiText("Quellboard")}
               <select name="boardId" required disabled={busy}>
                 {boards.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -607,7 +612,7 @@ export function Templates({
               </select>
             </label>
             <label>
-              Vorlagenname
+              {uiText("Vorlagenname")}
               <input
                 name="title"
                 autoFocus
@@ -617,7 +622,7 @@ export function Templates({
               />
             </label>
             <label>
-              Beschreibung
+              {uiText("Beschreibung")}
               <textarea
                 name="description"
                 maxLength={500}
@@ -626,9 +631,7 @@ export function Templates({
               />
             </label>
             <small>
-              Enthalten: sichtbare Objekte, Gruppen, Sperren und verwendete
-              Bilder/PDF-Seiten sowie Audio und Video. Kommentare, Abstimmungen,
-              Timer, Gäste und übrige Dateianhänge werden nicht übernommen.
+              {uiText("Enthalten: sichtbare Objekte, Gruppen, Sperren und verwendete Bilder/PDF-Seiten sowie Audio und Video. Kommentare, Abstimmungen, Timer, Gäste und übrige Dateianhänge werden nicht übernommen.")}
             </small>
             {error && (
               <p role="alert" className="error">
@@ -644,10 +647,10 @@ export function Templates({
                   setError("");
                 }}
               >
-                Abbrechen
+                {uiText("Abbrechen")}
               </button>
               <button className="primary" disabled={busy}>
-                {busy ? "Wird gespeichert …" : "Vorlage speichern"}
+                {busy ? uiText("Wird gespeichert …") : uiText("Vorlage speichern")}
               </button>
             </div>
           </form>

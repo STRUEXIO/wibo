@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { z } from "zod";
 import { sceneSchema } from "../shared/scene-schema.mjs";
 import { type Item, type Scene } from "./model.ts";
@@ -28,13 +29,13 @@ export function parseClipboard(text: string): BoardClipboard {
     new TextEncoder().encode(text).length > MAX_BYTES
   )
     throw new Error(
-      "Die Auswahl ist zu groß für die Zwischenablage (maximal 2 MB).",
+      uiText("Die Auswahl ist zu groß für die Zwischenablage (maximal 2 MB)."),
     );
   let result: BoardClipboard;
   try {
     result = envelope.parse(JSON.parse(text));
   } catch {
-    throw new Error("Die Zwischenablage enthält keine gültige WiBo-Auswahl.");
+    throw new Error(uiText("Die Zwischenablage enthält keine gültige WiBo-Auswahl."));
   }
   const items = result.scene.elements;
   if (
@@ -44,10 +45,10 @@ export function parseClipboard(text: string): BoardClipboard {
     new Set(items.map((i) => i.id)).size !== items.length
   )
     throw new Error(
-      "Bitte eine Auswahl mit 1 bis 500 eindeutigen Objekten kopieren.",
+      uiText("Bitte eine Auswahl mit 1 bis 500 eindeutigen Objekten kopieren."),
     );
   if (new Set(items.filter((i) => i.assetId).map((i) => i.assetId)).size > 20)
-    throw new Error("Maximal 20 unterschiedliche Dateien je Kopiervorgang.");
+    throw new Error(uiText("Maximal 20 unterschiedliche Dateien je Kopiervorgang."));
   return result;
 }
 
@@ -66,7 +67,7 @@ export function copyObjects(
   const items = scene.filter((i) => !i.isDeleted && includedIds.has(i.id));
   if (items.some((i) => !editable(i)))
     throw new Error(
-      "Gesperrte Elemente können nicht kopiert oder ausgeschnitten werden.",
+      uiText("Gesperrte Elemente können nicht kopiert oder ausgeschnitten werden."),
     );
   const snapshot = duplicate(items, scene).map((i) => ({
     ...i,
@@ -92,7 +93,7 @@ export function pasteObjects(
 ): Item[] {
   if (scene.elements.length + payload.scene.elements.length > 10000)
     throw new Error(
-      "Das Board hat nicht mehr genug Platz für diese Auswahl (maximal 10.000 Objekte einschließlich Verlauf).",
+      uiText("Das Board hat nicht mehr genug Platz für diese Auswahl (maximal 10.000 Objekte einschließlich Verlauf)."),
     );
   const copies = duplicate(payload.scene.elements, payload.scene.elements);
   const box = bounds(copies.map((i) => renderBox(i, copies)));
@@ -118,7 +119,7 @@ export function pasteObjects(
   // Reject coordinates/geometry outside the same contract used by the server.
   if (!sceneSchema.safeParse({ elements: result, files: {} }).success)
     throw new Error(
-      "Die Auswahl kann an dieser Position nicht eingefügt werden.",
+      uiText("Die Auswahl kann an dieser Position nicht eingefügt werden."),
     );
   return result;
 }

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { CommentThread } from "../shared/comments.mjs";
 import type { Item } from "./model.ts";
 import { normalizeSearch } from "./navigation.ts";
@@ -36,9 +37,9 @@ export function findComments(
       const object = thread.objectId ? objects.get(thread.objectId) : undefined;
       const targetLabel = thread.objectId
         ? object
-          ? object.text || "Objekt"
-          : "Objekt entfernt"
-        : "Gesamtes Board";
+          ? object.text || uiText("Objekt")
+          : uiText("Objekt entfernt")
+        : uiText("Gesamtes Board");
       const messages = thread.messages.map((message) => ({
         message,
         text: normalizeSearch(`${message.author}\n${message.body}`),
@@ -65,7 +66,7 @@ export function findComments(
             words.length > 0 && words.some((word) => target.includes(word)),
           preview: preview
             ? commentExcerpt(preview.body, words)
-            : "Keine Beiträge",
+            : uiText("Keine Beiträge"),
           previewAuthor: preview?.author ?? "",
           previewReply: !!preview && preview.id !== thread.messages[0]?.id,
         },

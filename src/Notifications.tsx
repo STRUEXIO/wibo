@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { Bell, Check, Settings } from "lucide-react";
@@ -69,8 +70,8 @@ export function NotificationButton() {
     >
       <button
         className="icon notification-bell"
-        title="Benachrichtigungen"
-        aria-label={`Benachrichtigungen${unread.length ? " – neue Hinweise" : ""}`}
+        title={uiText("Benachrichtigungen")}
+        aria-label={uiText("Benachrichtigungen{0}", unread.length ? uiText(" – neue Hinweise") : "")}
         onClick={() => {
           setOpen(true);
           void action(refresh);
@@ -83,13 +84,13 @@ export function NotificationButton() {
         createPortal(
           <div className="notification-dialog">
             <Dialog
-              title="Benachrichtigungen"
+              title={uiText("Benachrichtigungen")}
               busy={busy}
               onClose={() => setOpen(false)}
             >
               <div className="notification-actions">
                 <button disabled={busy} onClick={() => void action(refresh)}>
-                  Aktualisieren
+                  {uiText("Aktualisieren")}
                 </button>
                 <button
                   disabled={busy || !unread.length}
@@ -102,13 +103,13 @@ export function NotificationButton() {
                     )
                   }
                 >
-                  <Check size={17} /> Alle angezeigten lesen
+                  <Check size={17} /> {uiText("Alle angezeigten lesen")}
                 </button>
                 <button
                   aria-expanded={settings}
                   onClick={() => setSettings(!settings)}
                 >
-                  <Settings size={17} /> Einstellungen
+                  <Settings size={17} /> {uiText("Einstellungen")}
                 </button>
               </div>
               {error && (
@@ -118,12 +119,12 @@ export function NotificationButton() {
               )}
               {settings && data && (
                 <fieldset className="notification-preferences">
-                  <legend>Meine Benachrichtigungen</legend>
+                  <legend>{uiText("Meine Benachrichtigungen")}</legend>
                   {(
                     [
-                      ["mentions", "Erwähnungen"],
-                      ["replies", "Antworten in gefolgten Diskussionen"],
-                      ["email", "Zusätzlich per E-Mail (SMTP erforderlich)"],
+                      ["mentions", uiText("Erwähnungen")],
+                      ["replies", uiText("Antworten in gefolgten Diskussionen")],
+                      ["email", uiText("Zusätzlich per E-Mail (SMTP erforderlich)")],
                     ] as const
                   ).map(([key, label]) => (
                     <label key={key} className="check-label">
@@ -144,18 +145,14 @@ export function NotificationButton() {
                     </label>
                   ))}
                   <small>
-                    Eigene Beiträge folgen automatisch der Diskussion. „Nicht
-                    mehr folgen“ beendet das Abo. Mails enthalten einen Link,
-                    keinen Kommentartext; bereits gelesene Hinweise werden nicht
-                    mehr versendet.
+                    {uiText("Eigene Beiträge folgen automatisch der Diskussion. „Nicht mehr folgen“ beendet das Abo. Mails enthalten einen Link, keinen Kommentartext; bereits gelesene Hinweise werden nicht mehr versendet.")}
                   </small>
                 </fieldset>
               )}
-              {!data && !error && <p role="status">Wird geladen …</p>}
+              {!data && !error && <p role="status">{uiText("Wird geladen …")}</p>}
               {data && !data.items.length && (
                 <p>
-                  Du bist auf dem aktuellen Stand. Neue Erwähnungen und
-                  Antworten erscheinen hier.
+                  {uiText("Du bist auf dem aktuellen Stand. Neue Erwähnungen und Antworten erscheinen hier.")}
                 </p>
               )}
               <ol className="notification-list">
@@ -163,10 +160,10 @@ export function NotificationButton() {
                   <li key={n.id} className={n.read ? "" : "unread"}>
                     <div>
                       <strong>
-                        {n.kind === "mention" ? "Erwähnung" : "Neue Antwort"}
+                        {n.kind === "mention" ? uiText("Erwähnung") : uiText("Neue Antwort")}
                       </strong>
                       <time>
-                        {new Date(n.created).toLocaleString("de-DE", {
+                        {new Date(n.created).toLocaleString(uiLocale(), {
                           dateStyle: "short",
                           timeStyle: "short",
                         })}
@@ -192,7 +189,7 @@ export function NotificationButton() {
                           });
                         }}
                       >
-                        Diskussion öffnen
+                        {uiText("Diskussion öffnen")}
                       </a>
                       <button
                         disabled={busy}
@@ -205,15 +202,14 @@ export function NotificationButton() {
                           )
                         }
                       >
-                        {n.read ? "Ungelesen markieren" : "Gelesen markieren"}
+                        {n.read ? uiText("Ungelesen markieren") : uiText("Gelesen markieren")}
                       </button>
                     </div>
                   </li>
                 ))}
               </ol>
               <small>
-                Die letzten 100 Hinweise aus 90 Tagen. Aktualisierung alle 30
-                Sekunden, solange der Tab sichtbar ist.
+                {uiText("Die letzten 100 Hinweise aus 90 Tagen. Aktualisierung alle 30 Sekunden, solange der Tab sichtbar ist.")}
               </small>
             </Dialog>
           </div>,

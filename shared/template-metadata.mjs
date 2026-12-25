@@ -1,3 +1,4 @@
+import { uiText } from "./i18n.mjs";
 import { z } from "zod";
 export const templateMetadataInput = z
   .object({
@@ -21,11 +22,11 @@ export function changeTemplateMetadata(previous, input) {
     throw Object.assign(new Error(message), { status });
   };
   if (previous.builtin)
-    fail("Mitgelieferte Vorlagen können nicht geändert werden.", 422);
+    fail(uiText("Mitgelieferte Vorlagen können nicht geändert werden."), 422);
   const revision = previous.revision ?? 0;
   if (patch.revision !== undefined && patch.revision !== revision)
     fail(
-      "Diese Vorlage wurde inzwischen geändert. Bitte den aktuellen Stand laden und erneut prüfen.",
+      uiText("Diese Vorlage wurde inzwischen geändert. Bitte den aktuellen Stand laden und erneut prüfen."),
       409,
     );
   const changes =
@@ -35,6 +36,6 @@ export function changeTemplateMetadata(previous, input) {
   if (Object.entries(changes).every(([key, value]) => previous[key] === value))
     return previous;
   if (revision >= 2147483647)
-    fail("Das Änderungslimit dieser Vorlage ist erreicht.", 422);
+    fail(uiText("Das Änderungslimit dieser Vorlage ist erreicht."), 422);
   return { ...previous, ...changes, revision: revision + 1 };
 }

@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Dialog } from "./Dialog";
 import type { Item } from "./model";
@@ -51,7 +52,7 @@ export default function TextFormatDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Text gestalten" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Text gestalten")} busy={false} onClose={onClose}>
         <form
           className="text-format-form"
           onSubmit={(e) => {
@@ -66,20 +67,19 @@ export default function TextFormatDialog({
         >
           <p>
             {items.length === 1
-              ? "Ein Textelement ausgewählt."
-              : `${items.length} Textelemente ausgewählt.`}{" "}
-            Nur hier geänderte Eigenschaften werden übernommen. Gemischte Werte
-            bleiben sonst erhalten.
+              ? uiText("Ein Textelement ausgewählt.")
+              : uiText("{0} Textelemente ausgewählt.", items.length)}{" "}
+            {uiText("Nur hier geänderte Eigenschaften werden übernommen. Gemischte Werte bleiben sonst erhalten.")}
           </p>
           <div className="text-format-fields">
             <label>
-              Schriftgröße
+              {uiText("Schriftgröße")}
               <input
                 type="number"
                 min={8}
                 max={96}
                 step={1}
-                placeholder="Gemischt"
+                placeholder={uiText("Gemischt")}
                 value={
                   Number.isNaN(values.fontSize) ? "" : (values.fontSize ?? "")
                 }
@@ -87,7 +87,7 @@ export default function TextFormatDialog({
               />
             </label>
             <label>
-              Schriftstärke
+              {uiText("Schriftstärke")}
               <select
                 value={values.fontWeight ?? ""}
                 onChange={(e) =>
@@ -95,14 +95,14 @@ export default function TextFormatDialog({
                 }
               >
                 <option value="" disabled>
-                  Gemischt
+                  {uiText("Gemischt")}
                 </option>
                 <option value="400">Normal</option>
-                <option value="700">Fett</option>
+                <option value="700">{uiText("Fett")}</option>
               </select>
             </label>
             <label>
-              Schriftstil
+              {uiText("Schriftstil")}
               <select
                 value={values.fontStyle ?? ""}
                 onChange={(e) =>
@@ -112,21 +112,21 @@ export default function TextFormatDialog({
                 }
               >
                 <option value="" disabled>
-                  Gemischt
+                  {uiText("Gemischt")}
                 </option>
                 <option value="normal">Normal</option>
-                <option value="italic">Kursiv</option>
+                <option value="italic">{uiText("Kursiv")}</option>
               </select>
             </label>
             <label>
-              Textfarbe
+              {uiText("Textfarbe")}
               <input
                 type="color"
                 value={values.textColor ?? first.textColor}
                 onChange={(e) => change({ textColor: e.target.value })}
               />
               {values.textColor === undefined && (
-                <small>Gemischt · unverändert</small>
+                <small>{uiText("Gemischt · unverändert")}</small>
               )}
             </label>
             <label>
@@ -140,15 +140,15 @@ export default function TextFormatDialog({
                 }
               >
                 <option value="" disabled>
-                  Gemischt
+                  {uiText("Gemischt")}
                 </option>
-                <option value="left">Linksbündig</option>
-                <option value="center">Zentriert</option>
-                <option value="right">Rechtsbündig</option>
+                <option value="left">{uiText("Linksbündig")}</option>
+                <option value="center">{uiText("Zentriert")}</option>
+                <option value="right">{uiText("Rechtsbündig")}</option>
               </select>
             </label>
             <label>
-              Vertikal
+              {uiText("Vertikal")}
               <select
                 value={values.verticalAlign ?? ""}
                 onChange={(e) =>
@@ -159,48 +159,47 @@ export default function TextFormatDialog({
                 }
               >
                 <option value="" disabled>
-                  Gemischt
+                  {uiText("Gemischt")}
                 </option>
-                <option value="top">Oben</option>
-                <option value="middle">Mittig</option>
-                <option value="bottom">Unten</option>
+                <option value="top">{uiText("Oben")}</option>
+                <option value="middle">{uiText("Mittig")}</option>
+                <option value="bottom">{uiText("Unten")}</option>
               </select>
             </label>
           </div>
           <div
             className="text-format-colors"
             role="group"
-            aria-label="Textfarbe wählen"
+            aria-label={uiText("Textfarbe wählen")}
           >
             {[
-              ["Dunkelgrün", "#283e32"],
-              ["Schwarz", "#111111"],
-              ["Weiß", "#ffffff"],
-              ["Violett", "#734ba1"],
-              ["Blau", "#2459a6"],
-              ["Rot", "#b23a38"],
+              [uiText("Dunkelgrün"), "#283e32"],
+              [uiText("Schwarz"), "#111111"],
+              [uiText("Weiß"), "#ffffff"],
+              [uiText("Violett"), "#734ba1"],
+              [uiText("Blau"), "#2459a6"],
+              [uiText("Rot"), "#b23a38"],
             ].map(([name, color]) => (
               <button
                 key={color}
                 type="button"
-                aria-label={`Textfarbe ${name}`}
+                aria-label={uiText("Textfarbe {0}", name)}
                 aria-pressed={values.textColor === color}
                 style={{ background: color }}
                 onClick={() => change({ textColor: color })}
               />
             ))}
             <input
-              aria-label="Textfarbe als Hexwert"
-              placeholder="Gemischt"
+              aria-label={uiText("Textfarbe als Hexwert")}
+              placeholder={uiText("Gemischt")}
               value={values.textColor ?? ""}
               maxLength={7}
               onChange={(e) => change({ textColor: e.target.value })}
             />
           </div>
-          <section aria-label="Textvorschau">
+          <section aria-label={uiText("Textvorschau")}>
             <small>
-              Vorschau anhand des ersten Elements · Textfelder behalten ihre
-              Größe
+              {uiText("Vorschau anhand des ersten Elements · Textfelder behalten ihre Größe")}
             </small>
             <div
               className="text-format-preview"
@@ -211,7 +210,7 @@ export default function TextFormatDialog({
             >
               <div className="note-text-wrap">
                 <div className="note-text" style={textCss(preview)}>
-                  {items[0].text || "Deine nächste gute Idee"}
+                  {items[0].text || uiText("Deine nächste gute Idee")}
                 </div>
               </div>
             </div>
@@ -229,17 +228,17 @@ export default function TextFormatDialog({
                 setError("");
               }}
             >
-              Standardgestaltung
+              {uiText("Standardgestaltung")}
             </button>
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               className="primary"
               type="submit"
               disabled={!!invalid || !Object.keys(patch).length}
             >
-              Übernehmen
+              {uiText("Übernehmen")}
             </button>
           </div>
         </form>

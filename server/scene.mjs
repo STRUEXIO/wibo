@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { sceneSchema } from "../shared/scene-schema.mjs";
 import { textStyleDefaults } from "../shared/text-style.mjs";
 import { connectionStyleDefaults } from "../shared/connection-style.mjs";
@@ -22,7 +23,7 @@ export function mergeScene(current, incoming) {
     ) {
       if (old && !allowedChange(old, e)) {
         const error = new Error(
-          "Ein Element wurde zwischenzeitlich gesperrt. Seine unbestätigte Änderung wurde zurückgesetzt; andere Änderungen bleiben erhalten.",
+          uiText("Ein Element wurde zwischenzeitlich gesperrt. Seine unbestätigte Änderung wurde zurückgesetzt; andere Änderungen bleiben erhalten."),
         );
         error.status = 409;
         error.conflictId = e.id;

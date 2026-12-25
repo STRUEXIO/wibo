@@ -2,7 +2,7 @@
 
 [Handbook / Handbuch](README.md) · [Deutsch](workshop.de.md)
 
-![brainstorm](../assets/brainstorm.png)
+![brainstorm](../images/en/brainstorm.png)
 
 ## 1. Prepare three frames
 
@@ -10,11 +10,11 @@ Create a board in your team and call it Sprint review. Draw three frames for Kee
 
 ## 2. Invite and collect
 
-Use Einladen to invite editors. Give observers a view-only link. Test the link in a private window. Start a five-minute timer and ask everyone to add one sticky note per idea. If a person cannot edit, check team role, board overrides, guest permissions and object locks.
+Use **Invite** to invite editors. Give observers a view-only link. Test the link in a private window. Start a five-minute timer and ask everyone to add one sticky note per idea. If a person cannot edit, check team role, board overrides, guest permissions and object locks.
 
 ## 3. Discuss and vote
 
-Group related notes, then open Abstimmen. Explain the decision and the available votes before starting. Close the round and move the winning items into the last frame. Use reactions for quick feedback and the raised-hands queue to call on people in order.
+Group related notes, then open **Dot voting**. Explain the decision and the available votes before starting. Close the round and move the winning items into the last frame. Use reactions for quick feedback and the raised-hands queue to call on people in order.
 
 ## 4. Present and follow up
 

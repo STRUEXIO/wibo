@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import {
   PDFDocument,
   degrees,
@@ -109,7 +110,7 @@ export function pdfPlacement(
     !["auto", "portrait", "landscape"].includes(orientation)
   )
     throw new Error(
-      "Bitte gültiges Papierformat, Ausrichtung und Bildgröße wählen.",
+      uiText("Bitte gültiges Papierformat, Ausrichtung und Bildgröße wählen."),
     );
   const landscape =
     orientation === "landscape" || (orientation === "auto" && width > height);
@@ -156,11 +157,11 @@ export async function createPdfPages(
     const png = input instanceof Uint8Array ? input : input.png;
     signal?.throwIfAborted();
     if (++count > 30)
-      throw new Error("Bitte höchstens 30 Seiten auf einmal exportieren.");
+      throw new Error(uiText("Bitte höchstens 30 Seiten auf einmal exportieren."));
     bytesTotal += png.byteLength;
     if (!png.byteLength || bytesTotal > 64 * 1024 * 1024)
       throw new Error(
-        "Die Exportgrafik ist leer oder zu groß (maximal 64 MB insgesamt).",
+        uiText("Die Exportgrafik ist leer oder zu groß (maximal 64 MB insgesamt)."),
       );
     const image = await doc.embedPng(png);
     pixelsTotal += image.width * image.height;
@@ -171,7 +172,7 @@ export async function createPdfPages(
       pixelsTotal > 64000000
     )
       throw new Error(
-        "Die Exportgrafik überschreitet die erlaubte Auflösung (64 Megapixel insgesamt). Bitte weniger Rahmen oder einfache Auflösung wählen.",
+        uiText("Die Exportgrafik überschreitet die erlaubte Auflösung (64 Megapixel insgesamt). Bitte weniger Rahmen oder einfache Auflösung wählen."),
       );
     signal?.throwIfAborted();
     const layout = pdfPlacement(image.width, image.height, paper, orientation);
@@ -190,7 +191,7 @@ export async function createPdfPages(
     await image.embed();
     orientations.push(layout.landscape);
   }
-  if (!count) throw new Error("Keine Seiten zum Exportieren ausgewählt.");
+  if (!count) throw new Error(uiText("Keine Seiten zum Exportieren ausgewählt."));
   const bytes = await doc.save();
   signal?.throwIfAborted();
   return { bytes, orientations };

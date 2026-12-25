@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useState } from "react";
 import { Bold, Italic, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
 import type { Item } from "./model";
@@ -61,12 +62,12 @@ export function QuickTextTools({
       <fieldset disabled={disabled} className="settings-fields">
         <div className="quick-text-row">
           <select
-            aria-label="Schriftgröße"
+            aria-label={uiText("Schriftgröße")}
             value={common.fontSize ?? ""}
             onChange={(e) => apply({ fontSize: Number(e.target.value) })}
           >
             <option value="" disabled>
-              Gemischt
+              {uiText("Gemischt")}
             </option>
             {sizes.map((size) => (
               <option key={size} value={size}>
@@ -76,8 +77,8 @@ export function QuickTextTools({
           </select>
           <button
             type="button"
-            title="Fett"
-            aria-label="Fett"
+            title={uiText("Fett")}
+            aria-label={uiText("Fett")}
             aria-pressed={
               common.fontWeight === undefined
                 ? "mixed"
@@ -91,8 +92,8 @@ export function QuickTextTools({
           </button>
           <button
             type="button"
-            title="Kursiv"
-            aria-label="Kursiv"
+            title={uiText("Kursiv")}
+            aria-label={uiText("Kursiv")}
             aria-pressed={
               common.fontStyle === undefined
                 ? "mixed"
@@ -110,13 +111,13 @@ export function QuickTextTools({
         <div
           className="quick-text-row"
           role="group"
-          aria-label="Textausrichtung"
+          aria-label={uiText("Textausrichtung")}
         >
           {(
             [
-              ["left", "Linksbündig", AlignLeft],
-              ["center", "Zentriert", AlignCenter],
-              ["right", "Rechtsbündig", AlignRight],
+              ["left", uiText("Linksbündig"), AlignLeft],
+              ["center", uiText("Zentriert"), AlignCenter],
+              ["right", uiText("Rechtsbündig"), AlignRight],
             ] as const
           ).map(([value, label, Icon]) => (
             <button
@@ -132,13 +133,13 @@ export function QuickTextTools({
           ))}
         </div>
         <ColorPalette
-          label="Textfarbe"
+          label={uiText("Textfarbe")}
           value={common.textColor}
-          colors={inkColors}
+          colors={inkColors()}
           onApply={(color) => onApply({ textColor: color })}
         />
       </fieldset>
-      {disabled && <small>Auswahl enthält gesperrten Text.</small>}
+      {disabled && <small>{uiText("Auswahl enthält gesperrten Text.")}</small>}
       {error && (
         <p className="error" role="alert">
           {error}

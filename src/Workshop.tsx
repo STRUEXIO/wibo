@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Radio, Users, X, Pause, Play, LocateFixed } from "lucide-react";
 import type { SharedView } from "../shared/workshop.mjs";
@@ -39,18 +40,18 @@ export function SharingControls({
         onClick={() => onShare(!sharing)}
       >
         <Radio size={17} />
-        {sharing ? "Teilen beenden" : "Ansicht teilen"}
+        {sharing ? uiText("Teilen beenden") : uiText("Ansicht teilen")}
       </button>
       {sharing && (
         <button disabled={!connected || cooldown > 0} onClick={onInvite}>
           <Users size={17} />
-          {cooldown ? `Gesendet · ${cooldown}s` : "Zum Folgen einladen"}
+          {cooldown ? uiText("Gesendet · {0}s", cooldown) : uiText("Zum Folgen einladen")}
         </button>
       )}
       <small role="status">
         {sharing
-          ? "Andere können deiner Ansicht folgen. Sie entscheiden selbst, ob sie beitreten."
-          : "Teile deinen Ausschnitt oder deine Präsentation mit diesem Board."}
+          ? uiText("Andere können deiner Ansicht folgen. Sie entscheiden selbst, ob sie beitreten.")
+          : uiText("Teile deinen Ausschnitt oder deine Präsentation mit diesem Board.")}
       </small>
     </div>
   );
@@ -97,7 +98,7 @@ export function FollowView({
       className={`presentation follow-view stage-mode${chrome.idle ? " chrome-hidden" : ""}`}
       role="dialog"
       aria-modal="true"
-      aria-label="Geteilter Ansicht folgen"
+      aria-label={uiText("Geteilter Ansicht folgen")}
       onMouseMove={chrome.wake}
       onPointerDown={chrome.wake}
       onFocus={chrome.wake}
@@ -136,15 +137,15 @@ export function FollowView({
           blank={paused ? null : (shared?.blank ?? null)}
           label={
             frame
-              ? `Geteilter Rahmen: ${frame.text || "Rahmen"}`
-              : "Geteilter Boardausschnitt"
+              ? uiText("Geteilter Rahmen: {0}", frame.text || uiText("Rahmen"))
+              : uiText("Geteilter Boardausschnitt")
           }
           empty={
             <p role="status">
               {shared?.kind === "frame"
-                ? "Dieser Rahmen ist nicht mehr verfügbar."
-                : "Die geteilte Ansicht wurde beendet oder die Verbindung ist unterbrochen."}{" "}
-              Du kannst zu deinem Board zurückkehren.
+                ? uiText("Dieser Rahmen ist nicht mehr verfügbar.")
+                : uiText("Die geteilte Ansicht wurde beendet oder die Verbindung ist unterbrochen.")}{" "}
+              {uiText("Du kannst zu deinem Board zurückkehren.")}
             </p>
           }
         />
@@ -154,11 +155,11 @@ export function FollowView({
           <div>
             <small>{paused ? "ANSICHT PAUSIERT" : "DU FOLGST"}</small>
             <strong>
-              {paused?.name || peer?.name || "Verbindung beendet"}
+              {paused?.name || peer?.name || uiText("Verbindung beendet")}
             </strong>
           </div>
           <label className="presentation-transition">
-            <span>Übergang</span>
+            <span>{uiText("Übergang")}</span>
             <select
               value={transitions.transition}
               onChange={(e) => transitions.choose(e.target.value)}
@@ -172,11 +173,11 @@ export function FollowView({
           </label>
           {timerDisplay}
           <button
-            aria-label={paused ? "Live folgen" : "Folgen pausieren"}
+            aria-label={paused ? uiText("Live folgen") : uiText("Folgen pausieren")}
             title={
               paused
-                ? "Zur aktuell geteilten Ansicht wechseln"
-                : "Ansicht zum Nachlesen pausieren"
+                ? uiText("Zur aktuell geteilten Ansicht wechseln")
+                : uiText("Ansicht zum Nachlesen pausieren")
             }
             disabled={paused ? !liveAvailable : !box}
             onClick={() => {
@@ -190,8 +191,8 @@ export function FollowView({
             {paused ? <Play size={20} /> : <Pause size={20} />}
           </button>
           <button
-            aria-label="Gezeigten Bereich im Board öffnen"
-            title="Folgen beenden und den gezeigten Bereich im eigenen Board öffnen"
+            aria-label={uiText("Gezeigten Bereich im Board öffnen")}
+            title={uiText("Folgen beenden und den gezeigten Bereich im eigenen Board öffnen")}
             disabled={!box}
             onClick={() => {
               if (box && shared) onClose({ ...shared });
@@ -202,19 +203,19 @@ export function FollowView({
           <button
             ref={close}
             onClick={() => onClose()}
-            aria-label="Folgen beenden"
-            title="Folgen beenden und zur bisherigen Ansicht zurückkehren"
+            aria-label={uiText("Folgen beenden")}
+            title={uiText("Folgen beenden und zur bisherigen Ansicht zurückkehren")}
           >
             <X size={20} />
-            <span className="follow-close-label">Folgen beenden</span>
+            <span className="follow-close-label">{uiText("Folgen beenden")}</span>
           </button>
         </header>
         {paused && (
           <p className="follow-pause-status" role="status">
-            Ansicht pausiert. Inhalte und Timer bleiben live.
+            {uiText("Ansicht pausiert. Inhalte und Timer bleiben live.")}
             {liveAvailable
-              ? " Mit „Live folgen“ kehrst du zur aktuellen Ansicht zurück."
-              : " Die Freigabe ist derzeit nicht verfügbar. Du kannst das Folgen jederzeit beenden."}
+              ? uiText(" Mit „Live folgen“ kehrst du zur aktuellen Ansicht zurück.")
+              : uiText(" Die Freigabe ist derzeit nicht verfügbar. Du kannst das Folgen jederzeit beenden.")}
           </p>
         )}
         {frame && <FrameAgendaInfo frame={frame} />}
@@ -222,10 +223,9 @@ export function FollowView({
       <div className="stage-chrome stage-chrome-bottom">
         <footer className="presentation-controls">
           {reactionControls}
-          <span>{frame ? frame.text || "Rahmen" : "Live-Ansicht"}</span>
+          <span>{frame ? frame.text || uiText("Rahmen") : uiText("Live-Ansicht")}</span>
           <small>
-            Esc kehrt zu deiner bisherigen Ansicht zurück. Das Zielsymbol öffnet
-            den gezeigten Bereich im Board.
+            {uiText("Esc kehrt zu deiner bisherigen Ansicht zurück. Das Zielsymbol öffnet den gezeigten Bereich im Board.")}
           </small>
         </footer>
       </div>

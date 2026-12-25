@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import {
   getDocument,
@@ -30,7 +31,7 @@ export default function PdfPreview({
     const timeout = setTimeout(() => {
       timedOut = true;
       void task?.destroy();
-      if (!disposed) setError("PDF konnte nicht rechtzeitig geöffnet werden.");
+      if (!disposed) setError(uiText("PDF konnte nicht rechtzeitig geöffnet werden."));
     }, 30000);
     void (async () => {
       try {
@@ -50,7 +51,7 @@ export default function PdfPreview({
         if (disposed || timedOut) return;
         if (doc.numPages > 200) {
           setError(
-            "Die Vorschau unterstützt höchstens 200 PDF-Seiten. Bitte die Datei herunterladen.",
+            uiText("Die Vorschau unterstützt höchstens 200 PDF-Seiten. Bitte die Datei herunterladen."),
           );
           void task.destroy();
           return;
@@ -60,8 +61,8 @@ export default function PdfPreview({
         if (!disposed && !timedOut)
           setError(
             (e as Error).name === "PasswordException"
-              ? "Passwortgeschützte PDFs können hier nicht angezeigt werden. Bitte herunterladen und lokal öffnen."
-              : "PDF konnte nicht gelesen werden. Bitte die Datei prüfen oder herunterladen.",
+              ? uiText("Passwortgeschützte PDFs können hier nicht angezeigt werden. Bitte herunterladen und lokal öffnen.")
+              : uiText("PDF konnte nicht gelesen werden. Bitte die Datei prüfen oder herunterladen."),
           );
       } finally {
         clearTimeout(timeout);
@@ -86,7 +87,7 @@ export default function PdfPreview({
       timedOut = true;
       render?.cancel();
       if (!disposed) {
-        setError("Diese PDF-Seite konnte nicht rechtzeitig angezeigt werden.");
+        setError(uiText("Diese PDF-Seite konnte nicht rechtzeitig angezeigt werden."));
         setRendering(false);
       }
     }, 30000);
@@ -110,7 +111,7 @@ export default function PdfPreview({
         setRendering(false);
       } catch (e) {
         if (!disposed && !timedOut) {
-          setError("Diese PDF-Seite konnte nicht angezeigt werden.");
+          setError(uiText("Diese PDF-Seite konnte nicht angezeigt werden."));
           setRendering(false);
         }
       } finally {
@@ -130,7 +131,7 @@ export default function PdfPreview({
           {error}
         </p>
       )}
-      {!pdf && !error && <p role="status">PDF wird geöffnet …</p>}
+      {!pdf && !error && <p role="status">{uiText("PDF wird geöffnet …")}</p>}
       {pdf && (
         <>
           <div className="pdf-preview-controls">
@@ -138,10 +139,10 @@ export default function PdfPreview({
               disabled={pageNumber === 1}
               onClick={() => setPageNumber((n) => n - 1)}
             >
-              Vorherige Seite
+              {uiText("Vorherige Seite")}
             </button>
             <label>
-              PDF-Seite
+              {uiText("PDF-Seite")}
               <select
                 value={pageNumber}
                 onChange={(e) => setPageNumber(Number(e.target.value))}
@@ -157,47 +158,45 @@ export default function PdfPreview({
               disabled={pageNumber === pdf.numPages}
               onClick={() => setPageNumber((n) => n + 1)}
             >
-              Nächste Seite
+              {uiText("Nächste Seite")}
             </button>
           </div>
           <p role="status">
-            Seite {pageNumber} von {pdf.numPages}
-            {rendering ? " wird angezeigt …" : ""}
+            {uiText("Seite")} {pageNumber} {uiText("von")} {pdf.numPages}
+            {rendering ? uiText(" wird angezeigt …") : ""}
           </p>
           <button
             aria-expanded={showText}
             onClick={() => setShowText((value) => !value)}
           >
-            {showText ? "Seitentext ausblenden" : "Seitentext anzeigen"}
+            {showText ? uiText("Seitentext ausblenden") : uiText("Seitentext anzeigen")}
           </button>
         </>
       )}
       <div
         className="file-preview-surface"
         role="region"
-        aria-label="PDF-Vorschaufläche"
+        aria-label={uiText("PDF-Vorschaufläche")}
         tabIndex={0}
         hidden={!pdf || !!error || rendering}
       >
         <canvas
           ref={canvas}
           role="img"
-          aria-label={`PDF-Vorschau Seite ${pageNumber}`}
+          aria-label={uiText("PDF-Vorschau Seite {0}", pageNumber)}
         />
       </div>
       {pdf && showText && !rendering && !error && (
         <>
           <small>
-            Ausgelesener Seitentext, bis 100.000 Zeichen. Die Lesereihenfolge
-            kann vom Layout abweichen; gescannte Seiten enthalten möglicherweise
-            keinen Text.
+            {uiText("Ausgelesener Seitentext, bis 100.000 Zeichen. Die Lesereihenfolge kann vom Layout abweichen; gescannte Seiten enthalten möglicherweise keinen Text.")}
           </small>
           <pre
             className="file-preview-text"
             tabIndex={0}
-            aria-label={`Text der PDF-Seite ${pageNumber}`}
+            aria-label={uiText("Text der PDF-Seite {0}", pageNumber)}
           >
-            {pageText || "Kein auslesbarer Text auf dieser Seite."}
+            {pageText || uiText("Kein auslesbarer Text auf dieser Seite.")}
           </pre>
         </>
       )}

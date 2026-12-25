@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { ImageCrop } from "./image-crop.ts";
 import { imageCropSchema } from "../shared/image-crop.mjs";
 
@@ -17,7 +18,7 @@ function valid(crop: ImageCrop, ...values: number[]) {
     !imageCropSchema.safeParse(crop).success ||
     values.some((v) => !Number.isFinite(v))
   )
-    throw new Error("Der Bildausschnitt ist ungültig.");
+    throw new Error(uiText("Der Bildausschnitt ist ungültig."));
 }
 /** Ratio in source-image coordinates, not normalized percentage coordinates. */
 export function fitCropRatio(
@@ -28,13 +29,13 @@ export function fitCropRatio(
 ): ImageCrop {
   valid(crop, imageWidth, imageHeight, ratio);
   if (Math.min(imageWidth, imageHeight, ratio) <= 0)
-    throw new Error("Ungültiges Seitenverhältnis.");
+    throw new Error(uiText("Ungültiges Seitenverhältnis."));
   const normalized = (ratio * imageHeight) / imageWidth;
   const width = Math.min(crop.width, crop.height * normalized),
     height = width / normalized;
   if (width < 0.01 - 1e-10 || height < 0.01 - 1e-10)
     throw new Error(
-      "Für dieses Seitenverhältnis ist der Ausschnitt zu klein. Bitte zuerst Ganzes Bild wählen.",
+      uiText("Für dieses Seitenverhältnis ist der Ausschnitt zu klein. Bitte zuerst Ganzes Bild wählen."),
     );
   return tidyCrop({
     x: crop.x + (crop.width - width) / 2,
@@ -72,7 +73,7 @@ export function resizeCrop(
     !["nw", "ne", "sw", "se"].includes(corner) ||
     Math.min(imageWidth, imageHeight, ratio ?? 1) <= 0
   )
-    throw new Error("Ungültiger Zuschnittgriff.");
+    throw new Error(uiText("Ungültiger Zuschnittgriff."));
   const left = corner.includes("w"),
     top = corner.includes("n");
   const ax = left ? crop.x + crop.width : crop.x,

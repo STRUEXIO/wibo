@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
 import type { Scene } from "./model";
@@ -25,7 +26,7 @@ function Value({ value }: { value: string }) {
       </pre>
       {value.length > 600 && (
         <button type="button" onClick={() => setExpanded(!expanded)}>
-          {expanded ? "Text kürzen" : "Vollständigen Wert anzeigen"}
+          {expanded ? uiText("Text kürzen") : uiText("Vollständigen Wert anzeigen")}
         </button>
       )}
     </>
@@ -79,7 +80,7 @@ export function VersionComparison({
         if (alive)
           setError(
             timedOut
-              ? "Der Vergleich konnte nicht rechtzeitig geladen werden. Bitte erneut versuchen."
+              ? uiText("Der Vergleich konnte nicht rechtzeitig geladen werden. Bitte erneut versuchen.")
               : failure.message,
           );
       })
@@ -116,24 +117,22 @@ export function VersionComparison({
   return (
     <section
       className="version-comparison"
-      aria-label="Vergleich mit dem gespeicherten Board"
+      aria-label={uiText("Vergleich mit dem gespeicherten Board")}
     >
-      <h3>Was hat sich seit diesem Stand geändert?</h3>
+      <h3>{uiText("Was hat sich seit diesem Stand geändert?")}</h3>
       <p>
-        Verglichen wird mit dem zuletzt auf dem Server gespeicherten Board. Noch
-        nicht gespeicherte Änderungen und offene Entwürfe sind nicht enthalten.
-        Die Anzeige bleibt bis zum ausdrücklichen Aktualisieren unverändert.
+        {uiText("Verglichen wird mit dem zuletzt auf dem Server gespeicherten Board. Noch nicht gespeicherte Änderungen und offene Entwürfe sind nicht enthalten. Die Anzeige bleibt bis zum ausdrücklichen Aktualisieren unverändert.")}
       </p>
       <div className="actions">
         <button type="button" onClick={onClose}>
-          Zurück zur Standvorschau
+          {uiText("Zurück zur Standvorschau")}
         </button>
         <button
           type="button"
           disabled={loading}
           onClick={() => setAttempt((n) => n + 1)}
         >
-          {loading ? "Vergleich wird geladen …" : "Vergleich aktualisieren"}
+          {loading ? uiText("Vergleich wird geladen …") : uiText("Vergleich aktualisieren")}
         </button>
       </div>
       {error && (
@@ -144,25 +143,25 @@ export function VersionComparison({
       {snapshot && (
         <>
           <p className="version-comparison-times">
-            Vorher: „{snapshot.version.title}“ ·{" "}
-            {new Date(snapshot.version.created).toLocaleString("de-DE")}
+            {uiText("Vorher: „")}{snapshot.version.title}“ ·{" "}
+            {new Date(snapshot.version.created).toLocaleString(uiLocale())}
             <br />
-            Nachher: „{snapshot.board.title}“ · gespeichert{" "}
-            {new Date(Number(snapshot.board.updated)).toLocaleString("de-DE")}
+            {uiText("Nachher: „")}{snapshot.board.title}{uiText("“ · gespeichert")}{" "}
+            {new Date(Number(snapshot.board.updated)).toLocaleString(uiLocale())}
             <br />
-            Abgerufen: {new Date(snapshot.capturedAt).toLocaleString("de-DE")}
+            {uiText("Abgerufen:")} {new Date(snapshot.capturedAt).toLocaleString(uiLocale())}
           </p>
           <p role="status">
-            {counts.added} hinzugefügt · {counts.removed} entfernt ·{" "}
-            {counts.changed} geändert · {counts.unchanged} unverändert
+            {counts.added} {uiText("hinzugefügt ·")} {counts.removed} {uiText("entfernt ·")}{" "}
+            {counts.changed} {uiText("geändert ·")} {counts.unchanged} {uiText("unverändert")}
           </p>
           <label>
-            Änderungen durchsuchen
+            {uiText("Änderungen durchsuchen")}
             <input
               ref={search}
               type="search"
               maxLength={200}
-              placeholder="Alter oder neuer Text, Typ, Eigenschaft …"
+              placeholder={uiText("Alter oder neuer Text, Typ, Eigenschaft …")}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -171,7 +170,7 @@ export function VersionComparison({
             />
           </label>
           <label>
-            Änderungsart
+            {uiText("Änderungsart")}
             <select
               value={kind}
               onChange={(event) => {
@@ -182,9 +181,9 @@ export function VersionComparison({
               }}
             >
               <option value="differences">
-                Alle Änderungen ({rows.length - counts.unchanged})
+                {uiText("Alle Änderungen (")}{rows.length - counts.unchanged})
               </option>
-              <option value="all">Alle Objekte ({rows.length})</option>
+              <option value="all">{uiText("Alle Objekte (")}{rows.length})</option>
               {Object.entries(changeLabels).map(([key, label]) => (
                 <option key={key} value={key}>
                   {label} ({counts[key]})
@@ -193,57 +192,57 @@ export function VersionComparison({
             </select>
           </label>
           <p role="status">
-            Angezeigt: {Math.min(limit, results.length)} / {results.length}
+            {uiText("Angezeigt:")} {Math.min(limit, results.length)} / {results.length}
           </p>
           {!results.length && (
-            <p>Keine passenden Objekte. Suche oder Änderungsart anpassen.</p>
+            <p>{uiText("Keine passenden Objekte. Suche oder Änderungsart anpassen.")}</p>
           )}
-          <ol className="version-change-list" aria-label="Objektänderungen">
+          <ol className="version-change-list" aria-label={uiText("Objektänderungen")}>
             {results.slice(0, limit).map((row) => (
               <li key={`${snapshot.capturedAt}:${row.id}`}>
                 <details>
                   <summary>
                     <strong>
-                      Objekt {row.number} ·{" "}
+                      {uiText("Objekt")} {row.number} ·{" "}
                       {labels[(row.after || row.before)!.type]}
                     </strong>
                     <span>
                       {changeLabels[row.kind]}
                       {row.fields.length
-                        ? ` · ${row.fields.length} ${row.fields.length === 1 ? "Eigenschaft" : "Eigenschaften"}`
+                        ? ` · ${row.fields.length} ${row.fields.length === 1 ? uiText("Eigenschaft") : uiText("Eigenschaften")}`
                         : ""}
                     </span>
                     <span>
                       {(
-                        (row.after || row.before)!.text || "Ohne Beschriftung"
+                        (row.after || row.before)!.text || uiText("Ohne Beschriftung")
                       ).slice(0, 150)}
                     </span>
                   </summary>
                   <div className="version-change-pair">
                     <div>
-                      <h4>Vorher</h4>
+                      <h4>{uiText("Vorher")}</h4>
                       {row.before ? (
                         <>
                           <small>{labels[row.before.type]}</small>
                           <Value
-                            value={row.before.text || "Ohne Beschriftung"}
+                            value={row.before.text || uiText("Ohne Beschriftung")}
                           />
                         </>
                       ) : (
-                        <p>Nicht vorhanden</p>
+                        <p>{uiText("Nicht vorhanden")}</p>
                       )}
                     </div>
                     <div>
-                      <h4>Nachher</h4>
+                      <h4>{uiText("Nachher")}</h4>
                       {row.after ? (
                         <>
                           <small>{labels[row.after.type]}</small>
                           <Value
-                            value={row.after.text || "Ohne Beschriftung"}
+                            value={row.after.text || uiText("Ohne Beschriftung")}
                           />
                         </>
                       ) : (
-                        <p>Nicht vorhanden</p>
+                        <p>{uiText("Nicht vorhanden")}</p>
                       )}
                     </div>
                   </div>
@@ -254,11 +253,11 @@ export function VersionComparison({
                           <h4>{field.label}</h4>
                           <div className="version-change-pair">
                             <div>
-                              <small>Vorher</small>
+                              <small>{uiText("Vorher")}</small>
                               <Value value={field.before} />
                             </div>
                             <div>
-                              <small>Nachher</small>
+                              <small>{uiText("Nachher")}</small>
                               <Value value={field.after} />
                             </div>
                           </div>
@@ -268,8 +267,7 @@ export function VersionComparison({
                   )}
                   {row.kind === "unchanged" && (
                     <p>
-                      Keine Unterschiede in den verglichenen
-                      Objekteigenschaften.
+                      {uiText("Keine Unterschiede in den verglichenen Objekteigenschaften.")}
                     </p>
                   )}
                 </details>
@@ -278,15 +276,11 @@ export function VersionComparison({
           </ol>
           {results.length > limit && (
             <button type="button" onClick={() => setLimit((n) => n + 20)}>
-              Weitere Objekte anzeigen
+              {uiText("Weitere Objekte anzeigen")}
             </button>
           )}
           <small>
-            Der Vergleich ordnet Objekte über ihre Kennung zu. Kopien zählen als
-            neue Objekte. Verglichen werden gespeicherte Eigenschaften und die
-            relative Reihenfolge gemeinsamer Objekte, keine Bildpixel oder
-            automatisch veränderten Verbindungswege. Kommentare, Dateien und
-            Workshopzustände sind nicht enthalten.
+            {uiText("Der Vergleich ordnet Objekte über ihre Kennung zu. Kopien zählen als neue Objekte. Verglichen werden gespeicherte Eigenschaften und die relative Reihenfolge gemeinsamer Objekte, keine Bildpixel oder automatisch veränderten Verbindungswege. Kommentare, Dateien und Workshopzustände sind nicht enthalten.")}
           </small>
         </>
       )}

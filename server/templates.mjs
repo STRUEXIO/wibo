@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { protectedBoard } from "./privacy.mjs";
 import { sendAsset } from "./asset-store.mjs";
 import { randomUUID } from "node:crypto";
@@ -7,10 +8,15 @@ import {
   changeTemplateMetadata,
 } from "../shared/template-metadata.mjs";
 import {
-  builtinTemplates,
+  builtinTemplates, createBuiltinTemplates,
   cloneTemplate,
   templateScene,
 } from "../shared/templates.mjs";
+let englishTemplates;
+function builtins() {
+  if (uiLocale() === "de-DE") return builtinTemplates;
+  return englishTemplates ??= createBuiltinTemplates();
+}
 const title = z.string().trim().min(1).max(120);
 const info = (t) => ({
   id: t.id,
@@ -61,22 +67,22 @@ export function registerTemplates(
         await teamRole(req, req.params.id, connection),
       )
     )
-      fail("Kein Schreibzugriff auf die Vorlagen dieses Teams.", 403);
+      fail(uiText("Kein Schreibzugriff auf die Vorlagen dieses Teams."), 403);
   }
   /** Visible objects and used files of a board, checked for template limits. */
   async function boardSnapshot(c, req, boardId) {
     if (!(await memberCapability(req, boardId, req.params.id, "content", c)))
-      fail("Keine Bearbeitungsrechte für das Quellboard.", 403);
+      fail(uiText("Keine Bearbeitungsrechte für das Quellboard."), 403);
     const board = (
       await c.query(
         "SELECT scene,privacy FROM boards WHERE id=$1 AND team_id=$2 FOR UPDATE",
         [boardId, req.params.id],
       )
     ).rows[0];
-    if (!board) fail("Quellboard gehört nicht zu diesem Team.", 404);
+    if (!board) fail(uiText("Quellboard gehört nicht zu diesem Team."), 404);
     if (protectedBoard(board))
       fail(
-        "Geschützte Boards können erst nach dem Aufdecken kopiert werden.",
+        uiText("Geschützte Boards können erst nach dem Aufdecken kopiert werden."),
         409,
       );
     const scene = templateScene(board.scene),
@@ -95,13 +101,13 @@ export function registerTemplates(
         ])
       ).rows[0];
       if (!asset)
-        fail("Eine verwendete Datei fehlt. Bitte das Quellboard prüfen.");
+        fail(uiText("Eine verwendete Datei fehlt. Bitte das Quellboard prüfen."));
       assets.push(asset);
       bytes += asset.size;
     }
     if (bytes > 1024 * 1024 * 1024)
       fail(
-        "Dateien einer Vorlage dürfen zusammen höchstens 1 GB groß sein.",
+        uiText("Dateien einer Vorlage dürfen zusammen höchstens 1 GB groß sein."),
         422,
       );
     return { scene, assets, assetIds };
@@ -111,7 +117,7 @@ export function registerTemplates(
     if (!req.templateRole)
       return res
         .status(403)
-        .json({ error: "Kein Zugriff auf die Vorlagen dieses Teams." });
+        .json({ error: uiText("Kein Zugriff auf die Vorlagen dieses Teams.") });
     res.setHeader("Cache-Control", "no-store");
     next();
   };
@@ -120,10 +126,10 @@ export function registerTemplates(
       ? next()
       : res.status(403).json({
           error:
-            "Nur Bearbeiter und Besitzer können Vorlagen verwalten und Boards anlegen.",
+            uiText("Nur Bearbeiter und Besitzer können Vorlagen verwalten und Boards anlegen."),
         });
   const source = async (client, teamId, key, lock = false) => {
-    const builtin = builtinTemplates.find((t) => t.id === key);
+    const builtin = builtins().find((t) => t.id === key);
     if (builtin) return builtin;
     const row = (
       await client.query(
@@ -131,7 +137,7 @@ export function registerTemplates(
         [key, teamId],
       )
     ).rows[0];
-    if (!row) fail("Vorlage nicht gefunden.", 404);
+    if (!row) fail(uiText("Vorlage nicht gefunden."), 404);
     return row;
   };
   app.get("/api/teams/:id/templates", needUser, access, async (req, res) => {
@@ -141,7 +147,7 @@ export function registerTemplates(
         [req.params.id],
       )
     ).rows;
-    res.json([...builtinTemplates, ...rows].map(info));
+    res.json([...builtins(), ...rows].map(info));
   });
   app.get(
     "/api/teams/:id/templates/:template",
@@ -184,7 +190,7 @@ export function registerTemplates(
       if (!parsed.success)
         return res
           .status(400)
-          .json({ error: "Titel, Beschreibung und Quellboard prüfen." });
+          .json({ error: uiText("Titel, Beschreibung und Quellboard prüfen.") });
       const input = parsed.data,
         c = await db.connect(),
         id = randomUUID();
@@ -202,7 +208,7 @@ export function registerTemplates(
         ).rows.length;
         if (count >= 100)
           fail(
-            "Maximal 100 eigene Vorlagen pro Team, einschließlich Archiv.",
+            uiText("Maximal 100 eigene Vorlagen pro Team, einschließlich Archiv."),
             422,
           );
         const { scene, assets, assetIds } = await boardSnapshot(
@@ -269,12 +275,12 @@ export function registerTemplates(
       if (!parsed.success)
         return res.status(400).json({
           error:
-            "Vorlagenname (1–120 Zeichen), Beschreibung (bis 500 Zeichen) und Änderungsstand oder Archivstatus prüfen.",
+            uiText("Vorlagenname (1–120 Zeichen), Beschreibung (bis 500 Zeichen) und Änderungsstand oder Archivstatus prüfen."),
         });
       if (req.params.template.startsWith("builtin:"))
         return res
           .status(422)
-          .json({ error: "Mitgelieferte Vorlagen bleiben verfügbar." });
+          .json({ error: uiText("Mitgelieferte Vorlagen bleiben verfügbar.") });
       const c = await db.connect();
       let saved;
       try {
@@ -304,7 +310,7 @@ export function registerTemplates(
           ).rows[0];
           if (!saved)
             fail(
-              "Diese Vorlage wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+              uiText("Diese Vorlage wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
             );
         }
         await c.query("COMMIT");
@@ -326,7 +332,7 @@ export function registerTemplates(
       const parsed = z.object({ title }).strict().safeParse(req.body);
       if (!parsed.success)
         return res.status(400).json({
-          error: "Bitte einen Board-Titel mit 1 bis 120 Zeichen angeben.",
+          error: uiText("Bitte einen Board-Titel mit 1 bis 120 Zeichen angeben."),
         });
       const c = await db.connect(),
         id = randomUUID();
@@ -336,7 +342,7 @@ export function registerTemplates(
         const t = await source(c, req.params.id, req.params.template, true);
         if (t.archived)
           fail(
-            "Diese Vorlage wurde archiviert. Bitte zuerst wiederherstellen.",
+            uiText("Diese Vorlage wurde archiviert. Bitte zuerst wiederherstellen."),
           );
         const assets = t.builtin
           ? []
@@ -407,7 +413,7 @@ export function registerTemplates(
   });
   const custom = (req) => {
     if (req.params.template.startsWith("builtin:"))
-      fail("Mitgelieferte Vorlagen haben keine Versionen.", 422);
+      fail(uiText("Mitgelieferte Vorlagen haben keine Versionen."), 422);
   };
   /** Moves the current state into the history and drops the oldest entries. */
   async function supersede(c, t) {
@@ -475,7 +481,7 @@ export function registerTemplates(
     ).rows[0];
     if (!saved)
       fail(
-        "Diese Vorlage wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+        uiText("Diese Vorlage wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
       );
     return saved;
   }
@@ -523,7 +529,7 @@ export function registerTemplates(
           [t.id, Number.isInteger(version) ? version : -1],
         )
       ).rows[0];
-      if (!row) fail("Diese Version gibt es nicht (mehr).", 404);
+      if (!row) fail(uiText("Diese Version gibt es nicht (mehr)."), 404);
       res.json({ ...versionInfo(row), scene: row.scene });
     },
   );
@@ -541,7 +547,7 @@ export function registerTemplates(
         .safeParse(req.body);
       if (!parsed.success)
         return res.status(400).json({
-          error: "Quellboard, Änderungshinweis (bis 300 Zeichen) prüfen.",
+          error: uiText("Quellboard, Änderungshinweis (bis 300 Zeichen) prüfen."),
         });
       const c = await db.connect();
       let saved;
@@ -551,7 +557,7 @@ export function registerTemplates(
         const t = await source(c, req.params.id, req.params.template, true);
         if (t.revision !== parsed.data.revision)
           fail(
-            "Diese Vorlage wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+            uiText("Diese Vorlage wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           );
         const { scene, assets, assetIds } = await boardSnapshot(
           c,
@@ -602,7 +608,7 @@ export function registerTemplates(
         .strict()
         .safeParse(req.body);
       if (!parsed.success)
-        return res.status(400).json({ error: "Änderungsstand fehlt." });
+        return res.status(400).json({ error: uiText("Änderungsstand fehlt.") });
       const c = await db.connect();
       let saved;
       try {
@@ -611,7 +617,7 @@ export function registerTemplates(
         const t = await source(c, req.params.id, req.params.template, true);
         if (t.revision !== parsed.data.revision)
           fail(
-            "Diese Vorlage wurde inzwischen geändert. Bitte den aktuellen Stand laden.",
+            uiText("Diese Vorlage wurde inzwischen geändert. Bitte den aktuellen Stand laden."),
           );
         const row = (
           await c.query(
@@ -619,12 +625,12 @@ export function registerTemplates(
             [t.id, Number(req.params.version) || -1],
           )
         ).rows[0];
-        if (!row) fail("Diese Version gibt es nicht (mehr).", 404);
+        if (!row) fail(uiText("Diese Version gibt es nicht (mehr)."), 404);
         await supersede(c, t);
         saved = await makeCurrent(c, req, t, {
           scene: row.scene,
           imageCount: row.image_count,
-          note: `Wiederhergestellt aus Version ${row.version}`,
+          note: uiText("Wiederhergestellt aus Version {0}", row.version),
         });
         await pruneAssets(c, t.id, row.scene);
         await c.query("COMMIT");

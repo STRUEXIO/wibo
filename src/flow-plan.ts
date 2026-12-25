@@ -1,15 +1,16 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { AgendaFrame } from "../shared/flow.mjs";
 
 const duration = (minutes: number) =>
   minutes >= 60
-    ? `${Math.floor(minutes / 60)} Std.${minutes % 60 ? ` ${minutes % 60} Min.` : ""}`
-    : `${minutes} Min.`;
+    ? uiText("{0} Std.{1}", Math.floor(minutes / 60), minutes % 60 ? uiText(" {0} Min.", minutes % 60) : "")
+    : uiText("{0} Min.", minutes);
 export function delayLabel(delay: number | null) {
   if (delay === null) return "";
-  if (Math.abs(delay) < 1) return "im Plan";
+  if (Math.abs(delay) < 1) return uiText("im Plan");
   return delay > 0
-    ? `${duration(delay)} hinter Plan`
-    : `${duration(-delay)} vor Plan`;
+    ? uiText("{0} hinter Plan", duration(delay))
+    : uiText("{0} vor Plan", duration(-delay));
 }
 
 /** Expected end: current section ends at its planned length (or now). */

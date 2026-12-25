@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { api } from "./api";
@@ -50,7 +51,7 @@ export function DiscussionSubscription({
         onClick={() => void toggle()}
       >
         {enabled ? <BellOff size={17} /> : <Bell size={17} />}{" "}
-        {enabled ? "Nicht mehr folgen" : "Diskussion folgen"}
+        {enabled ? uiText("Nicht mehr folgen") : uiText("Diskussion folgen")}
       </button>
       {error && <small role="alert">{error}</small>}
     </div>

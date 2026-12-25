@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import type {
   GuestAuditDetails as Details,
   GuestAuditState,
@@ -13,8 +14,7 @@ export function GuestAuditDetails({
   if (!details)
     return (
       <small>
-        Boardzuordnung und Vergleich wurden für diesen älteren Eintrag noch
-        nicht erfasst.
+        {uiText("Boardzuordnung und Vergleich wurden für diesen älteren Eintrag noch nicht erfasst.")}
       </small>
     );
   const state = (value: GuestAuditState | undefined, missing: string) =>
@@ -23,7 +23,7 @@ export function GuestAuditDetails({
         <span>{value.label}</span>
         <span>{guestRoleName(value.role)}</span>
         <span>
-          Gültig bis {new Date(value.expires).toLocaleString("de-DE")}
+          {uiText("Gültig bis")} {new Date(value.expires).toLocaleString(uiLocale())}
         </span>
       </>
     ) : (
@@ -35,15 +35,15 @@ export function GuestAuditDetails({
         {details.teamName} · {details.boardTitle}
       </p>
       <details open={expanded}>
-        <summary>Änderungsdetails</summary>
+        <summary>{uiText("Änderungsdetails")}</summary>
         <div className="guest-audit-comparison">
           <div>
-            <strong>Vorher</strong>
-            {state(details.before, "Noch nicht angelegt")}
+            <strong>{uiText("Vorher")}</strong>
+            {state(details.before, uiText("Noch nicht angelegt"))}
           </div>
           <div>
-            <strong>Nachher</strong>
-            {state(details.after, "Widerrufen")}
+            <strong>{uiText("Nachher")}</strong>
+            {state(details.after, uiText("Widerrufen"))}
           </div>
         </div>
       </details>

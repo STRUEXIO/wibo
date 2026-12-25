@@ -1,17 +1,18 @@
+import { uiText } from "../shared/i18n.mjs";
 import { editable } from "./editor.ts";
 import { update, type Item } from "./model.ts";
 
 export const stackActions = {
-  forward: "Eine Ebene nach vorne",
-  backward: "Eine Ebene nach hinten",
-  front: "Ganz nach vorne",
-  back: "Ganz nach hinten",
+  get forward() { return uiText("Eine Ebene nach vorne"); },
+  get backward() { return uiText("Eine Ebene nach hinten"); },
+  get front() { return uiText("Ganz nach vorne"); },
+  get back() { return uiText("Ganz nach hinten"); },
 };
 export type StackAction = keyof typeof stackActions;
 const limit = 1000000000;
 const blocked = () =>
   new Error(
-    "Zwischen gesperrten Elementen ist kein freier Ebenenwert verfügbar. Bitte die angrenzenden Elemente in der Ebenenliste entsperren.",
+    uiText("Zwischen gesperrten Elementen ist kein freier Ebenenwert verfügbar. Bitte die angrenzenden Elemente in der Ebenenliste entsperren."),
   );
 
 export function arrangeStack(
@@ -20,14 +21,14 @@ export function arrangeStack(
   action: StackAction,
 ): Item[] {
   if (!Object.hasOwn(stackActions, action))
-    throw new Error("Unbekannte Ebenenaktion.");
+    throw new Error(uiText("Unbekannte Ebenenaktion."));
   const selected = new Set(ids);
   const before = scene
     .filter((item) => !item.isDeleted)
     .sort((a, b) => (a.z ?? 0) - (b.z ?? 0) || a.index.localeCompare(b.index));
   if (before.some((item) => selected.has(item.id) && !editable(item)))
     throw new Error(
-      "Die Auswahl enthält gesperrte Elemente. Bitte zuerst in der Ebenenliste entsperren.",
+      uiText("Die Auswahl enthält gesperrte Elemente. Bitte zuerst in der Ebenenliste entsperren."),
     );
   let after = [...before];
   if (action === "front" || action === "back") {

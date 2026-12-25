@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { type Item, update } from "./model.ts";
 import { editable } from "./editor.ts";
 import {
@@ -32,7 +33,7 @@ export function connectionSelectionChanges(
   action: ConnectionAction,
 ): Item[] {
   if (!["straight", "orthogonal", "reverse", "detach"].includes(action))
-    throw new Error("Unbekannte Verbindungsaktion.");
+    throw new Error(uiText("Unbekannte Verbindungsaktion."));
   const unique = new Map(
     originals.filter(isConnector).map((item) => [item.id, item]),
   );
@@ -46,7 +47,7 @@ export function connectionSelectionChanges(
         (current.routing ?? "straight") !== (original.routing ?? "straight")
       )
         throw new Error(
-          "Die Linienführung wurde inzwischen geändert. Bitte die Auswahl erneut prüfen.",
+          uiText("Die Linienführung wurde inzwischen geändert. Bitte die Auswahl erneut prüfen."),
         );
       values.routing = action;
     } else if (action === "reverse") values.reverse = true;
@@ -55,10 +56,10 @@ export function connectionSelectionChanges(
   });
 }
 export const bindingSides = {
-  top: "Oben",
-  right: "Rechts",
-  bottom: "Unten",
-  left: "Links",
+  get top() { return uiText("Oben"); },
+  get right() { return uiText("Rechts"); },
+  get bottom() { return uiText("Unten"); },
+  get left() { return uiText("Links"); },
 };
 export function connectionTargets(
   scene: Item[],
@@ -67,12 +68,12 @@ export function connectionTargets(
 ) {
   const words = query
     .trim()
-    .toLocaleLowerCase("de")
+    .toLocaleLowerCase(uiLocale())
     .split(/\s+/)
     .filter(Boolean);
   const eligible = scene.filter(canBind);
   const matches = eligible.filter((item) => {
-    const text = `${item.text} ${labels[item.type]}`.toLocaleLowerCase("de");
+    const text = `${item.text} ${labels[item.type]}`.toLocaleLowerCase(uiLocale());
     return words.every((word) => text.includes(word));
   });
   const options = matches.slice(0, 80);
@@ -91,21 +92,21 @@ const sameBinding = (a: Item["startBinding"], b: Item["startBinding"]) =>
   a?.id === b?.id && a?.side === b?.side;
 export function connectionDraft(scene: Item[], item: Item): ConnectionDraft {
   if (item.isDeleted || !isConnector(item))
-    throw new Error("Bitte eine Linie oder einen Pfeil auswählen.");
+    throw new Error(uiText("Bitte eine Linie oder einen Pfeil auswählen."));
   return {
     item: structuredClone(item),
     points: endpoints(item, scene),
     targets: bindingKeys.map((key) => {
       const binding = item[key],
         target = scene.find((i) => i.id === binding?.id);
-      if (!binding) return "Freier Endpunkt";
+      if (!binding) return uiText("Freier Endpunkt");
       const side = {
         top: "oben",
         right: "rechts",
         bottom: "unten",
         left: "links",
       }[binding.side];
-      return `${target ? target.text.trim().slice(0, 70) || labels[target.type] : "Zielobjekt"} · ${side}${target?.isDeleted ? " (gelöscht, letzter Stand)" : ""}`;
+      return `${target ? target.text.trim().slice(0, 70) || labels[target.type] : uiText("Zielobjekt")} · ${side}${target?.isDeleted ? uiText(" (gelöscht, letzter Stand)") : ""}`;
     }) as [string, string],
   };
 }
@@ -142,20 +143,20 @@ export function connectionChanges(
     current.type !== original.type
   )
     throw new Error(
-      "Die Verbindung ist nicht mehr verfügbar. Bitte die Auswahl erneut öffnen.",
+      uiText("Die Verbindung ist nicht mehr verfügbar. Bitte die Auswahl erneut öffnen."),
     );
   if (!editable(current))
     throw new Error(
-      "Die Verbindung ist gesperrt. Auch „Nur verschieben“ erlaubt keine Änderung ihrer Endpunkte oder Richtung.",
+      uiText("Die Verbindung ist gesperrt. Auch „Nur verschieben“ erlaubt keine Änderung ihrer Endpunkte oder Richtung."),
     );
   if (!["straight", "orthogonal"].includes(values.routing))
-    throw new Error("Bitte eine gültige Linienführung wählen.");
+    throw new Error(uiText("Bitte eine gültige Linienführung wählen."));
   const points = endpoints(current, scene),
     bindings = bindingKeys.map((key) => current[key] ?? null);
   let geometryChanged = values.reverse;
   const conflict = () =>
     new Error(
-      "Die bearbeiteten Endpunkte oder Anker wurden inzwischen geändert. Bitte den Dialog mit dem aktuellen Stand erneut öffnen.",
+      uiText("Die bearbeiteten Endpunkte oder Anker wurden inzwischen geändert. Bitte den Dialog mit dem aktuellen Stand erneut öffnen."),
     );
   for (const n of [0, 1] as const) {
     const key = bindingKeys[n],
@@ -163,7 +164,7 @@ export function connectionChanges(
     const attachment = values.attach?.[n];
     if (attachment) {
       if (values.detach[n])
-        throw new Error("Bitte entweder ein Ziel wählen oder den Anker lösen.");
+        throw new Error(uiText("Bitte entweder ein Ziel wählen oder den Anker lösen."));
       const target = scene.find((item) => item.id === attachment.id);
       if (
         !target ||
@@ -171,7 +172,7 @@ export function connectionChanges(
         !Object.hasOwn(bindingSides, attachment.side)
       )
         throw new Error(
-          "Das gewählte Ziel oder seine Seite ist nicht mehr verfügbar. Bitte ein vorhandenes Objekt auswählen.",
+          uiText("Das gewählte Ziel oder seine Seite ist nicht mehr verfügbar. Bitte ein vorhandenes Objekt auswählen."),
         );
       const changedBinding = !sameBinding(attachment, original[key]);
       if (changedBinding || values.reverse) {
@@ -194,7 +195,7 @@ export function connectionChanges(
     );
     if (changed.length && original[key] && !detach)
       throw new Error(
-        "Bitte zuerst den Anker dieses Endpunkts lösen, um freie Koordinaten einzugeben.",
+        uiText("Bitte zuerst den Anker dieses Endpunkts lösen, um freie Koordinaten einzugeben."),
       );
     if (changed.length || detach || values.reverse) {
       if (!sameBinding(original[key], current[key])) throw conflict();
@@ -207,7 +208,7 @@ export function connectionChanges(
       const value = values.points[n][axis];
       if (!Number.isFinite(value) || Math.abs(value) > 1000000)
         throw new Error(
-          "Bitte gültige Endpunktkoordinaten zwischen −1.000.000 und 1.000.000 eingeben.",
+          uiText("Bitte gültige Endpunktkoordinaten zwischen −1.000.000 und 1.000.000 eingeben."),
         );
       points[n][axis] = value;
     }
@@ -220,7 +221,7 @@ export function connectionChanges(
     (current.routing ?? "straight") !== (original.routing ?? "straight")
   )
     throw new Error(
-      "Die Linienführung wurde inzwischen geändert. Bitte den Dialog erneut öffnen.",
+      uiText("Die Linienführung wurde inzwischen geändert. Bitte den Dialog erneut öffnen."),
     );
   if (!geometryChanged && !routeChanged) return [];
   const patch: Partial<Item> = {};
@@ -244,7 +245,7 @@ export function connectionChanges(
   const result = update(current, patch);
   if (!sceneSchema.safeParse({ elements: [result], files: {} }).success)
     throw new Error(
-      "Die Verbindung ist zu groß oder liegt außerhalb des gültigen Bereichs. Ihre Ausdehnung darf je Achse höchstens 10.000 Boardpunkte betragen.",
+      uiText("Die Verbindung ist zu groß oder liegt außerhalb des gültigen Bereichs. Ihre Ausdehnung darf je Achse höchstens 10.000 Boardpunkte betragen."),
     );
   return [result];
 }

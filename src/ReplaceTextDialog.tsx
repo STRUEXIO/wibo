@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useMemo, useState } from "react";
 import { Dialog } from "./Dialog";
 import { labels } from "./geometry";
@@ -29,7 +30,7 @@ export default function ReplaceTextDialog({
     [limit, setLimit] = useState(20);
   const sources = scope === "all" ? draft.all : draft.selected;
   const elementCount = (n: number) =>
-    `${n} ${n === 1 ? "Element" : "Elemente"}`;
+    `${n} ${n === 1 ? "Element" : uiText("Elemente")}`;
   const options = { search, replacement, caseSensitive };
   const preview = useMemo(
     () =>
@@ -49,7 +50,7 @@ export default function ReplaceTextDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Suchen und Ersetzen" busy={false} onClose={onClose}>
+      <Dialog title={uiText("Suchen und Ersetzen")} busy={false} onClose={onClose}>
         <form
           className="replace-text-form"
           onSubmit={(e) => {
@@ -63,7 +64,7 @@ export default function ReplaceTextDialog({
           }}
         >
           <label>
-            Bereich
+            {uiText("Bereich")}
             <select
               value={scope}
               onChange={(e) => {
@@ -72,16 +73,16 @@ export default function ReplaceTextDialog({
               }}
             >
               <option value="all">
-                Ganzes Board ({elementCount(draft.all.length)})
+                {uiText("Ganzes Board (")}{elementCount(draft.all.length)})
               </option>
               <option value="selected" disabled={!draft.selected.length}>
-                Auswahl ({elementCount(draft.selected.length)})
+                {uiText("Auswahl (")}{elementCount(draft.selected.length)})
               </option>
             </select>
           </label>
           <div className="replace-text-fields">
             <label>
-              Suchen nach
+              {uiText("Suchen nach")}
               <textarea
                 rows={2}
                 maxLength={5000}
@@ -93,7 +94,7 @@ export default function ReplaceTextDialog({
               />
             </label>
             <label>
-              Ersetzen durch
+              {uiText("Ersetzen durch")}
               <textarea
                 rows={2}
                 maxLength={5000}
@@ -114,54 +115,51 @@ export default function ReplaceTextDialog({
                 reset();
               }}
             />
-            Groß-/Kleinschreibung beachten
+            {uiText("Groß-/Kleinschreibung beachten")}
           </label>
           <small>
-            Wörtliche Suche einschließlich Leerzeichen und Zeilenumbrüchen. Ein
-            leeres Ersatzfeld entfernt die Fundstellen. Rahmen: nur Titel;
-            Bilder: nur Beschreibung. Links, Kommentare und Dateinamen werden
-            nicht durchsucht.
+            {uiText("Wörtliche Suche einschließlich Leerzeichen und Zeilenumbrüchen. Ein leeres Ersatzfeld entfernt die Fundstellen. Rahmen: nur Titel; Bilder: nur Beschreibung. Links, Kommentare und Dateinamen werden nicht durchsucht.")}
           </small>
           <output aria-live="polite">
             {preview
-              ? `${preview.occurrences} ${preview.occurrences === 1 ? "Fundstelle" : "Fundstellen"} · ${preview.changes === 1 ? "1 Element wird geändert" : `${preview.changes} Elemente werden geändert`}`
-              : "Suchtext eingeben, um die Vorschau zu sehen."}
+              ? `${preview.occurrences} ${preview.occurrences === 1 ? uiText("Fundstelle") : uiText("Fundstellen")} · ${preview.changes === 1 ? uiText("1 Element wird geändert") : uiText("{0} Elemente werden geändert", preview.changes)}`
+              : uiText("Suchtext eingeben, um die Vorschau zu sehen.")}
           </output>
           {preview && !preview.occurrences && (
-            <p>Keine Fundstellen in diesem Bereich.</p>
+            <p>{uiText("Keine Fundstellen in diesem Bereich.")}</p>
           )}
           {preview?.occurrences && !preview.changes ? (
-            <p>Die Texte bleiben unverändert.</p>
+            <p>{uiText("Die Texte bleiben unverändert.")}</p>
           ) : null}
           {!!preview?.rows.length && (
             <section
-              aria-label="Ersetzungsvorschau"
+              aria-label={uiText("Ersetzungsvorschau")}
               className="replace-text-preview"
             >
               {preview.rows.slice(0, limit).map((row, index) => (
                 <article key={row.original.id}>
                   <strong>
                     {index + 1}. {labels[row.original.type]} · {row.occurrences}{" "}
-                    {row.occurrences === 1 ? "Fundstelle" : "Fundstellen"}
+                    {row.occurrences === 1 ? uiText("Fundstelle") : uiText("Fundstellen")}
                   </strong>
                   <div className="replace-text-fields">
                     <div>
-                      <small>Bisher</small>
+                      <small>{uiText("Bisher")}</small>
                       <pre
                         tabIndex={0}
-                        aria-label={`Bisheriger Text ${index + 1}`}
+                        aria-label={uiText("Bisheriger Text {0}", index + 1)}
                       >
-                        {row.original.text || "(leer)"}
+                        {row.original.text || uiText("(leer)")}
                       </pre>
                     </div>
                     <div>
                       <small>
-                        Danach{!row.changed ? " · unverändert" : ""}
+                        {uiText("Danach")}{!row.changed ? uiText(" · unverändert") : ""}
                       </small>
-                      <pre tabIndex={0} aria-label={`Neuer Text ${index + 1}`}>
+                      <pre tabIndex={0} aria-label={uiText("Neuer Text {0}", index + 1)}>
                         {row.issue?.includes("5.000")
-                          ? "Keine gültige Vorschau"
-                          : row.after || "(leer)"}
+                          ? uiText("Keine gültige Vorschau")
+                          : row.after || uiText("(leer)")}
                       </pre>
                     </div>
                   </div>
@@ -170,13 +168,12 @@ export default function ReplaceTextDialog({
               ))}
               {preview.rows.length > limit && (
                 <button type="button" onClick={() => setLimit((n) => n + 20)}>
-                  Weitere Vorschauen anzeigen
+                  {uiText("Weitere Vorschauen anzeigen")}
                 </button>
               )}
               {preview.rows.length === 200 && (
                 <small>
-                  Die Vorschau zeigt höchstens 200 passende Elemente, Änderungen
-                  zuerst.
+                  {uiText("Die Vorschau zeigt höchstens 200 passende Elemente, Änderungen zuerst.")}
                 </small>
               )}
             </section>
@@ -187,21 +184,18 @@ export default function ReplaceTextDialog({
             </p>
           )}
           <small>
-            Stand beim Öffnen. Neue Elemente werden erst nach erneutem Öffnen
-            berücksichtigt. Alle Änderungen werden gemeinsam übernommen und
-            lassen sich mit einem Schritt rückgängig machen. Größen bleiben
-            erhalten.
+            {uiText("Stand beim Öffnen. Neue Elemente werden erst nach erneutem Öffnen berücksichtigt. Alle Änderungen werden gemeinsam übernommen und lassen sich mit einem Schritt rückgängig machen. Größen bleiben erhalten.")}
           </small>
           <div className="actions">
             <button type="button" onClick={onClose}>
-              Abbrechen
+              {uiText("Abbrechen")}
             </button>
             <button
               type="submit"
               className="primary"
               disabled={!preview?.changes || !!preview.issue}
             >
-              Alle ersetzen
+              {uiText("Alle ersetzen")}
             </button>
           </div>
         </form>

@@ -1,3 +1,4 @@
+import { useLanguage } from "./language";
 import {
   createContext,
   useContext,
@@ -103,18 +104,19 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 export function ThemeChoice() {
+  const { t } = useLanguage();
   const { preference, setPreference } = useAppearance();
   return (
     <label>
-      Darstellung
+      {t("Darstellung")}
       <select
         value={preference}
         onChange={(e) => setPreference(e.target.value)}
       >
-        <option value="default">Vorgabe der Instanz</option>
-        <option value="light">Hell</option>
-        <option value="dark">Dunkel</option>
-        <option value="system">Wie mein Gerät</option>
+        <option value="default">{t("Vorgabe der Instanz")}</option>
+        <option value="light">{t("Hell")}</option>
+        <option value="dark">{t("Dunkel")}</option>
+        <option value="system">{t("Wie mein Gerät")}</option>
       </select>
     </label>
   );

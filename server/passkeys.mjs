@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomBytes } from "node:crypto";
 import { parseCookie, stringifySetCookie } from "cookie";
 import {
@@ -33,7 +34,7 @@ export function registerPasskeys(
   function remember(res, challenge, userId) {
     prune();
     if (challenges.size > 10000)
-      fail("Zu viele Anmeldeversuche. Bitte später erneut.", 503);
+      fail(uiText("Zu viele Anmeldeversuche. Bitte später erneut."), 503);
     const key = randomBytes(24).toString("base64url");
     challenges.set(key, { challenge, userId, expires: Date.now() + ttl });
     res.append(
@@ -63,7 +64,7 @@ export function registerPasskeys(
       }),
     );
     if (!entry || entry.expires < Date.now())
-      fail("Die Passkey-Anfrage ist abgelaufen. Bitte erneut versuchen.", 400);
+      fail(uiText("Die Passkey-Anfrage ist abgelaufen. Bitte erneut versuchen."), 400);
     return entry;
   }
   const decode = (row) => ({
@@ -99,7 +100,7 @@ export function registerPasskeys(
           req.user.id,
         ])
       ).rows;
-      if (existing.length >= 20) fail("Höchstens 20 Passkeys pro Konto.");
+      if (existing.length >= 20) fail(uiText("Höchstens 20 Passkeys pro Konto."));
       const options = await generateRegistrationOptions({
         rpName,
         rpID,
@@ -130,7 +131,7 @@ export function registerPasskeys(
       .parse(req.body);
     const entry = take(req, res);
     if (entry.userId !== req.user.id)
-      fail("Die Passkey-Anfrage gehört zu einem anderen Konto.", 403);
+      fail(uiText("Die Passkey-Anfrage gehört zu einem anderen Konto."), 403);
     let verification;
     try {
       verification = await verifyRegistrationResponse({
@@ -141,9 +142,9 @@ export function registerPasskeys(
         requireUserVerification: false,
       });
     } catch (error) {
-      fail(`Passkey konnte nicht geprüft werden: ${error.message}`);
+      fail(uiText("Passkey konnte nicht geprüft werden: {0}", error.message));
     }
-    if (!verification.verified) fail("Passkey konnte nicht bestätigt werden.");
+    if (!verification.verified) fail(uiText("Passkey konnte nicht bestätigt werden."));
     const credential = verification.registrationInfo.credential;
     const c = await db.connect();
     try {
@@ -170,7 +171,7 @@ export function registerPasskeys(
     } catch (error) {
       await c.query("ROLLBACK");
       if (error.code === "23505")
-        fail("Dieser Passkey ist bereits eingetragen.", 409);
+        fail(uiText("Dieser Passkey ist bereits eingetragen."), 409);
       throw error;
     } finally {
       c.release();
@@ -187,7 +188,7 @@ export function registerPasskeys(
           [req.params.id, req.user.id],
         )
       ).rows.length;
-      if (!removed) fail("Passkey nicht gefunden.", 404);
+      if (!removed) fail(uiText("Passkey nicht gefunden."), 404);
       await recordAudit(c, {
         action: "passkey.removed",
         actor: req.user,
@@ -228,7 +229,7 @@ export function registerPasskeys(
     ).rows[0];
     const denied = () =>
       fail(
-        "Dieser Passkey ist hier nicht bekannt oder das Konto ist gesperrt.",
+        uiText("Dieser Passkey ist hier nicht bekannt oder das Konto ist gesperrt."),
         401,
       );
     if (!row || row.disabled) denied();

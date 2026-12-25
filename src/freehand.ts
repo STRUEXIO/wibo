@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { rotatePoint, centerOf, visualBox } from "../shared/rotation.mjs";
 import { update, type Item } from "./model.ts";
 import { editable, type Point } from "./editor.ts";
@@ -114,7 +115,7 @@ export function eraserHits(
 export function erasePenItems(scene: Item[], originals: Item[]): Item[] {
   if (originals.length > 200)
     throw new Error(
-      "Bitte höchstens 200 Freihandstriche mit einer Geste radieren.",
+      uiText("Bitte höchstens 200 Freihandstriche mit einer Geste radieren."),
     );
   const current = new Map(scene.map((item) => [item.id, item]));
   return [
@@ -129,7 +130,7 @@ export function erasePenItems(scene: Item[], originals: Item[]): Item[] {
       item.versionNonce !== original.versionNonce
     )
       throw new Error(
-        "Ein getroffener Strich wurde inzwischen geändert oder gesperrt. Bitte erneut radieren.",
+        uiText("Ein getroffener Strich wurde inzwischen geändert oder gesperrt. Bitte erneut radieren."),
       );
     return [update(item, { isDeleted: true })];
   });

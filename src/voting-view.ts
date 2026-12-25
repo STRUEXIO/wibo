@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type {
   Allocation,
   VotingResult,
@@ -69,25 +70,25 @@ export function rankedResults(
 /** Accepts a closed aggregate only; never serializes a ballot or actor identity. */
 export function votingCsv(round: VotingResult, boardTitle: string) {
   if (round.closedAt === null)
-    throw new Error("Bitte die Abstimmung zuerst beenden.");
+    throw new Error(uiText("Bitte die Abstimmung zuerst beenden."));
   const results = rankedResults(round.results);
   const total = results.reduce((sum, row) => sum + row.count, 0);
   const rows = [
     [
       "Board",
-      "Frage",
-      "Runde-ID",
-      "Gestartet (UTC)",
-      "Beendet (UTC)",
-      "Teilnehmer mit Punkten",
-      "Punkte pro Person",
-      "Maximal pro Objekt",
-      "Punkte insgesamt",
-      "Rang",
-      "Objekt-ID",
-      "Beschriftung beim Start",
-      "Punkte",
-      "Anteil an allen Punkten (%)",
+      uiText("Frage"),
+      uiText("Runde-ID"),
+      uiText("Gestartet (UTC)"),
+      uiText("Beendet (UTC)"),
+      uiText("Teilnehmer mit Punkten"),
+      uiText("Punkte pro Person"),
+      uiText("Maximal pro Objekt"),
+      uiText("Punkte insgesamt"),
+      uiText("Rang"),
+      uiText("Objekt-ID"),
+      uiText("Beschriftung beim Start"),
+      uiText("Punkte"),
+      uiText("Anteil an allen Punkten (%)"),
     ],
   ];
   for (const row of results)
@@ -112,12 +113,12 @@ export function votingCsv(round: VotingResult, boardTitle: string) {
       .replace(/[<>:"/\\|?*\u0000-\u001f\u007f-\u009f]/g, "_")
       .trim()
       .slice(0, 80)
-      .replace(/[. ]+$/g, "") || "Abstimmung";
+      .replace(/[. ]+$/g, "") || uiText("Abstimmung");
   return {
     text:
       "\ufeff" +
       rows.map((row) => row.map(csvCell).join(";")).join("\r\n") +
       "\r\n",
-    name: `WiBo-${safeTitle}-Ergebnis-${new Date(round.closedAt).toISOString().slice(0, 10)}.csv`,
+    name: uiText("WiBo-{0}-Ergebnis-{1}.csv", safeTitle, new Date(round.closedAt).toISOString().slice(0, 10)),
   };
 }

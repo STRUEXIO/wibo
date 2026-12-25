@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { reconcileText, type TextRun } from "../shared/rich-text.mjs";
 export type Item = {
   richText?: TextRun[];
@@ -127,11 +128,11 @@ export function newItem(
             : 160,
     text:
       type === "rectangle"
-        ? "Deine Idee"
+        ? uiText("Deine Idee")
         : type === "text"
-          ? "Text eingeben"
+          ? uiText("Text eingeben")
           : type === "frame"
-            ? "Rahmen"
+            ? uiText("Rahmen")
             : "",
     color,
     version: 1,

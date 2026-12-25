@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "./Dialog";
 import { elementLink } from "./element-link";
@@ -47,15 +48,14 @@ export function ElementLinkDialog({
       onCut={(e) => e.stopPropagation()}
       onPaste={(e) => e.stopPropagation()}
     >
-      <Dialog title="Link zu diesem Element" busy={busy} onClose={onClose}>
+      <Dialog title={uiText("Link zu diesem Element")} busy={busy} onClose={onClose}>
         <div className="element-link-content">
           <p>
             <strong>{labels[item.type]}</strong>
             {item.text ? `: ${item.text.slice(0, 160)}` : ""}
           </p>
           <p>
-            Der Link öffnet das Board und zeigt dieses Element. Position,
-            Gruppierung und Sperren bleiben erhalten.
+            {uiText("Der Link öffnet das Board und zeigt dieses Element. Position, Gruppierung und Sperren bleiben erhalten.")}
           </p>
           {guestToken && (
             <label className="element-link-guest">
@@ -69,18 +69,17 @@ export function ElementLinkDialog({
                   setError("");
                 }}
               />
-              Vorhandenen Gastzugang in den Link übernehmen
+              {uiText("Vorhandenen Gastzugang in den Link übernehmen")}
             </label>
           )}
           <p>
             {includeGuest
-              ? "Dieser Link enthält deinen Gastzugang. Wer ihn erhält, kann das Board mit dessen bestehenden Rechten bis zum Ablauf oder Widerruf öffnen."
-              : "Der Link enthält keinen Gastzugang und vergibt keine neuen Rechte. Empfänger benötigen Zugriff über ihr Teamkonto."}
+              ? uiText("Dieser Link enthält deinen Gastzugang. Wer ihn erhält, kann das Board mit dessen bestehenden Rechten bis zum Ablauf oder Widerruf öffnen.")
+              : uiText("Der Link enthält keinen Gastzugang und vergibt keine neuen Rechte. Empfänger benötigen Zugriff über ihr Teamkonto.")}
           </p>
           {!available && (
             <p role="alert" className="error">
-              Dieses Element wurde inzwischen entfernt. Bitte den Dialog
-              schließen und ein anderes Ziel wählen.
+              {uiText("Dieses Element wurde inzwischen entfernt. Bitte den Dialog schließen und ein anderes Ziel wählen.")}
             </p>
           )}
           {issue && (
@@ -89,7 +88,7 @@ export function ElementLinkDialog({
             </p>
           )}
           <label>
-            Elementlink
+            {uiText("Elementlink")}
             <textarea
               ref={input}
               rows={4}
@@ -99,10 +98,10 @@ export function ElementLinkDialog({
             />
           </label>
           {error && <p role="status">{error}</p>}
-          {copied && <p role="status">Elementlink kopiert.</p>}
+          {copied && <p role="status">{uiText("Elementlink kopiert.")}</p>}
           <div className="actions">
             <button type="button" disabled={busy} onClick={onClose}>
-              Schließen
+              {uiText("Schließen")}
             </button>
             <button
               className="primary"
@@ -118,7 +117,7 @@ export function ElementLinkDialog({
                 } catch {
                   if (alive.current) {
                     setError(
-                      "Automatisches Kopieren ist hier nicht verfügbar. Den markierten Link mit Strg/⌘+C oder dem Kopiermenü übernehmen.",
+                      uiText("Automatisches Kopieren ist hier nicht verfügbar. Den markierten Link mit Strg/⌘+C oder dem Kopiermenü übernehmen."),
                     );
                     input.current?.focus();
                     input.current?.select();
@@ -128,7 +127,7 @@ export function ElementLinkDialog({
                 }
               }}
             >
-              {busy ? "Wird kopiert …" : "Link kopieren"}
+              {busy ? uiText("Wird kopiert …") : uiText("Link kopieren")}
             </button>
           </div>
         </div>

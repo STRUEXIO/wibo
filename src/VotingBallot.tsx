@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { useEffect, useRef, useState } from "react";
 import type { Item } from "./model";
 import type { Voting } from "./useVoting";
@@ -38,7 +39,7 @@ export function VotingBallot({
   return (
     <div className="voting-ballot">
       <label>
-        Vorschläge durchsuchen
+        {uiText("Vorschläge durchsuchen")}
         <input
           ref={input}
           type="search"
@@ -49,28 +50,27 @@ export function VotingBallot({
       </label>
       {writable && (
         <label>
-          Meine Punkte filtern
+          {uiText("Meine Punkte filtern")}
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value as BallotFilter)}
           >
             <option value="all">
-              Alle Vorschläge ({round.targets.length})
+              {uiText("Alle Vorschläge (")}{round.targets.length})
             </option>
-            <option value="mine">Mit meinen Punkten ({mine})</option>
+            <option value="mine">{uiText("Mit meinen Punkten (")}{mine})</option>
             <option value="unused">
-              Ohne meine Punkte ({round.targets.length - mine})
+              {uiText("Ohne meine Punkte (")}{round.targets.length - mine})
             </option>
           </select>
         </label>
       )}
       <small>
-        Suche und Filter verändern deine Punkte nicht. Gesucht wird in den beim
-        Start gespeicherten Beschriftungen.
+        {uiText("Suche und Filter verändern deine Punkte nicht. Gesucht wird in den beim Start gespeicherten Beschriftungen.")}
       </small>
       <p role="status">
-        Angezeigt: {Math.min(limit, results.length)} / {results.length} ·{" "}
-        {round.targets.length} Vorschläge insgesamt
+        {uiText("Angezeigt:")} {Math.min(limit, results.length)} / {results.length} ·{" "}
+        {round.targets.length} {uiText("Vorschläge insgesamt")}
       </p>
       {(query || filter !== "all") && (
         <button
@@ -79,10 +79,10 @@ export function VotingBallot({
             setFilter("all");
           }}
         >
-          Vorschlagsfilter zurücksetzen
+          {uiText("Vorschlagsfilter zurücksetzen")}
         </button>
       )}
-      <ol className="voting-options" aria-label="Vorschläge zur Abstimmung">
+      <ol className="voting-options" aria-label={uiText("Vorschläge zur Abstimmung")}>
         {results.slice(0, limit).map((target) => {
           const item = items.find(
             (item) => item.id === target.id && !item.isDeleted,
@@ -104,23 +104,23 @@ export function VotingBallot({
               <strong>{target.label}</strong>
               <button disabled={!item} onClick={() => item && onLocate(item)}>
                 {item
-                  ? "Objekt anzeigen"
-                  : "Objekt entfernt · Beschriftung bleibt"}
+                  ? uiText("Objekt anzeigen")
+                  : uiText("Objekt entfernt · Beschriftung bleibt")}
               </button>
               {writable && (
                 <div className="voting-counter">
                   <button
-                    aria-label={`Punkt entfernen: ${target.label}`}
+                    aria-label={uiText("Punkt entfernen: {0}", target.label)}
                     disabled={disabled || count === 0}
                     onClick={() => void vote(-1)}
                   >
                     −
                   </button>
-                  <output aria-label={`Deine Punkte: ${target.label}`}>
+                  <output aria-label={uiText("Deine Punkte: {0}", target.label)}>
                     {count}
                   </output>
                   <button
-                    aria-label={`Punkt vergeben: ${target.label}`}
+                    aria-label={uiText("Punkt vergeben: {0}", target.label)}
                     disabled={
                       disabled ||
                       used >= round.budget ||
@@ -137,11 +137,11 @@ export function VotingBallot({
         })}
       </ol>
       {!results.length && (
-        <p>Keine passenden Vorschläge. Suche oder Filter ändern.</p>
+        <p>{uiText("Keine passenden Vorschläge. Suche oder Filter ändern.")}</p>
       )}
       {results.length > limit && (
         <button onClick={() => setLimit((value) => value + 20)}>
-          Weitere Vorschläge anzeigen
+          {uiText("Weitere Vorschläge anzeigen")}
         </button>
       )}
     </div>

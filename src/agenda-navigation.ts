@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import type { Item } from "./model.ts";
 import { orderedFrames } from "./frame-order.ts";
 import { normalizeSearch } from "./navigation.ts";
@@ -45,7 +46,7 @@ export function agendaEntries(
     })
     .filter(({ frame, number }) => {
       const text = normalizeSearch(
-        `${number} ${frame.text || "Rahmen"} ${frame.frameDescription || ""}`,
+        `${number} ${frame.text || uiText("Rahmen")} ${frame.frameDescription || ""}`,
       );
       return (
         (filter !== "untimed" || frame.frameMinutes === undefined) &&

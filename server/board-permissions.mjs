@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
@@ -45,7 +46,7 @@ export function boardPermissions({ db, identity, teamRole, refreshMember }) {
       ])
     ).rows[0];
     if (!board || (await teamRole(req, board.team_id, c)) !== "owner")
-      fail("Nur Team-Besitzer dürfen Boardrechte verwalten.");
+      fail(uiText("Nur Team-Besitzer dürfen Boardrechte verwalten."));
     return board;
   }
   async function members(c, board) {
@@ -91,7 +92,7 @@ export function boardPermissions({ db, identity, teamRole, refreshMember }) {
       if (input.capabilities && (!input.role || input.role === "none"))
         return res
           .status(400)
-          .json({ error: "Einzelrechte benötigen eine aktive Boardrolle." });
+          .json({ error: uiText("Einzelrechte benötigen eine aktive Boardrolle.") });
       const c = await db.connect();
       let board;
       try {
@@ -101,15 +102,15 @@ export function boardPermissions({ db, identity, teamRole, refreshMember }) {
         const member = (await members(c, board)).find(
           (row) => row.id === req.params.user,
         );
-        if (!member) fail("Diese Person ist nicht mehr im Team.", 404);
+        if (!member) fail(uiText("Diese Person ist nicht mehr im Team."), 404);
         if (member.team_role === "owner")
-          fail("Besitzer behalten den vollständigen Zugriff.");
+          fail(uiText("Besitzer behalten den vollständigen Zugriff."));
         if (
           member.member_revision !== input.memberRevision ||
           (member.revision ?? null) !== input.revision
         )
           fail(
-            "Team- oder Boardrechte wurden inzwischen geändert. Bitte den aktuellen Stand laden.",
+            uiText("Team- oder Boardrechte wurden inzwischen geändert. Bitte den aktuellen Stand laden."),
             409,
           );
         // Keep an explicit inheritance row: revisions also protect set/reset races.

@@ -1,3 +1,4 @@
+import { uiLocale } from "../shared/i18n.mjs";
 import { isAssetItem } from "../shared/media.mjs";
 import type { Item } from "./model.ts";
 import { normalizeSearch } from "./navigation.ts";
@@ -65,7 +66,7 @@ export function findFiles(
     .sort(
       (a, b) =>
         (sort === "name"
-          ? a.name.localeCompare(b.name, "de", {
+          ? a.name.localeCompare(b.name, uiLocale(), {
               numeric: true,
               sensitivity: "base",
             })
@@ -78,8 +79,8 @@ export function fileSize(bytes: number) {
   return bytes < 1024
     ? `${bytes} B`
     : bytes < 1024 * 1024
-      ? `${(bytes / 1024).toLocaleString("de-DE", { maximumFractionDigits: 1 })} KB`
+      ? `${(bytes / 1024).toLocaleString(uiLocale(), { maximumFractionDigits: 1 })} KB`
       : bytes < 1024 * 1024 * 1024
-        ? `${(bytes / (1024 * 1024)).toLocaleString("de-DE", { maximumFractionDigits: 1 })} MB`
-        : `${(bytes / (1024 * 1024 * 1024)).toLocaleString("de-DE", { maximumFractionDigits: 1 })} GB`;
+        ? `${(bytes / (1024 * 1024)).toLocaleString(uiLocale(), { maximumFractionDigits: 1 })} MB`
+        : `${(bytes / (1024 * 1024 * 1024)).toLocaleString(uiLocale(), { maximumFractionDigits: 1 })} GB`;
 }

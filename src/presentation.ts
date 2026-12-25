@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { update, type Item } from "./model.ts";
 import { inBox, editable } from "./editor.ts";
 import { orderedFrames } from "./frame-order.ts";
@@ -25,7 +26,7 @@ export function moveSlide(
   );
   if (changes.some((i) => !editable(i)))
     throw new Error(
-      "Die Reihenfolge betrifft gesperrte Rahmen. Bitte diese zuerst entsperren.",
+      uiText("Die Reihenfolge betrifft gesperrte Rahmen. Bitte diese zuerst entsperren."),
     );
   return changes;
 }

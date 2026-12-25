@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { protectedBoard } from "./privacy.mjs";
 import { sendAsset } from "./asset-store.mjs";
 import { randomUUID } from "node:crypto";
@@ -39,7 +40,7 @@ export function registerVersions(
     if (!role)
       return res.status(403).json({
         error:
-          "Gespeicherte Stände sind nur für Mitglieder dieses Teams verfügbar.",
+          uiText("Gespeicherte Stände sind nur für Mitglieder dieses Teams verfügbar."),
       });
     req.versionBoard = board;
     req.versionRole = role;
@@ -57,7 +58,7 @@ export function registerVersions(
       ? next()
       : res.status(403).json({
           error:
-            "Zum Sichern oder Kopieren sind Bearbeitungsrechte erforderlich.",
+            uiText("Zum Sichern oder Kopieren sind Bearbeitungsrechte erforderlich."),
         });
   async function authorizeWrite(req, c, copying = false) {
     await c.query("SELECT id FROM account_guard WHERE id=1 FOR UPDATE");
@@ -71,7 +72,7 @@ export function registerVersions(
         ).rows[0],
       )
     )
-      fail("Gespeicherte Stände pausieren während geschützter Phasen.", 409);
+      fail(uiText("Gespeicherte Stände pausieren während geschützter Phasen."), 409);
     if (
       !(await memberCapability(
         req,
@@ -85,7 +86,7 @@ export function registerVersions(
           await teamRole(req, req.versionBoard.team_id, c),
         ))
     )
-      fail("Für diese Aktion fehlen die Board- oder Teamrechte.", 403);
+      fail(uiText("Für diese Aktion fehlen die Board- oder Teamrechte."), 403);
   }
   const source = async (c, board, id, lock = false) => {
     const row = (
@@ -94,7 +95,7 @@ export function registerVersions(
         [id, board],
       )
     ).rows[0];
-    if (!row) fail("Gespeicherter Stand nicht gefunden.", 404);
+    if (!row) fail(uiText("Gespeicherter Stand nicht gefunden."), 404);
     return row;
   };
   app.get("/api/boards/:id/versions", needUser, access, async (req, res) => {
@@ -126,7 +127,7 @@ export function registerVersions(
           [req.params.version, req.params.asset, req.params.id],
         )
       ).rows[0];
-      if (!a) return res.status(404).json({ error: "Bild nicht gefunden." });
+      if (!a) return res.status(404).json({ error: uiText("Bild nicht gefunden.") });
       await sendAsset(assetStore, a, res.type("image/webp"));
     },
   );
@@ -149,7 +150,7 @@ export function registerVersions(
             [req.params.id],
           )
         ).rows[0];
-        if (!board) fail("Board nicht gefunden.", 404);
+        if (!board) fail(uiText("Board nicht gefunden."), 404);
         const existing = (
           await c.query("SELECT * FROM board_versions WHERE id=$1", [input.id])
         ).rows[0];
@@ -158,7 +159,7 @@ export function registerVersions(
             existing.board_id !== req.params.id ||
             existing.title !== input.title
           )
-            fail("Diese Speicheranfrage wurde bereits anders verwendet.");
+            fail(uiText("Diese Speicheranfrage wurde bereits anders verwendet."));
           result = existing;
           repeated = true;
         } else {
@@ -169,7 +170,7 @@ export function registerVersions(
           ).rows.length;
           if (count >= 30)
             fail(
-              "Maximal 30 gespeicherte Stände pro Board. Ein Besitzer kann nicht mehr benötigte Stände löschen.",
+              uiText("Maximal 30 gespeicherte Stände pro Board. Ein Besitzer kann nicht mehr benötigte Stände löschen."),
               422,
             );
           const scene = versionScene(board.scene),
@@ -189,14 +190,14 @@ export function registerVersions(
             ).rows[0];
             if (!a)
               fail(
-                "Eine verwendete Datei fehlt. Der Stand wurde nicht gespeichert.",
+                uiText("Eine verwendete Datei fehlt. Der Stand wurde nicht gespeichert."),
               );
             bytes += a.size;
             assets.push(a);
           }
           if (bytes > 1024 * 1024 * 1024)
             fail(
-              "Die Dateien eines gespeicherten Stands dürfen zusammen höchstens 1 GB groß sein.",
+              uiText("Die Dateien eines gespeicherten Stands dürfen zusammen höchstens 1 GB groß sein."),
               422,
             );
           result = {
@@ -314,7 +315,7 @@ export function registerVersions(
     async (req, res) => {
       if (req.versionRole !== "owner")
         return res.status(403).json({
-          error: "Nur Team-Besitzer dürfen gespeicherte Stände löschen.",
+          error: uiText("Nur Team-Besitzer dürfen gespeicherte Stände löschen."),
         });
       await db.query("DELETE FROM board_versions WHERE id=$1 AND board_id=$2", [
         req.params.version,

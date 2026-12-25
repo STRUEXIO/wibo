@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 /**
  * A visibility change must not overtake an in-flight API response or scene
  * write. WiBo runs one app process (also required by its live room state).
@@ -75,7 +76,7 @@ export function privacyBarrier() {
       timeout = setTimeout(() => {
         res.status(409).json({
           error:
-            "Noch laufende Anfragen. Bitte kurz warten und die Sichtbarkeit erneut ändern.",
+            uiText("Noch laufende Anfragen. Bitte kurz warten und die Sichtbarkeit erneut ändern."),
         });
       }, 10000);
       timeout.unref?.();

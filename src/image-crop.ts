@@ -1,3 +1,4 @@
+import { uiText } from "../shared/i18n.mjs";
 import { rotatePoint, centerOf } from "../shared/rotation.mjs";
 import type { Item } from "./model.ts";
 import { update } from "./model.ts";
@@ -13,7 +14,7 @@ export function cropImage(
   const parsed = imageCropSchema.safeParse(next);
   if (!parsed.success)
     throw new Error(
-      "Bitte einen Ausschnitt innerhalb des Bildes wählen, mindestens 1 % je Seite.",
+      uiText("Bitte einen Ausschnitt innerhalb des Bildes wählen, mindestens 1 % je Seite."),
     );
   const current = scene.find((item) => item.id === original.id);
   if (
@@ -23,7 +24,7 @@ export function cropImage(
     !editable(current)
   )
     throw new Error(
-      "Das Bild wurde entfernt oder gesperrt. Bitte den Dialog erneut öffnen.",
+      uiText("Das Bild wurde entfernt oder gesperrt. Bitte den Dialog erneut öffnen."),
     );
   const before = original.crop ?? fullImageCrop,
     now = current.crop ?? fullImageCrop;
@@ -37,7 +38,7 @@ export function cropImage(
     )
   )
     throw new Error(
-      "Bildgröße oder Ausschnitt wurden inzwischen geändert. Bitte den Dialog erneut öffnen.",
+      uiText("Bildgröße oder Ausschnitt wurden inzwischen geändert. Bitte den Dialog erneut öffnen."),
     );
   if (
     ["x", "y", "width", "height"].every(
@@ -69,7 +70,7 @@ export function cropImage(
   changed.y = rotatedCenter.y - changed.height / 2;
   if (!sceneSchema.safeParse({ elements: [changed], files: {} }).success)
     throw new Error(
-      "Der Ausschnitt überschreitet die erlaubten Objektmaße. Bitte das Bild vorher skalieren.",
+      uiText("Der Ausschnitt überschreitet die erlaubten Objektmaße. Bitte das Bild vorher skalieren."),
     );
   return [changed];
 }

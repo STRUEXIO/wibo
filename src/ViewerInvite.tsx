@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { useEffect, useState } from "react";
 import { Copy } from "lucide-react";
 import { Dialog } from "./Dialog";
@@ -78,7 +79,7 @@ export function ViewerInvite({
         `/boards/${encodeURIComponent(boardId)}/invites`,
         "POST",
         {
-          label: `Präsentation ${new Date().toLocaleDateString("de-DE")}`,
+          label: uiText("Präsentation {0}", new Date().toLocaleDateString(uiLocale())),
           role: "viewer",
           hours: 24,
         },
@@ -90,7 +91,7 @@ export function ViewerInvite({
       setMode("guest");
     } catch (e) {
       setError(
-        (e as Error).message || "Der Gastlink konnte nicht erstellt werden.",
+        (e as Error).message || uiText("Der Gastlink konnte nicht erstellt werden."),
       );
     } finally {
       setBusy(false);
@@ -102,31 +103,30 @@ export function ViewerInvite({
       setCopied(text);
     } catch {
       setError(
-        "Kopieren ist hier nicht erlaubt. Bitte den Link markieren und kopieren.",
+        uiText("Kopieren ist hier nicht erlaubt. Bitte den Link markieren und kopieren."),
       );
     }
   }
   return (
     <div className="viewer-invite" onKeyDown={(e) => e.stopPropagation()}>
-      <Dialog title="Zuschauer einladen" busy={busy} onClose={onClose}>
+      <Dialog title={uiText("Zuschauer einladen")} busy={busy} onClose={onClose}>
         {!canShare ? (
           <p role="status">
-            Nur Bearbeiter und Besitzer können ihre Präsentation teilen. Bitte
-            eine dieser Personen, zu präsentieren.
+            {uiText("Nur Bearbeiter und Besitzer können ihre Präsentation teilen. Bitte eine dieser Personen, zu präsentieren.")}
           </p>
         ) : (
           <>
             <div
               className="viewer-invite-modes"
               role="radiogroup"
-              aria-label="Für wen"
+              aria-label={uiText("Für wen")}
             >
               <button
                 role="radio"
                 aria-checked={mode === "team"}
                 onClick={() => setMode("team")}
               >
-                Teammitglieder
+                {uiText("Teammitglieder")}
               </button>
               <button
                 role="radio"
@@ -134,34 +134,34 @@ export function ViewerInvite({
                 disabled={!guestLink && !canCreateGuestLink}
                 title={
                   !guestLink && !canCreateGuestLink
-                    ? "Gastlinks können nur Team-Besitzer erstellen."
+                    ? uiText("Gastlinks können nur Team-Besitzer erstellen.")
                     : undefined
                 }
                 onClick={() => setMode("guest")}
               >
-                Gäste ohne Konto
+                {uiText("Gäste ohne Konto")}
               </button>
             </div>
             {url ? (
               <>
                 <QrSvg
                   text={url}
-                  label="QR-Code zum Mitverfolgen der Präsentation"
+                  label={uiText("QR-Code zum Mitverfolgen der Präsentation")}
                 />
                 <p className="viewer-invite-hint">
                   {mode === "team"
-                    ? "Scannen, anmelden – das Gerät folgt deiner Präsentation automatisch."
-                    : `Nur ansehen, ohne Konto. Gültig bis ${new Date(guestLink!.expires).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}; in den Gastfreigaben widerrufbar.`}
+                    ? uiText("Scannen, anmelden – das Gerät folgt deiner Präsentation automatisch.")
+                    : uiText("Nur ansehen, ohne Konto. Gültig bis {0}; in den Gastfreigaben widerrufbar.", new Date(guestLink!.expires).toLocaleString(uiLocale(), { dateStyle: "short", timeStyle: "short" }))}
                 </p>
                 <div className="viewer-invite-link">
                   <input
                     readOnly
                     value={url}
-                    aria-label="Link zum Mitverfolgen"
+                    aria-label={uiText("Link zum Mitverfolgen")}
                     onFocus={(e) => e.currentTarget.select()}
                   />
                   <button onClick={() => void copy(url)}>
-                    <Copy size={16} /> {copied === url ? "Kopiert" : "Kopieren"}
+                    <Copy size={16} /> {copied === url ? uiText("Kopiert") : uiText("Kopieren")}
                   </button>
                 </div>
                 <label className="viewer-invite-stage">
@@ -172,28 +172,26 @@ export function ViewerInvite({
                       onShowOnStage(e.target.checked ? url : null)
                     }
                   />
-                  Groß auf der Leinwand zeigen
+                  {uiText("Groß auf der Leinwand zeigen")}
                 </label>
               </>
             ) : (
               <div className="viewer-invite-guest">
                 <p>
-                  Erstellt einen Gastlink „nur ansehen“, 24 Stunden gültig. Er
-                  gilt nur für dieses Board.
+                  {uiText("Erstellt einen Gastlink „nur ansehen“, 24 Stunden gültig. Er gilt nur für dieses Board.")}
                 </p>
                 <button
                   className="primary"
                   disabled={busy}
                   onClick={() => void createGuest()}
                 >
-                  {busy ? "Wird erstellt …" : "Gastlink erstellen"}
+                  {busy ? uiText("Wird erstellt …") : uiText("Gastlink erstellen")}
                 </button>
               </div>
             )}
             {!sharing && (
               <p className="presentation-error" role="alert">
-                Die Präsentation wird gerade nicht geteilt. Ohne Verbindung
-                können Zuschauer nicht folgen.
+                {uiText("Die Präsentation wird gerade nicht geteilt. Ohne Verbindung können Zuschauer nicht folgen.")}
               </p>
             )}
           </>

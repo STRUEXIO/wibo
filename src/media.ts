@@ -1,10 +1,11 @@
+import { uiText } from "../shared/i18n.mjs";
 import { newItem, type Item } from "./model.ts";
 export type MediaAsset = { id: string; name: string; media_type: string };
 export type PlayerMode = "bar" | "window" | "modal";
-export const playerModes = [
-  ["bar", "Schmale Leiste"],
-  ["window", "Playerfenster"],
-  ["modal", "Im Dialog öffnen"],
+export const playerModes = () => [
+  ["bar", uiText("Schmale Leiste")],
+  ["window", uiText("Playerfenster")],
+  ["modal", uiText("Im Dialog öffnen")],
 ] as const;
 export function mediaItem(
   asset: MediaAsset,

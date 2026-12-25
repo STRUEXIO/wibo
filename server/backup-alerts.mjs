@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { backupStatus } from "./backup-service.mjs";
 
 const hour = 3600000,
@@ -5,34 +6,34 @@ const hour = 3600000,
 
 const when = (iso) =>
   iso
-    ? new Date(iso).toLocaleString("de-DE", {
+    ? new Date(iso).toLocaleString(uiLocale(), {
         timeZone: process.env.TZ || "Europe/Berlin",
         dateStyle: "medium",
         timeStyle: "short",
       })
-    : "noch nie";
+    : uiText("noch nie");
 
 export function alertMessage(status, origin, state, scope = "local") {
   const last = when(status.lastSuccess?.time);
   const admin = `${origin}/`;
   if (state === "resolved")
     return {
-      subject: "WiBo: Sicherung wieder erfolgreich",
-      text: `Die automatische Sicherung von WiBo (${origin}) läuft wieder.\n\nLetzte erfolgreiche Sicherung: ${last}.\n\nDen Stand zeigt die Administration unter Systemstatus: ${admin}`,
+      subject: uiText("WiBo: Sicherung wieder erfolgreich"),
+      text: uiText("Die automatische Sicherung von WiBo ({0}) läuft wieder.\n\nLetzte erfolgreiche Sicherung: {1}.\n\nDen Stand zeigt die Administration unter Systemstatus: {2}", origin, last, admin),
     };
   if (scope === "offsite")
     return {
-      subject: "WiBo: Externe Sicherung fehlgeschlagen",
-      text: `${status.error}\n\nInstanz: ${origin}\nLetzte erfolgreiche Übertragung: ${last}.\n\nDie lokalen Sicherungen laufen weiter. Bitte Zugangsdaten und Bucket unter Administration → Externe Sicherung prüfen und dort die Verbindung testen.\n\nSolange das Problem besteht, kommt diese Erinnerung einmal täglich. Sobald die Übertragung wieder gelingt, folgt eine Entwarnung.`,
+      subject: uiText("WiBo: Externe Sicherung fehlgeschlagen"),
+      text: uiText("{0}\n\nInstanz: {1}\nLetzte erfolgreiche Übertragung: {2}.\n\nDie lokalen Sicherungen laufen weiter. Bitte Zugangsdaten und Bucket unter Administration → Externe Sicherung prüfen und dort die Verbindung testen.\n\nSolange das Problem besteht, kommt diese Erinnerung einmal täglich. Sobald die Übertragung wieder gelingt, folgt eine Entwarnung.", status.error, origin, last),
     };
   const reason = status.error
-    ? `Die letzte automatische Sicherung ist fehlgeschlagen:\n${status.error}`
-    : "Seit über 26 Stunden wurde keine automatische Sicherung abgeschlossen. Läuft der Container „backup“?";
+    ? uiText("Die letzte automatische Sicherung ist fehlgeschlagen:\n{0}", status.error)
+    : uiText("Seit über 26 Stunden wurde keine automatische Sicherung abgeschlossen. Läuft der Container „backup“?");
   return {
     subject: status.error
-      ? "WiBo: Sicherung fehlgeschlagen"
-      : "WiBo: Sicherung überfällig",
-    text: `${reason}\n\nInstanz: ${origin}\nLetzte erfolgreiche Sicherung: ${last}.\n\nBitte das Protokoll des Containers „backup“ prüfen. Den Stand zeigt die Administration unter Systemstatus: ${admin}\n\nSolange das Problem besteht, kommt diese Erinnerung einmal täglich. Sobald wieder eine Sicherung gelingt, folgt eine Entwarnung.`,
+      ? uiText("WiBo: Sicherung fehlgeschlagen")
+      : uiText("WiBo: Sicherung überfällig"),
+    text: uiText("{0}\n\nInstanz: {1}\nLetzte erfolgreiche Sicherung: {2}.\n\nBitte das Protokoll des Containers „backup“ prüfen. Den Stand zeigt die Administration unter Systemstatus: {3}\n\nSolange das Problem besteht, kommt diese Erinnerung einmal täglich. Sobald wieder eine Sicherung gelingt, folgt eine Entwarnung.", reason, origin, last, admin),
   };
 }
 
@@ -71,8 +72,8 @@ export function createBackupAlerts(
         status = {
           ok: false,
           error: remote.error
-            ? `Die Übertragung in den externen Speicher ist fehlgeschlagen: ${remote.error}`
-            : "Die neueste Sicherung wurde seit über sechs Stunden nicht in den externen Speicher übertragen.",
+            ? uiText("Die Übertragung in den externen Speicher ist fehlgeschlagen: {0}", remote.error)
+            : uiText("Die neueste Sicherung wurde seit über sechs Stunden nicht in den externen Speicher übertragen."),
           lastSuccess: remote.lastSuccess
             ? { time: new Date(remote.lastSuccess).toISOString() }
             : null,
@@ -148,7 +149,7 @@ export function createBackupAlerts(
     if (stopped || running) return running;
     running = check()
       .catch((error) => {
-        console.error(`Sicherungsmeldung fehlgeschlagen: ${error.message}`);
+        console.error(uiText("Sicherungsmeldung fehlgeschlagen: {0}", error.message));
       })
       .finally(() => {
         running = undefined;

@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from "../shared/i18n.mjs";
 import { lstat, readdir, rename, unlink } from "node:fs/promises";
 import path from "node:path";
 import { assetTables } from "./asset-store.mjs";
@@ -176,7 +177,7 @@ export function storageLimits(env = process.env) {
     const raw = env[name];
     const value = raw === undefined || raw === "" ? fallback : Number(raw);
     if (!Number.isFinite(value) || value < 0)
-      throw Error(`${name} muss eine Zahl ab 0 sein (Megabyte).`);
+      throw Error(uiText("{0} muss eine Zahl ab 0 sein (Megabyte).", name));
     return Math.round(value * 1024 * 1024);
   };
   return {
@@ -194,7 +195,7 @@ const size = (bytes) => {
     bytes /= 1024;
     unit++;
   }
-  return `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: unit ? 1 : 0 }).format(bytes)} ${units[unit]}`;
+  return `${new Intl.NumberFormat(uiLocale(), { maximumFractionDigits: unit ? 1 : 0 }).format(bytes)} ${units[unit]}`;
 };
 
 /** Throws a 413 with a readable message when an upload would exceed limits. */
@@ -204,7 +205,7 @@ export async function assertStorage(db, store, limits, { teamId, bytes }) {
     if (free !== null && free - bytes < limits.reserveBytes)
       throw Object.assign(
         Error(
-          "Der Speicherplatz dieser WiBo-Instanz ist fast voll. Bitte die Administration informieren.",
+          uiText("Der Speicherplatz dieser WiBo-Instanz ist fast voll. Bitte die Administration informieren."),
         ),
         { status: 507, storage: true },
       );
@@ -214,7 +215,7 @@ export async function assertStorage(db, store, limits, { teamId, bytes }) {
     if (used + bytes > limits.teamBytes)
       throw Object.assign(
         Error(
-          `Das Speicherkontingent dieses Teams ist erreicht (${size(used)} von ${size(limits.teamBytes)} belegt). Nicht mehr benötigte Dateien, Vorlagen oder gespeicherte Stände löschen oder die Administration ansprechen.`,
+          uiText("Das Speicherkontingent dieses Teams ist erreicht ({0} von {1} belegt). Nicht mehr benötigte Dateien, Vorlagen oder gespeicherte Stände löschen oder die Administration ansprechen.", size(used), size(limits.teamBytes)),
         ),
         { status: 413, storage: true },
       );
@@ -234,7 +235,7 @@ export async function assertTeamQuota(c, limits, teamId) {
   if (used > limits.teamBytes)
     throw Object.assign(
       Error(
-        `Das Speicherkontingent dieses Teams reicht für diesen Import nicht (${size(used)} von ${size(limits.teamBytes)} nötig). Nicht mehr benötigte Dateien, Vorlagen oder gespeicherte Stände löschen oder die Administration ansprechen.`,
+        uiText("Das Speicherkontingent dieses Teams reicht für diesen Import nicht ({0} von {1} nötig). Nicht mehr benötigte Dateien, Vorlagen oder gespeicherte Stände löschen oder die Administration ansprechen.", size(used), size(limits.teamBytes)),
       ),
       { status: 413, storage: true },
     );
@@ -251,7 +252,7 @@ export function createStorageCleanup(
     stopped = false;
   async function run(options = {}) {
     if (!store)
-      throw Object.assign(Error("Kein Dateivolume."), { status: 409 });
+      throw Object.assign(Error(uiText("Kein Dateivolume.")), { status: 409 });
     if (running) return running;
     running = (async () => {
       try {
@@ -300,7 +301,7 @@ export function createStorageCleanup(
         if (stopped) return;
         if (now() < at) return schedule(at);
         await run().catch((error) =>
-          console.error(`Speicherbereinigung fehlgeschlagen: ${error.message}`),
+          console.error(uiText("Speicherbereinigung fehlgeschlagen: {0}", error.message)),
         );
         if (!stopped) schedule();
       },
