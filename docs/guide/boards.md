@@ -2,6 +2,8 @@
 
 [Handbook / Handbuch](README.md) · [Deutsch](boards.de.md)
 
+![mindmap](../assets/mindmap.png)
+
 ## Structure a board
 
 Pan with the hand tool (H). Select objects to align, group or lock them. Use connectors for dependencies. Add a link to a note so readers can jump to a related object. Search by title, object text or comment in the sidebar and open the result to return to its context.

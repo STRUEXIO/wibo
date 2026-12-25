@@ -2,6 +2,8 @@
 
 [Handbook / Handbuch](README.md) · [Deutsch](install.de.md)
 
+![overview](../assets/overview.png)
+
 ## Choose a deployment
 
 Use a dedicated DNS name, an HTTPS reverse proxy with WebSocket support, Docker with Compose v2 and persistent storage for PostgreSQL, attachments and backups. For local builds, install Git and OpenSSL. Leave room for an additional complete backup.
@@ -37,3 +39,5 @@ In Portainer choose a Docker Standalone environment, Stacks → Add stack, paste
 For port 9080 set WIBO_PORT=9080, recreate the app and forward the proxy to 127.0.0.1:9080. Leave container port 3000 unchanged. For a proxy on another host bind to a private interface and restrict the firewall to that proxy. Preserve Host, X-Forwarded-Proto, X-Forwarded-For and the WebSocket Upgrade and Connection headers.
 
 Open the HTTPS origin. Enter the setup key, name, email and a unique password. Create a test board and open a second session. Check that the connection indicator becomes live and that edits appear in the other window.
+
+[HTTPS · Nginx, Caddy, Traefik](proxy.md)

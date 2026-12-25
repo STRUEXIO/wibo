@@ -78,6 +78,9 @@ jobs:
           grep -Eq 'skipped 0$' /tmp/results
           docker compose up -d --pull missing --wait --wait-timeout 180
           curl -fsS http://127.0.0.1:8090/api/health
+          curl -fsS http://127.0.0.1:8090/wibo-source.tar.gz -o /tmp/wibo-source.tar.gz
+          tar tzf /tmp/wibo-source.tar.gz | LC_ALL=C sort > /tmp/actual
+          { echo SOURCE.txt; cat SOURCE.txt; } | LC_ALL=C sort | diff - /tmp/actual
           docker compose exec -T app sh -ec 'test "$(id -u)" != 0; test -s dist/THIRD-PARTY.txt; pg_restore -l /backups/*/database.dump | grep -q " TABLE "'
       - name: Build from the public release and push by architecture
         env:

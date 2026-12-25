@@ -16,3 +16,5 @@ tests/*.mode
 data/
 *.wibo
 tests/remote-load-*.json
+
+public/wibo-source.tar.gz

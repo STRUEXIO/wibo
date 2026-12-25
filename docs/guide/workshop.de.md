@@ -2,6 +2,8 @@
 
 [Handbook / Handbuch](README.md) · [English](workshop.md)
 
+![brainstorm](../assets/brainstorm.png)
+
 ## 1. Drei Rahmen vorbereiten
 
 Erstelle im Team das Board Sprint-Rückblick. Zeichne drei Rahmen für Beibehalten, Ändern und Nächste Schritte. Vergib Titel und sortiere die Rahmen in der Agenda. Hinterlege die Dauer je Abschnitt. Speichere das leere Board vor der Einladung als Teamvorlage.

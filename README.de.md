@@ -15,6 +15,16 @@ Mit WiBo moderierst du Workshops auf deinem eigenen Server. Sammelt Ideen auf No
 | Zugriff verwalten | [Teams, Gäste, Passkeys und Schnittstellen](docs/guide/admin.de.md) |
 | Instanz betreiben | [Installation](docs/guide/install.de.md) · [Sicherung und Wiederherstellung](docs/guide/operations.de.md) |
 
+[Alle Funktionen](docs/guide/features.md) · [Proxy-Beispiele](docs/guide/proxy.md) · [Editor](docs/EDITOR.md)
+
+![Retrospektive](docs/assets/retro.png)
+
+| Ideen sammeln und abstimmen | Aufgaben in Kanban planen |
+| --- | --- |
+| ![Voting](docs/assets/voting.png) | ![Kanban](docs/assets/kanban.png) |
+
+Die Anwendung liefert unter **Quellcode (AGPL)** den Quellstand des Builds als Archiv.
+
 ## Lokal starten
 
 Du brauchst einen Checkout, Docker Compose, OpenSSL und einen HTTPS-Reverse-Proxy. Ersetze die Beispieldomain durch deine Adresse.

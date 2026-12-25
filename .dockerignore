@@ -31,3 +31,6 @@ store
 **/.env
 **/.env.*
 **/.git
+
+public/wibo-source.tar.gz
+!.env.example

@@ -2,6 +2,8 @@
 
 [Handbook / Handbuch](README.md) · [English](boards.md)
 
+![mindmap](../assets/mindmap.png)
+
 ## Ein Board strukturieren
 
 Bewege die Ansicht mit dem Handwerkzeug (H). Markiere Objekte zum Ausrichten, Gruppieren oder Sperren. Verbinde Abhängigkeiten und hinterlege an Notizen Sprungziele zu verwandten Objekten. Suche in der Seitenleiste nach Titel, Objekttext oder Kommentar und öffne den Treffer direkt im Kontext.

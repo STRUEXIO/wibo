@@ -2,6 +2,8 @@
 
 [Handbook / Handbuch](README.md) · [Deutsch](workshop.de.md)
 
+![brainstorm](../assets/brainstorm.png)
+
 ## 1. Prepare three frames
 
 Create a board in your team and call it Sprint review. Draw three frames for Keep, Change and Next steps. Give each a title, then place them in agenda order. Set a duration for each section. Save a clean copy as a team template before inviting anyone.

@@ -414,7 +414,7 @@ function App() {
               </button>
             )}
             <ThemeChoice />
-            <small className="login-foot">WiBo · Entwicklungsvorschau</small>
+            <small className="login-foot">WiBo · Entwicklungsvorschau · <a href="/wibo-source.tar.gz" download>Quellcode (AGPL)</a></small>
           </form>
         </section>
       </main>
@@ -714,7 +714,7 @@ function App() {
             />
           </PageSuspense>
         )}
-        <footer>WiBo · Ideen verbinden. Gemeinsam gestalten.</footer>
+        <footer>WiBo · Ideen verbinden. Gemeinsam gestalten. · <a href="/wibo-source.tar.gz" download>Quellcode (AGPL)</a></footer>
       </main>
       {modal && (
         <CreateResourceDialog

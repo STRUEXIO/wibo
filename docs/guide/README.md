@@ -10,6 +10,12 @@ English and German instructions for the development preview. Menu labels follow 
 | [Access and integrations](admin.md) | [Zugriff und Integrationen](admin.de.md) |
 | [Configuration, backups and recovery](operations.md) | [Konfiguration, Sicherung und Wiederherstellung](operations.de.md) |
 
+[Feature map / Funktionsübersicht](features.md) · [Nginx, Caddy, Traefik](proxy.md)
+
+## English technical reference
+
+[Editor](../EDITOR.en.md) · [Media](../MEDIEN.en.md) · [API](../API.en.md) · [Architecture](../ARCHITECTURE.en.md)
+
 ## German technical reference · Technische Vertiefung
 
 [Editor](../EDITOR.md) · [Media](../MEDIEN.md) · [API](../API.md) · [Architecture](../ARCHITECTURE.md)

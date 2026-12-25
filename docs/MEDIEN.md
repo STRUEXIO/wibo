@@ -26,7 +26,7 @@ Vorlagen, gespeicherte Stände und Kopien übernehmen Dateiverweise und Medienty
 
 ## Deployment und Sicherung
 
-Keine neuen Dienste, Volumes oder Umgebungsvariablen. Vor einem Update Datenbank und Dateivolume zusammen nach [OPERATIONS.md](OPERATIONS.md) sichern. **Datenbank und `wibo-files` erhalten** und `WIBO_TAG=v0.3.0` setzen. Der Start ergänzt idempotent Medientyp-Spalten für Vorlagen und Stände und erlaubt dort fehlende Pixelabmessungen. Er ändert keine bestehenden Boardinhalte.
+Keine neuen Dienste, Volumes oder Umgebungsvariablen. Vor einem Update Datenbank und Dateivolume zusammen nach [OPERATIONS.md](OPERATIONS.md) sichern. **Datenbank und `wibo-files` erhalten** und alle drei WiBo-Dienste auf dieselbe Release-Version setzen. Der Start ergänzt idempotent Medientyp-Spalten für Vorlagen und Stände und erlaubt dort fehlende Pixelabmessungen. Er ändert keine bestehenden Boardinhalte.
 
 Backupformat 2 sichert Medien mit denselben Prüfsummen wie Bilder. Kein isoliertes Datenbank-Backup verwenden. Ältere Apps vor v0.3.0 verstehen die neuen Objektarten nicht; ein Rückstieg benötigt einen passenden vollständigen Stand vor der Mediennutzung. Bei Reverse-Proxys eigene Body-Size- oder Timeout-Limits berücksichtigen.
 

@@ -15,6 +15,16 @@ Run a workshop on a whiteboard your team hosts. Gather ideas on sticky notes, gr
 | Control access | [Teams, guests, passkeys and integrations](docs/guide/admin.md) |
 | Run your instance | [Installation](docs/guide/install.md) · [Backups and recovery](docs/guide/operations.md) |
 
+[Feature map](docs/guide/features.md) · [Proxy examples](docs/guide/proxy.md) · [Editor](docs/EDITOR.en.md)
+
+![Sailboat retrospective](docs/assets/retro.png)
+
+| Collect ideas and vote | Plan work in Kanban |
+| --- | --- |
+| ![Voting](docs/assets/voting.png) | ![Kanban](docs/assets/kanban.png) |
+
+The **Quellcode (AGPL)** link downloads the source archive for the running build. Screenshots show the German interface.
+
 ## Run locally
 
 From a checkout with Docker Compose, OpenSSL and an HTTPS reverse proxy, replace the example origin with your own.

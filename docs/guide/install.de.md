@@ -2,6 +2,8 @@
 
 [Handbook / Handbuch](README.md) · [English](install.md)
 
+![overview](../assets/overview.png)
+
 ## Installation wählen
 
 Verwende eine eigene Domain, einen HTTPS-Reverse-Proxy mit WebSocket-Unterstützung, Docker mit Compose v2 und dauerhaften Speicher für PostgreSQL, Anhänge und Sicherungen. Für lokale Builds brauchst du Git und OpenSSL. Plane Platz für mindestens eine weitere vollständige Sicherung ein.
@@ -37,3 +39,5 @@ Wähle in Portainer eine Docker-Standalone-Umgebung und unter Stacks → Add sta
 Setze für Port 9080 WIBO_PORT=9080, erstelle die App neu und leite den Proxy an 127.0.0.1:9080 weiter. Der Container behält Port 3000. Bei einem externen Proxy nutze eine private Schnittstelle und beschränke die Firewall auf den Proxy. Reiche Host, X-Forwarded-Proto, X-Forwarded-For sowie die WebSocket-Header Upgrade und Connection weiter.
 
 Öffne die HTTPS-Adresse. Gib Einrichtungsschlüssel, Namen, E-Mail und ein eigenes Passwort ein. Erstelle ein Testboard und öffne eine zweite Sitzung. Prüfe den Verbindungsstatus und ob Änderungen im zweiten Fenster erscheinen.
+
+[HTTPS · Nginx, Caddy, Traefik](proxy.md)
