@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="title">
+<title id="title">WiBo · Collaborative whiteboard</title>
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#abc7bf"/></pattern></defs>
+<rect width="1280" height="420" rx="26" fill="#133d39"/>
+<path d="M470 0H1280V420H395Z" fill="#eaf4ef"/><path d="M470 0H1280V420H395Z" fill="url(#grid)"/>
+<g font-family="Arial, sans-serif"><text x="54" y="214" font-weight="700" font-size="128" fill="white" letter-spacing="-8">WiBo</text>
+<text x="62" y="276" font-size="23" letter-spacing="3" fill="#93e0bf">TEAM WHITEBOARD</text>
+<g fill="none" stroke="#24665b" stroke-width="5" stroke-linecap="round"><path d="M637 140Q732 104 810 198T1050 250"/><path d="M1019 248L1050 250L1037 275"/></g>
+<g transform="rotate(-6 593 130)"><rect x="505" y="58" width="182" height="147" rx="6" fill="#ffe38b"/><text x="537" y="143" font-size="29" fill="#513520">Explore</text></g>
+<g transform="rotate(4 825 260)"><rect x="733" y="191" width="187" height="150" rx="6" fill="#a9e3ce"/><text x="781" y="274" font-size="29" fill="#134338">Vote</text><g fill="#e0543d"><circle cx="867" cy="310" r="11"/><circle cx="837" cy="310" r="11"/><circle cx="807" cy="310" r="11"/></g></g>
+<rect x="1021" y="102" width="190" height="158" rx="8" fill="#c7c8ff"/><text x="1067" y="190" font-size="29" fill="#282854">Decide</text>
+<path d="M864 92L878 140L888 122L913 120Z" fill="#e0543d" stroke="white" stroke-width="3"/><path d="M602 282L615 329L628 312L649 310Z" fill="#5354a6" stroke="white" stroke-width="3"/></g></svg>

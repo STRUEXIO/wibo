@@ -1,0 +1,104 @@
+services:
+  files-init:
+    image: ghcr.io/struexio/wibo:0.29.0
+    user: "0:0"
+    entrypoint: ["node", "server/init-storage.mjs"]
+    restart: "no"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER, DAC_OVERRIDE]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      disable: true
+    volumes: ["wibo-files:/data/wibo"]
+  app:
+    image: ghcr.io/struexio/wibo:0.29.0
+    restart: unless-stopped
+    init: true
+    environment:
+      WIBO_FILES_DIR: /data/wibo
+      NODE_ENV: production
+      WIBO_URL: ${WIBO_URL:?Set the external HTTPS origin}
+      WIBO_SETUP_KEY: ${WIBO_SETUP_KEY:?Set a random setup key}
+      DB_HOST: postgres
+      DB_DATABASE: wibo
+      DB_USERNAME: wibo
+      DB_PASSWORD: ${DB_PASSWORD:?Set the database password}
+      WIBO_BACKUP_DIR: /backups
+      WIBO_TRUST_PROXY: ${WIBO_TRUST_PROXY:-}
+      TZ: ${TZ:-Europe/Berlin}
+      WIBO_TEAM_STORAGE_MB: ${WIBO_TEAM_STORAGE_MB:-0}
+      WIBO_STORAGE_RESERVE_MB: ${WIBO_STORAGE_RESERVE_MB:-1024}
+    ports:
+      - "${WIBO_BIND_IP:-127.0.0.1}:${WIBO_PORT:-8090}:3000"
+    volumes:
+      - wibo-files:/data/wibo
+      - wibo-backups:/backups:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    depends_on:
+      files-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+  # Daily hot backup of database and file volume into wibo-backups (status in Administration → System status).
+  backup:
+    image: ghcr.io/struexio/wibo:0.29.0
+    restart: unless-stopped
+    init: true
+    command: ["node", "server/backup-service.mjs", "run"]
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      BACKUP_TIME: ${BACKUP_TIME:-02:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      WIBO_BACKUP_DIR: /backups
+      WIBO_FILES_DIR: /data/wibo
+      DB_HOST: postgres
+      DB_DATABASE: wibo
+      DB_USERNAME: wibo
+      DB_PASSWORD: ${DB_PASSWORD:?Set the database password}
+    volumes:
+      - wibo-files:/data/wibo:ro
+      - wibo-backups:/backups
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "node", "server/backup-service.mjs", "health"]
+      interval: 5m
+      timeout: 30s
+      start_period: 10m
+    depends_on:
+      # Wait for the initial schema migration before taking the first snapshot.
+      app:
+        condition: service_healthy
+      files-init:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wibo
+      POSTGRES_USER: wibo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set the database password}
+    volumes:
+      - wibo-db:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U wibo -d wibo"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+volumes:
+  wibo-db:
+  wibo-files:
+  wibo-backups:
